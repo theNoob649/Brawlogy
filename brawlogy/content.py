@@ -11,14 +11,27 @@ File format (one pack per file):
     1: dog, cat, horse           <- tier lines: 1 = what everyone says first,
     2: ...                          6 = valid but absurdly rare
     ! Name a big cat             <- a narrow prompt, only used for Brawls
+    + Name a snake               <- also accept every answer of another
+                                    prompt in this pack, two tiers rarer
 
 Answers on a tier line are comma separated, most common first. Aliases are
 joined with "|" and the first one is shown: "usa|united states|america".
+If an answer is listed twice, the first listing wins.
 
 The tier lines only seed the rarity database (see rarity.py). Once people
 play, real answer counts take over.
+
+Matching (Prompt.match), in order:
+  1. exact, ignoring case, accents, punctuation, spaces, a leading article
+     and plural endings;
+  2. on prompts about people, characters or teams: a title dropped
+     ("Princess Jasmine"), or part of exactly one answer's name ("Freeman"
+     for Gordon Freeman, "Golden State" for the Warriors);
+  3. a typo of exactly one answer, unless what was typed is itself a known
+     answer somewhere else (so "Charizard" never passes as "Charmander").
 """
 
+import math
 import os
 import random
 import re
@@ -86,6 +99,31 @@ def typo_allowance(n):
     return 2 if n >= 8 else 1 if n >= 5 else 0
 
 
+def words(text):
+    """Normalized words of a name: "Shaquille O'Neal" -> ["shaquille", "oneal"]."""
+    t = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"['`’.]", "", t.replace("&", " and "))
+    return re.sub(r"[^a-z0-9]+", " ", t).split()
+
+
+# Prompts about people, characters or teams get name-part matching.
+PEOPLE = re.compile(r"\b(character|superhero|actor|actress|villain|princess|avenger|band|singer|rapper|"
+                    r"scientist|athlete|player)s?\b", re.I)
+TEAMS = re.compile(r"\b(team|club)s?\b", re.I)
+# Dropped from the front of what was typed: "Princess Peach", "Dr Eggman".
+TITLES = {"the", "princess", "prince", "king", "queen", "lord", "lady", "sir", "dame", "dr", "doctor",
+          "professor", "prof", "captain", "mr", "mrs", "ms", "miss", "saint", "st", "general", "commander",
+          "agent", "sergeant", "sgt", "president", "emperor", "empress", "count", "duke", "baron"}
+# Too generic to stand for one answer on their own.
+GENERIC = TITLES | {"and", "of", "a", "an", "in", "on", "de", "da", "di", "van", "von", "le", "la", "el",
+                    "big", "little", "lil", "young", "old", "great", "man", "men", "woman", "women", "boy",
+                    "boys", "girl", "girls", "kid", "kids", "baby", "dark", "evil", "super", "mega", "mini",
+                    "junior", "jr", "senior", "sr", "brother", "brothers", "bros", "sister", "sisters", "team",
+                    "club", "city", "united", "new", "san", "santa", "los", "las", "real", "fc", "black",
+                    "white", "red", "blue", "green", "golden", "iron", "band", "street", "north", "south",
+                    "east", "west", "royal", "sporting", "athletic", "inter", "union", "rovers", "wanderers"}
+
+
 _SMALL = {"of", "the", "and", "in", "on", "a", "an", "to", "for", "de", "di", "del", "da", "von", "van",
           "y", "o", "e", "n", "with", "at", "by", "from", "is", "it"}
 _UPPER = {"usa", "uk", "uae", "drc", "nyc", "dc", "gta", "cod", "lol", "wow", "tf2", "cs", "fnaf", "edm", "rnb",
@@ -93,7 +131,7 @@ _UPPER = {"usa", "uk", "uae", "drc", "nyc", "dc", "gta", "cod", "lol", "wow", "t
           "psp", "atv", "rv", "bmx", "mma", "bjj", "afl", "psg", "bvb", "lafc", "rc", "ceo", "iss", "co2", "cfc",
           "vx", "mph", "btu", "f1", "okc", "rdj", "tnt", "xp", "dk", "ufo", "dna", "ai", "abba", "exo", "ucla",
           "kgbeast", "mcp", "hal", "jlo", "rmb", "ps", "nba", "nfl", "nhl", "mlb", "fc", "ac", "as", "rb", "psv",
-          "hd", "hiv", "led", "lcd", "cd", "dvd", "pc", "tv", "j", "k", "m", "t", "e", "g", "r", "q", "jp", "dj"}
+          "hd", "hiv", "lcd", "cd", "dvd", "pc", "tv", "j", "k", "m", "t", "e", "g", "r", "q", "jp", "dj"}
 
 
 def pretty(name):
@@ -120,9 +158,10 @@ def pretty(name):
 
 
 class Answer:
-    __slots__ = ("name", "key", "keys", "seed", "line")
+    __slots__ = ("names", "name", "key", "keys", "seed", "line")
 
     def __init__(self, names, seed, line):
+        self.names = names
         self.name = pretty(names[0])
         self.keys = [k for k in (normalize(n) for n in names) if k]
         self.key = self.keys[0]
@@ -131,7 +170,7 @@ class Answer:
 
 
 class Prompt:
-    __slots__ = ("id", "pack", "text", "narrow", "answers", "index", "by_key")
+    __slots__ = ("id", "pack", "text", "narrow", "answers", "index", "by_key", "named", "_parts")
 
     def __init__(self, pack, slug, text, narrow):
         self.id = f"{pack}/{slug}"
@@ -141,24 +180,73 @@ class Prompt:
         self.answers = []
         self.index = {}   # every alias key -> Answer
         self.by_key = {}  # canonical key -> Answer
+        self.named = "people" if PEOPLE.search(text) else "teams" if TEAMS.search(text) else None
+        self._parts = None
 
     def add(self, answer):
-        if answer.key in self.by_key:
+        # Already answered under this name (or as another answer's alias).
+        if answer.key in self.index:
             return
         self.answers.append(answer)
         self.by_key[answer.key] = answer
         for k in answer.keys:
             self.index.setdefault(k, answer)
+        self._parts = None
+
+    def _lookup(self, key):
+        for v in variants(key):
+            a = self.index.get(v)
+            if a:
+                return a
+        return None
+
+    def parts(self):
+        """Name part -> the answers it appears in. A part is the start or the
+        end of a name, short of the whole thing: "Gordon" or "Freeman" for
+        Gordon Freeman, "Golden State" for Golden State Warriors. On people
+        and characters a single word that answers some other prompt doesn't
+        count ("Gold" isn't Booster Gold); team prompts keep their cities."""
+        if self._parts is None:
+            parts = {}
+            for a in self.answers:
+                for name in a.names:
+                    ws = words(name)
+                    n = len(ws)
+                    for i, j in [(0, j) for j in range(1, n)] + [(i, n) for i in range(1, n)]:
+                        run = ws[i:j]
+                        k = "".join(run)
+                        if len(k) < 4 or k.isdigit() or all(w in GENERIC for w in run):
+                            continue
+                        if self.named == "people" and len(run) == 1 and k in ANSWER_PROMPTS:
+                            continue
+                        parts.setdefault(k, set()).add(a.key)
+            self._parts = parts
+        return self._parts
 
     def match(self, text):
         """Return (Answer, corrected) or (None, False)."""
         key = normalize(text)
         if not key:
             return None, False
-        for v in variants(key):
-            a = self.index.get(v)
-            if a:
-                return a, False
+        a = self._lookup(key)
+        if a:
+            return a, False
+        if self.named:
+            ws = words(text)
+            while len(ws) > 1 and ws[0] in TITLES:
+                ws = ws[1:]
+            short = "".join(ws)
+            if short != key:
+                a = self._lookup(short)
+                if a:
+                    return a, True
+            for k in dict.fromkeys((short, key)):
+                hits = self.parts().get(k)
+                if hits and len(hits) == 1:
+                    return self.by_key[next(iter(hits))], True
+        # A real answer to some other prompt is a wrong answer, not a typo.
+        if any(v in ANSWER_PROMPTS for v in variants(key)):
+            return None, False
         cap = typo_allowance(len(key))
         if not cap:
             return None, False
@@ -209,13 +297,28 @@ def _seed(line, i, n):
     return hi * (lo / hi) ** (i / (n - 1))
 
 
+def _reseed(seed, line, new_line):
+    """The same spot along a rarer tier's seed range."""
+    hi, lo = SEED_RANGES[line - 1]
+    f = 0.5 if hi == lo else min(1.0, max(0.0, math.log(seed / hi) / math.log(lo / hi)))
+    hi, lo = SEED_RANGES[new_line - 1]
+    return hi * (lo / hi) ** f
+
+
+INCLUDE_SHIFT = 2  # included answers are this many tiers rarer
+
+
 def parse_pack(key, text):
     pack = Pack(key)
     prompt = None
     slugs = set()
+    includes = []  # (prompt, included prompt text, line number)
     for ln, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
+            continue
+        if line[:2] == "+ " and prompt is not None:
+            includes.append((prompt, line[2:].strip(), ln))
             continue
         if line[:2] in ("? ", "! "):
             narrow = line[0] == "!"
@@ -243,9 +346,34 @@ def parse_pack(key, text):
             setattr(pack, m.group(1), m.group(2).strip())
             continue
         raise ValueError(f"{key}.txt line {ln}: can't read {raw!r}")
+    _include(key, pack, includes)
     pack.prompts = [p for p in pack.prompts if len(p.answers) >= 5]
     pack.narrow = [p for p in pack.narrow if len(p.answers) >= 5]
     return pack
+
+
+def _include(key, pack, includes):
+    """Resolve "+ <prompt>" lines, after the prompt's own tier lines (so
+    those win) and after the included prompt's own includes."""
+    by_text = {normalize(p.text): p for p in pack.prompts + pack.narrow}
+    todo = {}
+    for p, text, ln in includes:
+        src = by_text.get(normalize(text))
+        if src is None:
+            raise ValueError(f"{key}.txt line {ln}: no prompt {text!r} in this pack to include")
+        todo.setdefault(p, []).append(src)
+
+    def resolve(p, stack):
+        if p in stack:
+            raise ValueError(f"{key}.txt: prompts include each other: {p.text!r}")
+        for src in todo.pop(p, []):
+            resolve(src, stack | {p})
+            for a in src.answers:
+                line = min(6, a.line + INCLUDE_SHIFT)
+                p.add(Answer(a.names, _reseed(a.seed, a.line, line), line))
+
+    for p in list(todo):
+        resolve(p, frozenset())
 
 
 PACKS = {}

@@ -10,6 +10,8 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: hoglin, strider, magma cube, wither skeleton, guardian, elder guardian, shulker, phantom, drowned, husk, stray, pillager, vindicator, evoker, vex, ravager, piglin brute, zoglin, allay, frog, goat, dolphin, turtle, parrot, llama, wandering trader, mooshroom, polar bear, ocelot, rabbit, donkey, mule, silverfish, cave spider, snow golem, camel, sniffer, glow squid
 5: armadillo, breeze, bogged, creaking, tadpole, cod, salmon, pufferfish, tropical fish, trader llama, skeleton horse, zombie horse, endermite, zombie villager, chicken jockey, spider jockey, skeleton horseman, illusioner, happy ghast
 6: giant, killer bunny, the killer bunny, agent, npc, ender crystal, steve, alex, johnny, toast, jeb_ sheep|rainbow sheep, dinnerbone, moon cow, rana, beast boy, black steve, pigman, glare, copper golem, moobloom, iceologer, firefly
++ Name a hostile Minecraft mob
++ Name a passive Minecraft mob
 
 ? Name a Minecraft biome
 1: plains, desert, forest, jungle, ocean
@@ -26,6 +28,7 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: terracotta, concrete, packed ice, blue ice, sponge, honey block, lapis block, coal block, quartz block, prismarine, sea lantern, magma block, dispenser, dropper, observer, sticky piston, note block, jukebox, cauldron, brewing stand, barrel, smoker, blast furnace, composter, lectern, loom, stonecutter, grindstone, beehive, campfire, lantern, scaffolding, mossy cobblestone, stone bricks, bricks, nether bricks, deepslate, amethyst block, copper block, crying obsidian, ancient debris, netherite block, spawner, command block, cactus, pumpkin, melon, hay bale, jack o'lantern
 5: cartography table, fletching table, smithing table, bee nest, tuff, calcite, dripstone, pointed dripstone, moss block, mud, mud bricks, mangrove roots, sculk, sculk sensor, sculk shrieker, sculk catalyst, respawn anchor, lodestone, target block, shroomlight, nylium, crimson nylium, warped nylium, basalt, blackstone, gilded blackstone, end portal frame, dragon egg, barrier, structure block, jigsaw block, chorus plant, purpur block, mycelium, podzol, coarse dirt, farmland, dirt path|grass path, sugar cane, bamboo, kelp, sea pickle, coral block, conduit, cobweb, iron bars, chain, bell, trial spawner, vault, crafter, heavy core, decorated pot, suspicious sand, suspicious gravel, copper bulb, chiseled bookshelf
 6: light block, structure void, moving piston, piston head, end gateway, nether portal block, frosted ice, infested stone, petrified oak slab, budding amethyst, reinforced deepslate, mushroom stem, smooth basalt, cracked polished blackstone bricks, chiseled tuff, tuff bricks, waxed oxidized cut copper, exposed copper, weathered copper, oxidized copper, sniffer egg, frogspawn, ochre froglight, verdant froglight, pearlescent froglight, creaking heart, pale moss block, resin block, resin bricks, closed eyeblossom, open eyeblossom, glow lichen, hanging roots, spore blossom, big dripleaf, small dripleaf, azalea, flowering azalea, rooted dirt, powder snow, lightning rod, calibrated sculk sensor, pink petals, torchflower, pitcher plant
++ Name a Minecraft ore
 
 ? Name a Minecraft item
 1: diamond, sword|diamond sword, pickaxe|diamond pickaxe, apple

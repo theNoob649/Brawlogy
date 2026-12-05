@@ -9,7 +9,8 @@ blurb: Films, shows, heroes, villains and stars.
 3: mulan, encanto, zootopia, pocahontas, sleeping beauty, bambi, dumbo, peter pan, pinocchio, frozen 2|frozen ii, wreck-it ralph|wreck it ralph, big hero 6, lilo and stitch|lilo & stitch
 4: the jungle book|jungle book, alice in wonderland, 101 dalmatians|one hundred and one dalmatians, lady and the tramp, the princess and the frog|princess and the frog, hercules, tarzan, the aristocats|aristocats, robin hood, the hunchback of notre dame|hunchback of notre dame, wish, raya and the last dragon|raya, ralph breaks the internet, fantasia, bolt
 5: the emperor's new groove|emperors new groove, the rescuers|rescuers, the fox and the hound|fox and the hound, oliver and company, the great mouse detective, the sword in the stone|sword in the stone, atlantis|atlantis the lost empire, treasure planet, brother bear, chicken little, meet the robinsons, winnie the pooh|the many adventures of winnie the pooh, the black cauldron, dinosaur, home on the range, strange world, moana 2
-6: the three caballeros, saludos amigos, make mine music, fun and fancy free, melody time, the adventures of ichabod and mr toad, the rescuers down under, fantasia 2000, the reluctant dragon, song of the south, mary poppins
+6: the three caballeros, saludos amigos, make mine music, fun and fancy free, melody time, the adventures of ichabod and mr toad, the rescuers down under, fantasia 2000
++ Name a Pixar movie
 
 ? Name a superhero
 1: spider-man|spiderman, batman, superman, iron man
@@ -42,6 +43,7 @@ blurb: Films, shows, heroes, villains and stars.
 4: fred flintstone, barney rubble, yogi bear, george jetson, the pink panther|pink panther, woody woodpecker, betty boop, marge simpson, lisa simpson, stewie griffin, rick sanchez|rick, morty, stan marsh, eric cartman|cartman, kenny, finn, jake the dog|jake, ben 10, danny phantom, jimmy neutron, timmy turner, phineas, ferb, perry the platypus, sandy cheeks, mr krabs, plankton, garfield
 5: johnny bravo, dexter, dee dee, courage|courage the cowardly dog, the powerpuff girls|powerpuff girls, blossom, bubbles, buttercup, mojo jojo, ed edd n eddy, samurai jack, aang, zuko, katara, sokka, toph, steven universe, gumball, darwin, mordecai, rigby, bojack horseman, bob belcher, tina belcher, hank hill, arthur, doug, tommy pickles, chuckie, reptar, rocko, heffer, ren, stimpy, hey arnold|arnold, helga, beavis, butt-head, daria
 6: felix the cat, gertie the dinosaur, oswald the lucky rabbit, krazy kat, mighty mouse, heckle and jeckle, droopy, screwy squirrel, tom terrific, rocky, bullwinkle, dudley do-right, mr magoo, underdog, speed buggy, hong kong phooey, captain caveman, jabberjaw, inch high, the great gazoo, top cat, quick draw mcgraw, huckleberry hound, snagglepuss, magilla gorilla, penelope pitstop, dick dastardly, muttley, space ghost, birdman, aeon flux, the maxx, invader zim, gir, el tigre, chowder, flapjack, k'nuckles
++ Name a Simpsons character
 
 ? Name a Harry Potter character
 1: harry potter|harry, hermione granger|hermione, ron weasley|ron, dumbledore|albus dumbledore
@@ -72,15 +74,15 @@ blurb: Films, shows, heroes, villains and stars.
 2: scar, ursula, hannibal lecter, freddy krueger, jason voorhees|jason, michael myers, the grinch|grinch, cruella de vil|cruella
 3: maleficent, jafar, captain hook, the wicked witch of the west|wicked witch, loki, magneto, chucky, pennywise, emperor palpatine|palpatine, kylo ren, gollum, sauron, the terminator|terminator, lex luthor, bane, green goblin
 4: hans gruber, norman bates, jaws, the evil queen|evil queen, gaston, hades, frollo, shere khan, mother gothel, lord farquaad, syndrome, lotso, sid, randall, hopper, ego, killmonger, red skull, ultron, venom, doctor octopus|doc ock, two-face|two face, the penguin|penguin, catwoman, scarecrow, nurse ratched, annie wilkes, jack torrance, regan, damien, ghostface, leatherface, saw|jigsaw, pinhead, candyman, the predator|predator, the alien|xenomorph
-5: anton chigurh, amon goeth, hans landa, the man in black, agent smith, t-1000, hal 9000|hal, skynet, auric goldfinger|goldfinger, blofeld, dr no, jaws, oddjob, scaramanga, le chiffre, raoul silva|silva, dr evil, mr burns, biff tannen|biff, the other mother|other mother, the trunchbull|miss trunchbull, judge doom, cal hockley, gaston, alonzo harris, gordon gekko, john doe, keyser soze, tommy devito, frank booth, bill the butcher, daniel plainview, colonel kurtz, bane, zod|general zod
+5: anton chigurh, amon goeth, hans landa, agent smith, t-1000, hal 9000|hal, skynet, auric goldfinger|goldfinger, blofeld, dr no, jaws, oddjob, scaramanga, le chiffre, raoul silva|silva, dr evil, mr burns, biff tannen|biff, the other mother|other mother, the trunchbull|miss trunchbull, judge doom, cal hockley, gaston, alonzo harris, gordon gekko, john doe, keyser soze, tommy devito, frank booth, bill the butcher, daniel plainview, colonel kurtz, bane, zod|general zod
 6: harry powell, max cady, mrs danvers, waldo lydecker, harry lime, kasper gutman, phyllis dietrichson, noah cross, henry f potter|mr potter, baron harkonnen|harkonnen, feyd-rautha, the master control program|mcp, sark, khan|khan noonien singh, shinzon, borg queen, alex delarge, mr blonde, lord humungous, immortan joe, the toecutter, bill, elle driver, o-ren ishii, gogo yubari, frank costello
 
 ! Name a Disney princess
 1: cinderella, ariel, belle, elsa
 2: snow white, aurora|sleeping beauty, jasmine, rapunzel, moana, mulan
 3: pocahontas, tiana, merida, anna, raya
-4: asha, vanellope, mirabel, kida|kida nedakh, megara|meg, esmeralda, giselle, eilonwy
-5: nala, nani, lilo, jane, tinker bell, wendy, alice, kiara, melody
+4: vanellope, kida|kida nedakh, giselle, eilonwy
+5: kiara, melody, tiger lily
 6: sofia, elena|elena of avalor, princess atta|atta, dot, leia, calla
 
 ! Name an Avenger
@@ -88,16 +90,16 @@ blurb: Films, shows, heroes, villains and stars.
 2: black widow|natasha romanoff, hawkeye|clint barton, spider-man|spiderman|peter parker, black panther|t'challa
 3: scarlet witch|wanda maximoff|wanda, vision, ant-man|antman|scott lang, captain marvel|carol danvers, doctor strange|stephen strange, falcon|sam wilson, war machine|rhodey
 4: winter soldier|bucky barnes|bucky, quicksilver, wasp|hope van dyne, star-lord|starlord|peter quill, groot, rocket|rocket raccoon, gamora, drax, mantis, nebula, okoye, shuri, valkyrie, wong, nick fury
-5: she-hulk|jennifer walters, ms marvel|kamala khan, moon knight, shang-chi|shang chi, yelena belova|yelena, kate bishop, loki, thunderbolt ross, sentry, us agent|john walker, monica rambeau, sersi, ikaris, thena, kingo
+5: she-hulk|jennifer walters, ms marvel|kamala khan, moon knight, shang-chi|shang chi, yelena belova|yelena, kate bishop, loki, thunderbolt ross, sentry, us agent|john walker, monica rambeau, sersi
 6: hercules, wonder man, tigra, hellcat, mockingbird, quasar, sersi, starfox, moondragon, crystal, swordsman, jocasta, firestar, justice, triathlon, silverclaw, living lightning, sentry, ares, ronin
 
 ! Name a Batman villain
 1: the joker|joker, the penguin|penguin, catwoman, the riddler|riddler
 2: two-face|two face|harvey dent, bane, poison ivy, harley quinn, scarecrow, mr freeze|mister freeze
 3: ra's al ghul|ras al ghul, killer croc, mad hatter, clayface, talia al ghul|talia, deathstroke, hush
-4: black mask, zsasz|victor zsasz, firefly, man-bat|man bat, hugo strange, the ventriloquist|ventriloquist|scarface, killer moth, calendar man, mr freeze, red hood, deadshot, court of owls, the court of owls, killer frost, joker
+4: black mask, zsasz|victor zsasz, firefly, man-bat|man bat, hugo strange, the ventriloquist|ventriloquist|scarface, killer moth, calendar man, mr freeze, red hood, deadshot, court of owls, the court of owls, joker
 5: anarky, solomon grundy, the mad monk, maxie zeus, roman sionis, carmine falcone|falcone, sal maroni|maroni, rupert thorne, black spider, cluemaster, kite man, condiment king, ratcatcher, the reaper, professor pyg|pyg, mr toad, lady shiva, kgbeast, prometheus, owlman, the batman who laughs|batman who laughs
-6: tweedledum, tweedledee, magpie, crazy quilt, polka-dot man|polka dot man, mr zero, the spook, gentleman ghost, blockbuster, film freak, mister mxyzptlk, the gaggy, punchline, harlequin, onomatopoeia, signalman, the electrocutioner, copperhead, cavalier, nocturna, the joker's daughter, killer shark, kgbeast, lock-up, the sensei, ubu
+6: tweedledum, tweedledee, magpie, crazy quilt, polka-dot man|polka dot man, mr zero, the spook, gentleman ghost, blockbuster, film freak, the gaggy, punchline, harlequin, onomatopoeia, signalman, the electrocutioner, copperhead, cavalier, nocturna, the joker's daughter, killer shark, kgbeast, lock-up, the sensei, ubu
 
 ! Name a Simpsons character
 1: homer|homer simpson, bart|bart simpson, marge|marge simpson, lisa|lisa simpson

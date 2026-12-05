@@ -10,12 +10,13 @@ blurb: Dishes, ingredients, snacks and sips.
 4: blackberry, papaya, nectarine, honeydew, tangerine, avocado, fig, cranberry, clementine, tomato, passion fruit, dragon fruit, date, mandarin, guava
 5: lychee, persimmon, starfruit|star fruit|carambola, kumquat, gooseberry, elderberry, boysenberry, quince, jackfruit, durian, mulberry, plantain, olive, currant|blackcurrant|redcurrant, huckleberry, tamarind, loquat, cherimoya, soursop, rambutan, mangosteen, ugli fruit, kiwano|horned melon, acai
 6: salak|snake fruit, cloudberry, lingonberry, feijoa, jabuticaba, longan, pawpaw, medlar, sapodilla, ackee, physalis|ground cherry, miracle fruit, bilberry, yuzu, pomelo, buddha's hand, marula, santol, noni, cupuacu, langsat, pitanga, jujube, sea buckthorn, white sapote, mamey, pitaya, finger lime, chokeberry|aronia
++ Name a berry
 
 ? Name a vegetable
 1: carrot, broccoli, lettuce, potato
 2: corn, peas, spinach, tomato, cucumber, onion, celery, cabbage
 3: green beans|beans, pepper|bell pepper, cauliflower, kale, zucchini|courgette, eggplant|aubergine, mushroom, garlic, asparagus, sweet potato, pumpkin, radish
-4: beet|beetroot, brussels sprouts|brussels sprout|sprouts, squash, artichoke, leek, turnip, parsnip, okra, yam, bok choy, arugula|rocket, chili|chili pepper|jalapeno, scallion|green onion|spring onion, shallot, avocado, edamame, lentils
+4: beet|beetroot, brussels sprouts|brussels sprout|sprouts, squash, artichoke, leek, turnip, parsnip, okra, yam, bok choy, arugula|rocket, chili|chili pepper|jalapeno, scallion|green onion|spring onion, shallot, edamame, lentils
 5: rutabaga|swede, kohlrabi, fennel, jicama, chard|swiss chard, collard greens|collards, endive, radicchio, watercress, bean sprouts, snap peas|snow peas, butternut squash, acorn squash, spaghetti squash, celeriac, daikon, ginger, horseradish, chickpeas|garbanzo beans, kidney beans, black beans, lima beans, broad beans|fava beans
 6: salsify, sunchoke|jerusalem artichoke, cardoon, kale, romanesco, samphire, sorrel, purslane, mizuna, tatsoi, gai lan|chinese broccoli, choy sum, lotus root, taro, cassava|yuca, malanga, chayote, bitter melon, fiddlehead, ramps, nettles, dandelion greens, mustard greens, turnip greens, celtuce, oca, mashua, yacon, burdock|gobo, water chestnut, bamboo shoots, hearts of palm
 
@@ -38,7 +39,7 @@ blurb: Dishes, ingredients, snacks and sips.
 ? Name a dessert
 1: cake, ice cream, cookies|cookie, pie
 2: brownies|brownie, cupcake, cheesecake, chocolate, pudding, donut|doughnut
-3: apple pie, tiramisu, sundae, milkshake, muffin, cinnamon roll, popsicle, jello|jelly, cobbler, waffles, pancakes
+3: apple pie, tiramisu, sundae, milkshake, muffin, cinnamon roll, popsicle, jello|jelly, cobbler
 4: creme brulee, macarons|macaron, eclair, banana split, frozen yogurt|froyo, gelato, sorbet, mousse, custard, flan, fudge, smores|s'mores, churros, key lime pie, pumpkin pie, carrot cake, red velvet cake, trifle, cannoli
 5: baklava, panna cotta, souffle, profiteroles, mochi, pavlova, sticky toffee pudding, bread pudding, rice pudding, tres leches, crumble, apple crisp, strudel, black forest cake, angel food cake, pound cake, lava cake, shortcake, macaroons, snickerdoodle, rocky road, banoffee pie, eton mess, lemon bars, blondies
 6: mille-feuille|millefeuille|napoleon, croquembouche, kouign-amann, canele, financier, madeleine, clafoutis, tarte tatin, gateau basque, sachertorte, linzer torte, kaiserschmarrn, kulfi, gulab jamun, rasmalai, jalebi, halva, knafeh|kunafa, basbousa, malva pudding, koeksister, brigadeiro, alfajores, dulce de leche, pastel de nata, bebinca, halo-halo, dango, taiyaki, bingsu, semifreddo, zabaglione, sfogliatella, pastiera, spotted dick, cranachan, parkin, lamington, pavlova
@@ -68,12 +69,12 @@ blurb: Dishes, ingredients, snacks and sips.
 6: pici, bigoli, corzetti, culurgiones, lorighittas, busiate, fileja, lagane, pizzoccheri, scialatielli, tajarin, testaroli, umbricelli, strangozzi, sedanini, creste di gallo, radiatore, gigli, ruote, quadrefiore, cappellacci, tortelloni, mafalde, fazzoletti, sagne
 
 ? Name a spice or herb
-1: salt, pepper|black pepper, cinnamon, basil
+1: pepper|black pepper, cinnamon, basil
 2: oregano, garlic, paprika, parsley, cumin, ginger, thyme, rosemary
 3: chili powder|chili, nutmeg, cilantro|coriander, mint, dill, sage, turmeric, curry powder|curry, bay leaf|bay leaves, cayenne
 4: cloves, cardamom, allspice, vanilla, chives, tarragon, saffron, mustard seed|mustard, fennel, anise|star anise, garlic powder, onion powder, red pepper flakes|chili flakes, lemongrass, marjoram, sesame
 5: sumac, za'atar|zaatar, garam masala, fenugreek, caraway, celery seed, juniper, mace, lavender, chervil, savory, lovage, sorrel, borage, epazote, five spice|chinese five spice, ras el hanout, herbes de provence, italian seasoning, old bay, smoked paprika, chipotle, white pepper, pink peppercorns, kaffir lime leaves|makrut lime leaves, curry leaves
-6: asafoetida|hing, ajwain|carom, nigella|kalonji, amchur, galangal, grains of paradise, long pepper, sichuan pepper|szechuan pepper, sansho, shiso, perilla, mahlab, mastic, annatto|achiote, culantro, hyssop, rue, angelica, woodruff, sweet cicely, costmary, wattleseed, lemon myrtle, pandan, dukkah, berbere, baharat, advieh, panch phoron, togarashi, furikake
+6: asafoetida|hing, ajwain|carom, nigella|kalonji, amchur, galangal, grains of paradise, long pepper, sichuan pepper|szechuan pepper, sansho, shiso, perilla, mahlab, mastic, annatto|achiote, culantro, hyssop, rue, angelica, woodruff, sweet cicely, costmary, wattleseed, lemon myrtle, pandan, dukkah, berbere, baharat, advieh, panch phoron, togarashi
 
 ? Name a candy or chocolate bar
 1: snickers, m&ms|m and ms|mms, kit kat|kitkat, skittles
@@ -97,7 +98,7 @@ blurb: Dishes, ingredients, snacks and sips.
 3: huckleberry, mulberry, goji berry|goji, acai, currant|blackcurrant|redcurrant, lingonberry
 4: cloudberry, loganberry, bilberry, salmonberry, juniper berry, dewberry, chokeberry|aronia, marionberry, tayberry, serviceberry|saskatoon
 5: barberry, bearberry, buffaloberry, thimbleberry, wineberry, crowberry, sea buckthorn, holly berry, rowan berry, hackberry, snowberry, wolfberry, cowberry
-6: mountain ash, nannyberry, partridgeberry, baneberry, pokeberry, bunchberry, salal, olallieberry, youngberry, jostaberry, whitecurrant, maqui berry, miracle berry, schisandra, sumac
+6: nannyberry, partridgeberry, baneberry, pokeberry, bunchberry, salal, olallieberry, youngberry, jostaberry, whitecurrant, maqui berry, miracle berry, schisandra, sumac
 
 ! Name a Mexican dish
 1: tacos|taco, burrito, nachos, quesadilla

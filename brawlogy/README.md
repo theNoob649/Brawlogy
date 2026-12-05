@@ -17,7 +17,7 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 
 | File | What it does |
 |---|---|
-| `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers (case, accents, plurals, small typos). |
+| `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
 | `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, scores, final podium. |
 | `moderation.py` | Room name filter. |
@@ -39,7 +39,10 @@ blurb: Mammals, birds, reptiles and breeds.
 ? Name a mammal                 a round prompt
 1: dog, cat, horse              tier lines, most common first (1 = what everyone says,
 2: ...                          6 = valid but absurdly rare); aliases with "|"
++ Name a big cat                also accept that prompt's answers, two tiers rarer
 ! Name a big cat                a narrower prompt, used only for Brawls
 ```
 
-The tier lines only seed rarity. Prompts need at least 5 answers.
+The tier lines only seed rarity. Prompts need at least 5 answers. If an answer is listed twice, the first listing wins, so a prompt's own tier lines beat anything it includes.
+
+A typo is only forgiven when it is close to exactly one answer and isn't itself an answer to some other prompt, so "Charizard" can't slip through as "Charmander". Every answer on a list counts as right, so keep the lists strict: putting evolved forms under "Name a Pokemon starter" would make all of them pass.

@@ -31,7 +31,7 @@ blurb: Countries, capitals, rivers and landmarks.
 3: belgium, austria, denmark, finland, iceland, scotland, wales, ukraine, czech republic|czechia, hungary, romania, croatia, turkey|turkiye
 4: serbia, bulgaria, slovakia, slovenia, lithuania, latvia, estonia, belarus, moldova, albania, bosnia|bosnia and herzegovina, montenegro, north macedonia|macedonia, kosovo, luxembourg, monaco, malta, cyprus, northern ireland
 5: andorra, liechtenstein, san marino, vatican city|vatican|holy see, georgia, armenia, azerbaijan, kazakhstan
-6: faroe islands, gibraltar, isle of man, jersey, guernsey, aland islands, svalbard, transnistria, northern cyprus, abkhazia, south ossetia, catalonia, basque country, corsica, sardinia, sicily, greenland
+6: faroe islands, gibraltar, isle of man, jersey, guernsey, transnistria, northern cyprus, abkhazia, south ossetia
 
 ? Name a river
 1: nile, amazon, mississippi, thames
@@ -79,7 +79,7 @@ blurb: Countries, capitals, rivers and landmarks.
 3: nepal, mongolia, bangladesh, sri lanka, afghanistan, iran, iraq, saudi arabia, israel, turkey, taiwan, cambodia
 4: laos, myanmar|burma, bhutan, maldives, brunei, kazakhstan, uzbekistan, syria, jordan, lebanon, qatar, uae|united arab emirates, kuwait, oman, yemen, bahrain
 5: kyrgyzstan, tajikistan, turkmenistan, east timor|timor-leste, georgia, armenia, azerbaijan, cyprus, palestine
-6: hong kong, macau, tibet, sikkim, siam, ceylon, formosa, persia, mesopotamia, east pakistan
+6: hong kong, macau, tibet, sikkim, siam, ceylon, formosa, persia, east pakistan
 
 ! Name a South American country
 1: brazil, argentina, peru, chile
@@ -87,7 +87,7 @@ blurb: Countries, capitals, rivers and landmarks.
 3: uruguay, paraguay
 4: guyana, suriname
 5: french guiana, falkland islands|falklands
-6: galapagos, tierra del fuego, patagonia, new granada, gran colombia
+6: new granada, gran colombia
 
 ! Name an ocean or sea
 1: pacific|pacific ocean, atlantic|atlantic ocean, indian ocean|indian, arctic ocean|arctic

@@ -10,6 +10,7 @@ blurb: Everyday trivia that works for any age.
 4: teal, turquoise, navy|navy blue, maroon, indigo, magenta, cyan, beige, lavender, crimson, lime|lime green, tan
 5: burgundy, aqua, scarlet, coral, cream, olive, peach, mint|mint green, salmon, ivory, khaki, emerald, ruby, amber, charcoal, fuchsia, lilac, mauve, rose, sky blue, royal blue, forest green, mustard, plum, rust, bronze, copper, azure, sapphire
 6: chartreuse, vermilion|vermillion, cerulean, periwinkle, ochre, sienna, umber, taupe, puce, celadon, cobalt, ultramarine, sepia, mahogany, saffron, viridian, aquamarine, cinnabar, eggshell, alabaster, carmine, heliotrope, gamboge, wenge, glaucous, xanadu, amaranth, byzantium, coquelicot, zaffre, smalt, falu red, razzmatazz, gunmetal, chocolate, raspberry
++ Name a shade of blue
 
 ? Name something you'd find in a kitchen
 1: fridge|refrigerator, oven, sink, stove
@@ -18,6 +19,7 @@ blurb: Everyday trivia that works for any age.
 4: whisk, ladle, glass, napkin, oven mitt, apron, colander|strainer, grater, can opener, coffee maker, tongs, rolling pin, sponge, dish soap, towel|tea towel|dish towel, food, salt, pepper, trash can|bin|garbage can, counter|countertop
 5: peeler, measuring cup, measuring spoon, mixer, food processor, slow cooker|crock pot, air fryer, toaster oven, pressure cooker, wok, skillet, baking sheet|baking tray, muffin tin, timer, scale, pantry, spice rack, chopsticks, teapot, jar, tupperware, aluminum foil|foil, plastic wrap|cling film, paper towel, oven tray, griddle, rice cooker, waffle iron, juicer
 6: mandoline, mortar and pestle|mortar|pestle, zester, ramekin, dutch oven, sieve, garlic press, nutcracker, baster, pastry brush, salad spinner, trivet, butter dish, gravy boat, egg timer, double boiler, cleaver, sous vide, dehydrator, bread maker, honing steel, cheese grater, pizza cutter, ice cube tray, splatter guard, kitchen island, range hood, lazy susan, breadbox|bread bin, recipe book|cookbook
++ Name a kitchen utensil
 
 ? Name a board game or card game
 1: monopoly, chess, checkers|draughts
@@ -26,13 +28,14 @@ blurb: Everyday trivia that works for any age.
 4: catan|settlers of catan, ticket to ride, yahtzee, backgammon, mancala, pictionary, trivial pursuit, apples to apples, cards against humanity, rummy, old maid, crazy eights, hearts, spades, bingo, dominoes, go, hungry hungry hippos, mouse trap, scattergories, boggle, stratego, mastermind, exploding kittens, codenames, pandemic, bridge
 5: dominion, carcassonne, azul, splendor, 7 wonders|seven wonders, pandemic legacy, gin rummy, euchre, cribbage, canasta, speed, spit, slapjack, egyptian ratscrew, cheat|i doubt it|bs|bullshit, president, kings corner, skip-bo|skip bo, phase 10, sequence, rummikub, othello|reversi, chinese checkers, parcheesi|ludo, sushi go, dixit, wingspan, munchkin, mahjong
 6: twilight imperium, agricola, terraforming mars, gloomhaven, puerto rico, power grid, through the ages, brass, scythe, root, spirit island, terra mystica, arkham horror, betrayal at house on the hill, sheriff of nottingham, coup, the resistance, love letter, hanabi, bezique, piquet, skat, sheepshead, pinochle, whist, belote, durak, tichu, hnefatafl, nine mens morris, xiangqi, shogi, pachisi, senet, crokinole, carrom, kemps, blokus, quoridor, hive
++ Name a card game
 
 ? Name a body part
 1: head, arm, leg, hand, foot
 2: eye, nose, mouth, ear, finger, toe, knee, elbow
 3: hair, shoulder, neck, chest, stomach|belly|tummy, back, heart, brain, teeth|tooth, lips|lip, chin, thumb
 4: wrist, ankle, hip, heel, cheek, forehead, eyebrow, eyelash, tongue, lungs|lung, liver, kidney, skin, bone, skull, waist, palm, nail|fingernail|toenail, calf, thigh, shin
-5: spine, rib, jaw, throat, nostril, eyelid, knuckle, armpit, navel|belly button, buttocks|butt|bottom, forearm, collarbone, kneecap, temple, pupil, iris, stomach, intestine|intestines, bladder, pancreas, muscle, vein, artery, blood, scalp, sole
+5: spine, rib, jaw, throat, nostril, eyelid, knuckle, armpit, navel|belly button, buttocks|butt|bottom, forearm, collarbone, kneecap, temple, pupil, iris, stomach, intestine|intestines, bladder, pancreas, muscle, vein, artery, scalp, sole
 6: femur, tibia, fibula, patella, sternum, clavicle, scapula|shoulder blade, pelvis, coccyx|tailbone, uvula, epiglottis, earlobe, philtrum, septum, cuticle, larynx, esophagus, appendix, spleen, gallbladder, thyroid, diaphragm, cornea, retina, cochlea, tendon, ligament, cartilage, hypothalamus, cerebellum, nape, instep, achilles tendon|achilles, duodenum, trachea|windpipe
 
 ? Name a job
@@ -57,7 +60,7 @@ blurb: Everyday trivia that works for any age.
 3: tornado, hurricane, blizzard, sleet, drizzle, thunderstorm, rainbow, frost, heat wave, cold
 4: mist, humid|humidity, overcast, shower|showers, monsoon, typhoon, cyclone, flood, drought, sandstorm|dust storm, ice storm, freezing rain, breeze, gale, haze, dew, hot, warm
 5: snowstorm, whiteout, waterspout, dust devil, smog, black ice, flurries, squall, sunshower, polar vortex, el nino, la nina, nor'easter|noreaster, derecho, gust, graupel, rime, cold snap, indian summer, chinook
-6: haboob, williwaw, sirocco, mistral, bora, foehn|fohn, harmattan, khamsin, simoom, virga, petrichor, mammatus, thundersnow, firestorm, pyrocumulonimbus, microburst, downburst, diamond dust, sun dog|sundog, moonbow, fogbow, halo, ball lightning, heat lightning, inversion
+6: haboob, williwaw, sirocco, mistral, bora, foehn|fohn, harmattan, khamsin, simoom, virga, mammatus, thundersnow, firestorm, pyrocumulonimbus, microburst, downburst, diamond dust, sun dog|sundog, moonbow, fogbow, halo, ball lightning, heat lightning, inversion
 
 ? Name a toy
 1: ball, doll, teddy bear, lego|legos
@@ -65,7 +68,7 @@ blurb: Everyday trivia that works for any age.
 3: frisbee, jump rope|skipping rope, rubik's cube|rubiks cube, slinky, top|spinning top, blocks|building blocks, train|toy train, bike|bicycle, skateboard, scooter, play-doh|playdough|play doh, stuffed animal|plushie|plush
 4: hot wheels, nerf gun|nerf, water gun|water pistol, marbles, kaleidoscope, jack-in-the-box|jack in the box, etch a sketch, hula hoop, rocking horse, pogo stick, dollhouse, puppet, robot, remote control car|rc car, drone, bubbles, crayons, slime, fidget spinner, pop it, magic 8 ball, tamagotchi, furby
 5: mr potato head, lite-brite|lite brite, spirograph, view-master|viewmaster, k'nex|knex, lincoln logs, tinker toys|tinkertoys, polly pocket, cabbage patch kid, beanie babies|beanie baby, care bears, my little pony, transformers, g.i. joe|gi joe, easy-bake oven|easy bake oven, operation, speak and spell, see 'n say|see n say, light saber|lightsaber, magna-tiles|magnatiles, matchbox car|matchbox, slime, squishy, glow stick, paddle ball, jacks, cup and ball, kendama
-6: zoetrope, thaumatrope, diabolo, whirligig, bilboquet, gyroscope, newton's cradle|newtons cradle, sea monkeys, stretch armstrong, weebles, sky dancer, pogs, tops and whips, hobby horse, bop it, simon, rock em sock em robots, chatter telephone, spinning jenny, clackers, wooden sword, kazoo, peashooter, finger trap, trolls|troll doll, zhu zhu pets, hatchimals, bakugan, beyblade|beyblades, tech deck
+6: zoetrope, thaumatrope, diabolo, whirligig, bilboquet, gyroscope, newton's cradle|newtons cradle, sea monkeys, stretch armstrong, weebles, sky dancer, pogs, tops and whips, hobby horse, bop it, simon, rock em sock em robots, chatter telephone, clackers, wooden sword, kazoo, peashooter, finger trap, trolls|troll doll, zhu zhu pets, hatchimals, bakugan, beyblade|beyblades, tech deck
 
 ? Name something with wheels
 1: car, bike|bicycle, bus, truck
@@ -73,7 +76,7 @@ blurb: Everyday trivia that works for any age.
 3: tractor, van, rollerskates|roller skates, airplane|plane, wagon, shopping cart|trolley, wheelbarrow, ambulance, fire truck|fire engine, taxi
 4: tricycle, unicycle, go-kart|go kart, suitcase, skates|inline skates|rollerblades, office chair, tank, golf cart, forklift, bulldozer, cement mixer, limousine|limo, rv|camper|motorhome, segway, monster truck, police car, race car, jeep, tram|streetcar|trolley car, garbage truck
 5: dump truck, tow truck, ice cream truck, food truck, school bus, double-decker bus, carriage, cart, chariot, rickshaw, tuk tuk, moped, quad bike|atv|four wheeler, dune buggy, hand truck|dolly, lawn mower, hospital bed, roller coaster, cannon, trailer
-6: penny-farthing|penny farthing, velocipede, hansom cab, stagecoach, wagon wheel, gurney, mars rover, lunar rover, howitzer, conestoga wagon, sulky, phaeton, landau, sidecar, cable car, funicular, zamboni, pallet jack, steamroller, combine harvester, harvester, bobsled, gun carriage, potters wheel, ferris wheel, roulette wheel, hamster wheel, pinwheel
+6: penny-farthing|penny farthing, velocipede, hansom cab, stagecoach, gurney, mars rover, lunar rover, howitzer, conestoga wagon, sulky, phaeton, landau, sidecar, cable car, funicular, zamboni, pallet jack, steamroller, combine harvester, harvester, gun carriage
 
 ? Name an item of clothing
 1: shirt, pants|trousers, shoes, socks

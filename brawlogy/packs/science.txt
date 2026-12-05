@@ -10,6 +10,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 4: argon, krypton, xenon, radon, plutonium, nickel, cobalt, chromium, iodine, boron, beryllium, bromine, manganese, tungsten, arsenic, radium, cesium|caesium, barium, strontium, polonium, francium, einsteinium, californium
 5: scandium, vanadium, gallium, germanium, selenium, rubidium, yttrium, zirconium, niobium, molybdenum, technetium, ruthenium, rhodium, palladium, cadmium, indium, antimony, tellurium, lanthanum, cerium, neodymium, promethium, europium, gadolinium, hafnium, tantalum, rhenium, osmium, iridium, thallium, bismuth, astatine, actinium, thorium, protactinium, neptunium, americium, curium, berkelium, fermium, mendelevium, nobelium, lawrencium, oganesson, tennessine, nihonium, moscovium, livermorium, flerovium, copernicium
 6: praseodymium, samarium, terbium, dysprosium, holmium, erbium, thulium, ytterbium, lutetium, rutherfordium, dubnium, seaborgium, bohrium, hassium, meitnerium, darmstadtium, roentgenium
++ Name a noble gas
 
 ? Name something in the solar system
 1: sun, earth, moon, mars, jupiter
@@ -18,6 +19,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 4: europa, titan, io, ganymede, callisto, phobos, deimos, enceladus, triton, charon, eris, haumea, makemake, oort cloud, rings of saturn|saturn's rings, great red spot, olympus mons, solar wind, satellites, space station|iss|international space station, voyager
 5: mimas, tethys, dione, rhea, iapetus, hyperion, phoebe, miranda, ariel, umbriel, titania, oberon, nereid, proteus, vesta, pallas, hygiea, juno, sedna, quaoar, gonggong, orcus, varuna, heliosphere, heliopause, asteroid belt, trojan asteroids, hale-bopp|comet hale-bopp, shoemaker-levy 9, valles marineris, sunspots, solar flare, corona, van allen belts
 6: amalthea, himalia, thebe, metis, adrastea, elara, pasiphae, sinope, carme, ananke, leda, lysithea, pan, daphnis, atlas, prometheus, pandora, epimetheus, janus, calypso, telesto, helene, polydeuces, cordelia, ophelia, bianca, cressida, desdemona, juliet, portia, rosalind, belinda, puck, perdita, mab, cupid, larissa, galatea, despina, thalassa, naiad, halimede, nix, hydra, kerberos, styx, dysnomia, arrokoth, oumuamua, borisov, apophis, bennu, ryugu, itokawa, psyche, eros, ida, dactyl, gaspra, mathilde
++ Name a moon in the solar system
 
 ? Name an organ in the human body
 1: heart, brain, lungs|lung, liver, stomach
@@ -58,6 +60,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 4: xenon, krypton, radon, hydrogen sulfide, sulfur dioxide, nitrogen dioxide, nitric oxide, acetylene, ethylene, ethane, tear gas, mustard gas, sarin, freon|cfc, hydrogen cyanide, phosphine, arsine, chloroform
 5: hydrogen chloride, hydrogen fluoride, nitrogen trifluoride, sulfur hexafluoride, silane, diborane, germane, stibine, phosgene, chlorine trifluoride, ozone, dimethyl ether, formaldehyde, propylene, butadiene, isobutane, neopentane, cyclopropane, deuterium, tritium, hexafluoroethane, tetrafluoromethane, carbonyl sulfide
 6: nitrogen trichloride, dinitrogen tetroxide, nitrosyl chloride, oxygen difluoride, chlorine dioxide, bromine pentafluoride, tungsten hexafluoride, uranium hexafluoride, selenium hexafluoride, tellurium hexafluoride, hydrogen selenide, hydrogen telluride, ketene, diazomethane, cyanogen, tabun, soman, vx, lewisite, chloropicrin, zyklon b
++ Name a noble gas
 
 ? Name a branch of science
 1: biology, chemistry, physics
