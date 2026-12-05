@@ -1,5 +1,7 @@
 # Render Blueprint: New > Blueprint, pick this repo.
 # Or make a Web Service by hand with the same build and start commands.
+# Optional: add DATABASE_URL (a Postgres URL) in the service's Environment
+# tab so answer counts survive deploys. See README.md.
 services:
   - type: web
     name: brawlogy
@@ -11,6 +13,3 @@ services:
     envVars:
       - key: BRAWLOGY_SECRET
         generateValue: true
-      # Set this to a Postgres URL so answer counts survive deploys.
-      - key: DATABASE_URL
-        sync: false
