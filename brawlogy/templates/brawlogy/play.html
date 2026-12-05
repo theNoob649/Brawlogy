@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brawlogy | Spellcasting trivia</title>
+<meta name="description" content="Rarity-scored trivia where every answer is a spell. Play solo, or start a room and Brawl your friends.">
+<meta name="theme-color" content="#1A1222">
+{% include "brawlogy/_icons.html" %}
+<link rel="preload" href="{{ c.prefix }}/assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ c.prefix }}/assets/css/brawlogy.css?v={{ c.version }}">
+{% if c.embed == 'gg' %}<script src="/static/games/_shared/gg.js"></script>{% endif %}
+</head>
+<body class="{{ 'embed' if c.embed else 'site' }}">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div id="app">
+  <div class="topbar">
+    {% if not c.embed %}<a class="brand" href="{{ c.prefix or '/' }}" aria-label="Brawlogy home"><canvas class="brand-orb" width="26" height="26" aria-hidden="true"></canvas><span class="brand-name">BRAWLOGY</span></a>{% else %}<span></span>{% endif %}
+    <div class="topbar-right">
+      <span class="conn" id="conn" hidden>RECONNECTING...</span>
+      <span class="room-pill" id="room-pill" hidden></span>
+      <button class="btn small ghost leave-btn" type="button" id="btn-leave" hidden title="Leave">&#10096; LEAVE</button>
+      <button class="ico" type="button" id="btn-ach" aria-label="Achievements" title="Achievements">&#9733;</button>
+      <button class="ico" type="button" id="btn-help" aria-label="How to play" title="How to play">?</button>
+      <button class="ico" type="button" id="btn-music" aria-label="Music" aria-pressed="true" title="Music">&#9835;</button>
+      {% if not c.embed %}<button class="ico" type="button" id="btn-mute" aria-label="Sound" aria-pressed="false" title="Sound">&#128266;</button>{% endif %}
+    </div>
+  </div>
+
+  <!-- ============ MENU ============ -->
+  <section class="screen" id="s-menu" aria-labelledby="menu-title">
+    <div class="floaters" aria-hidden="true">
+      <canvas data-sigil="5" width="18" height="18"></canvas><canvas data-sigil="2" width="18" height="18"></canvas><canvas data-sigil="4" width="18" height="18"></canvas>
+      <canvas data-sigil="1" width="18" height="18"></canvas><canvas data-sigil="3" width="18" height="18"></canvas><canvas data-sigil="0" width="18" height="18"></canvas>
+    </div>
+    <div class="menu-hero">
+      <div class="altar" aria-hidden="true">
+        <canvas class="brazier" data-brazier="#ff7a2f" style="--glow: #ff7a2f" width="56" height="80"></canvas>
+        <div class="pedestal"><div class="runes"></div><canvas id="mascot" width="192" height="192"></canvas></div>
+        <canvas class="brazier" data-brazier="#ff3eb5" style="--glow: #ff3eb5" width="56" height="80"></canvas>
+      </div>
+      <h1 id="menu-title" class="logo" aria-label="Brawlogy">{% for ch in 'BRAWLOGY' %}<span style="--i: {{ loop.index0 }}" aria-hidden="true">{{ ch }}</span>{% endfor %}</h1>
+      <p class="tagline">Every answer is a spell. The rarer the answer, the stronger the spell.</p>
+    </div>
+    <div class="resume panel thin" id="resume" hidden>
+      <span id="resume-text"></span>
+      <button class="btn small primary" type="button" data-go="resume">RESUME</button>
+      <button class="btn small ghost" type="button" data-go="discard">DISCARD</button>
+    </div>
+    <div class="menu-buttons">
+      <button class="tablet" type="button" data-go="solo"><canvas data-icon="book" data-color="#B23CFF" width="28" height="28" aria-hidden="true"></canvas><span class="tt">SOLO</span><small>7 rounds. Cast or Recast.</small></button>
+      <button class="tablet hot" type="button" data-go="create"><canvas data-icon="wands" data-color="#FF3EB5" width="28" height="28" aria-hidden="true"></canvas><span class="tt">CREATE ROOM</span><small>Play friends. Same spell? BRAWL.</small></button>
+      <button class="tablet cool" type="button" data-go="join"><canvas data-icon="key" data-color="#FFD447" width="28" height="28" aria-hidden="true"></canvas><span class="tt">JOIN ROOM</span><small>Got a 4-letter code?</small></button>
+    </div>
+    <div class="record" id="record"></div>
+  </section>
+
+  <!-- ============ SOLO SETUP ============ -->
+  <section class="screen" id="s-solo-setup" hidden aria-labelledby="ss-title">
+    <h2 class="ribbon" id="ss-title">PICK A THEME PACK</h2>
+    <div class="panel">
+      <div class="packs" id="solo-packs" role="radiogroup" aria-labelledby="ss-title"></div>
+      <div class="setup-row">
+        <div class="stepper" aria-label="Mana per round">
+          <span class="lbl">MANA PER ROUND</span>
+          <button class="btn tiny" type="button" data-mana="-1" aria-label="Less mana">-</button>
+          <span class="mana-pref" id="mana-pref">3</span>
+          <button class="btn tiny" type="button" data-mana="1" aria-label="More mana">+</button>
+        </div>
+        <div class="setup-actions">
+          <button class="btn ghost" type="button" data-go="menu">BACK</button>
+          <button class="btn primary glow" type="button" id="solo-start">START &#9654;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOLO ROUND ============ -->
+  <section class="screen play" id="s-solo" hidden>
+    <div class="hud">
+      <div class="hud-l plaque"><span class="round-label" id="so-round">ROUND 1 / 7</span><span class="pack-label" id="so-pack"></span></div>
+      <div class="prompt-card" id="so-prompt"><span class="prompt-text"></span></div>
+      <div class="hud-r plaque"><canvas class="hourglass" id="so-glass" width="40" height="56" aria-hidden="true"></canvas><span class="time" id="so-time">25</span><div class="mana" id="so-mana" aria-label="Mana"></div></div>
+    </div>
+    <div class="arena">
+      <div class="grimoire-wrap" aria-hidden="true"><canvas class="grimoire" id="so-grimoire" width="128" height="96"></canvas><div class="lectern"></div></div>
+      <div class="circle-wrap">
+        <div class="weave" id="so-weave" hidden>
+          <div class="weave-spell" id="so-weave-name"></div>
+          <div class="weave-aura" id="so-weave-aura"></div>
+          <div class="weave-btns">
+            <button class="btn primary" type="button" id="so-cast">CAST <kbd>Enter</kbd></button>
+            <button class="btn pink" type="button" id="so-recast">RECAST <kbd>R</kbd></button>
+          </div>
+          <div class="weave-bar"><i id="so-weave-bar"></i></div>
+        </div>
+        <form class="circle" id="so-form" autocomplete="off">
+          <div class="runes" aria-hidden="true"></div>
+          <input class="cast-input" id="so-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a spell, press Enter" aria-label="Your answer">
+        </form>
+        <div class="cast-msg" id="so-msg" aria-live="polite"></div>
+      </div>
+      <div class="spellbook panel dim">
+        <div class="sb-head"><span>YOUR SPELLS</span><b id="so-count">0</b></div>
+        <div class="sb-body"><div class="cards" id="so-cards" aria-label="Your spells"></div><p class="sb-empty">Spells you cast land here. Rare ones glow.</p></div>
+      </div>
+    </div>
+    <div class="foot plaque">
+      <span>SCORE <b id="so-score">0</b></span>
+      <span>BEST SPELL <b id="so-best">-</b></span>
+    </div>
+    <div class="overlay" id="so-ready" hidden><div class="ready-box"><div class="ready-k" id="so-ready-k">ROUND 1</div><div class="ready-p" id="so-ready-p"></div><div class="ready-n" id="so-ready-n">3</div></div></div>
+  </section>
+
+  <!-- ============ SOLO ROUND SUMMARY ============ -->
+  <section class="screen" id="s-solo-sum" hidden aria-labelledby="sum-title">
+    <h2 class="ribbon" id="sum-title">ROUND 1 COMPLETE</h2>
+    <div class="panel sum-box">
+      <p class="sum-prompt" id="sum-prompt"></p>
+      <div class="sum-score">+<span id="sum-points">0</span></div>
+      <div class="sum-list" id="sum-list"></div>
+      <p class="sum-trades" id="sum-trades"></p>
+      <div class="center"><button class="btn primary glow" type="button" id="sum-next">NEXT ROUND &#9654;</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SOLO END ============ -->
+  <section class="screen" id="s-solo-end" hidden aria-labelledby="end-title">
+    <h2 class="ribbon gold" id="end-title">SPELLBOOK CLOSED</h2>
+    <div class="panel sum-box narrow">
+      <div class="end-score"><span id="end-score">0</span><small id="end-best"></small></div>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="end-rounds" id="end-rounds"></div>
+      <div class="center row">
+        <button class="btn primary glow" type="button" data-go="solo-again">PLAY AGAIN</button>
+        <button class="btn" type="button" data-go="solo">NEW PACK</button>
+        <button class="btn ghost" type="button" data-go="menu">MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CREATE / JOIN ============ -->
+  <section class="screen" id="s-form" hidden aria-labelledby="form-title">
+    <h2 class="ribbon" id="form-title">JOIN ROOM</h2>
+    <form class="join-form panel" id="join-form" autocomplete="off" novalidate>
+      <label class="field" id="code-field"><span class="lbl">ROOM CODE</span>
+        <input class="code-input" id="f-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" inputmode="text"></label>
+      <label class="field"><span class="lbl">YOUR MAGE NAME</span>
+        <input class="text-input" id="f-name" maxlength="12" autocomplete="nickname" spellcheck="false" placeholder="3-12 letters"></label>
+      <div class="field"><span class="lbl" id="av-lbl">PICK YOUR MAGE</span>
+        <div class="avatars" id="f-avatars" role="radiogroup" aria-labelledby="av-lbl"></div></div>
+      <p class="form-err" id="f-err" role="alert" hidden></p>
+      <div class="center row">
+        <button class="btn ghost" type="button" data-go="menu">BACK</button>
+        <button class="btn primary glow" type="submit" id="f-submit">JOIN</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section class="screen" id="s-lobby" hidden aria-labelledby="lobby-title">
+    <h2 class="sr-only" id="lobby-title">Lobby</h2>
+    <div class="lobby">
+      <div class="lobby-main">
+        <div class="code-card panel hot">
+          <div class="code-k">ROOM CODE</div>
+          <div class="code-big" id="lb-code">----</div>
+          <div class="code-sub" id="lb-url"></div>
+          <img class="qr" id="lb-qr" alt="QR code to join this room" width="140" height="140" hidden>
+        </div>
+        <div class="vote-panel panel dim">
+          <div class="side-head"><span>VOTE FOR A THEME PACK</span><span id="vote-note">Most votes wins</span></div>
+          <div class="packs vote" id="lb-packs" role="radiogroup" aria-label="Vote for a theme pack"></div>
+          <p class="hint">Everyone gets one vote. Most votes wins; the host breaks ties.</p>
+        </div>
+        <div class="settings panel dim" id="lb-settings">
+          <div class="set"><span class="lbl">ROUNDS</span><div class="seg" id="set-rounds"></div></div>
+          <div class="set"><span class="lbl">TIMER</span><div class="seg" id="set-timer"></div></div>
+          <label class="set check"><input type="checkbox" id="set-brawl" checked> <span>BRAWLS ON</span></label>
+          <p class="set-lock" id="set-lock" hidden>&#128274; Only the host can change these.</p>
+        </div>
+      </div>
+      <div class="lobby-side panel">
+        <div class="side-head"><span>MAGES</span><span id="lb-count">0 / 20</span></div>
+        <ul class="mages" id="lb-players"></ul>
+        <div class="lobby-actions">
+          <button class="btn primary big-ish glow" type="button" id="lb-start" hidden>START GAME</button>
+          <div class="waiting" id="lb-wait" hidden><canvas id="lb-mascot" width="96" height="96" aria-hidden="true"></canvas><p>Waiting for the host to start</p></div>
+          <p class="hint" id="lb-hint"></p>
+          <button class="btn ghost small" type="button" id="lb-leave">LEAVE ROOM</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MULTIPLAYER ROUND ============ -->
+  <section class="screen play" id="s-mp" hidden>
+    <div class="hud">
+      <div class="hud-l plaque"><span class="round-label" id="mp-round">ROUND 1 / 5</span><span class="pack-label" id="mp-pack"></span></div>
+      <div class="prompt-card" id="mp-prompt"><span class="prompt-text"></span></div>
+      <div class="hud-r plaque"><canvas class="hourglass" id="mp-glass" width="40" height="56" aria-hidden="true"></canvas><span class="time" id="mp-time">25</span></div>
+    </div>
+    <div class="arena mp">
+      <aside class="sidebar panel dim" aria-label="Mages"><div class="side-head"><span>MAGES</span><span>SPELLS</span></div><ul class="mages compact" id="mp-players"></ul></aside>
+      <div class="circle-wrap mp-center">
+        <canvas class="grimoire" id="mp-grimoire" width="128" height="96" aria-hidden="true"></canvas>
+        <form class="circle" id="mp-form" autocomplete="off">
+          <div class="runes" aria-hidden="true"></div>
+          <input class="cast-input" id="mp-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a spell, press Enter" aria-label="Your answer">
+        </form>
+        <div class="cast-msg" id="mp-msg" aria-live="polite"></div>
+      </div>
+      <div class="spellbook panel dim">
+        <div class="sb-head"><span>YOUR SPELLS</span><b id="mp-count">0</b></div>
+        <div class="sb-body"><div class="cards" id="mp-cards" aria-label="Your spells"></div><p class="sb-empty">Your spells stay sealed until time runs out.</p></div>
+      </div>
+    </div>
+    <div class="overlay" id="mp-ready" hidden><div class="ready-box"><div class="ready-k" id="mp-ready-k">ROUND 1</div><div class="ready-p" id="mp-ready-p"></div><div class="ready-n" id="mp-ready-n">3</div></div></div>
+  </section>
+
+  <!-- ============ REVEAL ============ -->
+  <section class="screen" id="s-reveal" hidden aria-labelledby="rv-title">
+    <div class="rv-head"><h2 class="ribbon" id="rv-title">THE SPELLS</h2><p class="sum-prompt" id="rv-prompt"></p></div>
+    <div class="rv-grid" id="rv-grid"></div>
+    <div class="rv-foot plaque"><span id="rv-note"></span><button class="btn small" type="button" id="rv-skip" hidden>NEXT &#9654;</button></div>
+  </section>
+
+  <!-- ============ BRAWL ============ -->
+  <section class="screen" id="s-brawl" hidden aria-labelledby="br-title">
+    <div class="br-banner"><h2 id="br-title" class="br-title">BRAWL!</h2><div class="br-prompt" id="br-prompt"></div><div class="br-sub" id="br-sub"></div></div>
+    <div class="br-stage panel hot" id="br-stage">
+      <canvas class="br-fx" id="br-canvas" aria-hidden="true"></canvas>
+      <div class="br-fighters" id="br-fighters"></div>
+    </div>
+    <div class="br-bar"><i id="br-bar"></i></div>
+    <div class="br-controls" id="br-controls">
+      <form class="circle small" id="br-form" autocomplete="off">
+        <div class="runes" aria-hidden="true"></div>
+        <input class="cast-input" id="br-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="cast fast!" aria-label="Your duel answer">
+      </form>
+      <div class="cast-msg" id="br-msg" aria-live="polite"></div>
+      <div class="br-mine" id="br-mine"></div>
+    </div>
+    <p class="br-watch" id="br-watch" hidden>You're watching this duel. Cheer loudly.</p>
+    <div class="br-flash" id="br-flash" hidden>BRAWL!</div>
+  </section>
+
+  <!-- ============ ROUND SCORES ============ -->
+  <section class="screen" id="s-scores" hidden aria-labelledby="sc-title">
+    <h2 class="ribbon" id="sc-title">ROUND SCORES</h2>
+    <div class="mvp" id="sc-mvp" hidden></div>
+    <div class="panel board-panel"><ol class="board" id="sc-board"></ol></div>
+    <div class="center"><button class="btn small primary" type="button" id="sc-skip" hidden>NEXT &#9654;</button></div>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section class="screen" id="s-final" hidden aria-labelledby="fn-title">
+    <h2 class="ribbon gold" id="fn-title">THE ARCHMAGE IS CROWNED</h2>
+    <div class="podium" id="fn-podium"></div>
+    <div class="panel board-panel"><ol class="board" id="fn-board"></ol></div>
+    <div class="center row">
+      <button class="btn primary glow" type="button" id="fn-again" hidden>PLAY AGAIN</button>
+      <button class="btn" type="button" id="fn-new">NEW ROOM</button>
+      <button class="btn ghost" type="button" id="fn-back">BACK TO MENU</button>
+    </div>
+    <p class="hint center" id="fn-hint"></p>
+  </section>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal" id="m-help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box panel">
+      <h2 id="help-title">HOW TO PLAY</h2>
+      <ol class="steps">
+        <li>Every answer you type is a <b>spell</b> you cast. Cast as many as you can before time runs out.</li>
+        <li>Rare spells are more powerful: <span class="t0">Cantrip</span> &rarr; <span class="t1">Minor Hex</span> &rarr; <span class="t2">Enchantment</span> &rarr; <span class="t3">Ritual</span> &rarr; <span class="t4">Archmagic</span> &rarr; <span class="t5">One in a Brawlogy</span>. Aim for the weird, specific ones!</li>
+        <li><b>Solo:</b> after each spell you can CAST it or RECAST for something rarer. Recasting costs mana, and you get 3 per round.</li>
+        <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
+        <li>Pick a theme pack, pick a mode, and cast smart.</li>
+      </ol>
+      <div class="tier-table" id="tier-table"></div>
+      <div class="center"><button class="btn primary" type="button" data-close>GOT IT</button></div>
+    </div>
+  </div>
+  <div class="modal" id="m-leave" hidden role="dialog" aria-modal="true" aria-labelledby="leave-title">
+    <div class="modal-box panel hot leave-box">
+      <h2 id="leave-title">LEAVE THE ROOM?</h2>
+      <p id="leave-text">You'll give up your seat. You can join again with the room code.</p>
+      <div class="center row">
+        <button class="btn ghost" type="button" data-close>STAY</button>
+        <button class="btn pink" type="button" id="leave-yes">LEAVE</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="m-ach" hidden role="dialog" aria-modal="true" aria-labelledby="ach-title">
+    <div class="modal-box panel wide">
+      <h2 id="ach-title">ACHIEVEMENTS</h2>
+      <ul class="ach-list" id="ach-list"></ul>
+      <div class="center"><button class="btn primary" type="button" data-close>CLOSE</button></div>
+    </div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script id="bl-config" type="application/json">{{ config|tojson }}</script>
+<script src="{{ c.prefix }}/assets/js/sprites.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/scene.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/audio.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/fx.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/net.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/app.js?v={{ c.version }}"></script>
+</body>
+</html>

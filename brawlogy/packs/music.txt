@@ -1,0 +1,84 @@
+name: Music
+color: #22D3EE
+icon: note
+blurb: Artists, bands, songs, genres and instruments.
+
+? Name a musical instrument
+1: guitar, piano, drums, violin
+2: flute, trumpet, saxophone|sax, bass|bass guitar, cello, clarinet
+3: harp, ukulele, trombone, tuba, harmonica, xylophone, keyboard, banjo, tambourine, accordion, recorder, triangle, organ
+4: viola, double bass|upright bass|contrabass, french horn|horn, oboe, bassoon, piccolo, cymbals, bongos, synthesizer|synth, electric guitar, mandolin, bagpipes, glockenspiel, maracas, cowbell, kazoo, marimba, timpani, snare drum|snare
+5: sitar, harpsichord, lute, lyre, didgeridoo, steel drum|steelpan, ocarina, panpipes|pan flute, bugle, cornet, euphonium, flugelhorn, sousaphone, castanets, conga, djembe, tabla, cajon, vibraphone, celesta, theremin, melodica, autoharp, zither, dulcimer, fiddle, keytar, triangle
+6: hurdy-gurdy|hurdy gurdy, erhu, guzheng, pipa, koto, shamisen, shakuhachi, taiko, gamelan, kalimba|mbira|thumb piano, kora, balalaika, bouzouki, oud, saz, duduk, zurna, ney, santoor, sarod, veena, shehnai, mridangam, bodhran, uilleann pipes, tin whistle, crumhorn, sackbut, serpent, ophicleide, cimbalom, nyckelharpa, hardanger fiddle, charango, cuatro, berimbau, cuica, guiro, washboard, jaw harp, handpan|hang drum, glass harmonica, ondes martenot, mellotron, clavichord, spinet
+
+? Name a music genre
+1: rock, pop, rap|hip hop|hip-hop, country
+2: jazz, classical, r&b|rnb|rhythm and blues, metal|heavy metal, edm|electronic, blues
+3: reggae, punk, indie, alternative, folk, gospel, disco, k-pop|kpop, funk, soul, techno
+4: house, dubstep, reggaeton, latin, salsa, grunge, emo, trap, lo-fi|lofi, opera, swing, bluegrass, ska, rock and roll|rock n roll, hard rock, punk rock, drill, afrobeats, dance, christian
+5: drum and bass|dnb, trance, ambient, synthwave, shoegaze, post-punk|post punk, new wave, prog rock|progressive rock, psychedelic rock, metalcore, death metal, black metal, thrash metal, hyperpop, phonk, grime, garage|uk garage, bossa nova, samba, tango, flamenco, mariachi, bachata, merengue, cumbia, zydeco, motown, doo-wop, big band, bebop, j-pop|jpop, city pop
+6: vaporwave, chillwave, witch house, darkwave, coldwave, industrial, ebm, noise rock, math rock, emo revival, sludge metal, doom metal, stoner rock, djent, nu metal, krautrock, zeuhl, canterbury scene, skiffle, rockabilly, surf rock, highlife, juju, mbalax, soukous, kwaito, amapiano, gqom, baile funk, forro, axe, kizomba, fado, rebetiko, qawwali, ghazal, bhangra, enka, gagaku, gamelan, throat singing, polka, klezmer, cajun, honky tonk, outlaw country, western swing, plunderphonics, musique concrete
+
+? Name a famous band
+1: the beatles|beatles, queen, coldplay
+2: the rolling stones|rolling stones, nirvana, imagine dragons, maroon 5, ac/dc|acdc, led zeppelin, linkin park, bts
+3: pink floyd, metallica, guns n' roses|guns n roses|gnr, green day, red hot chili peppers|rhcp, u2, abba, one direction, the eagles|eagles, fleetwood mac, aerosmith, bon jovi, kiss, radiohead, foo fighters, oasis, blackpink
+4: the who, the doors, the beach boys|beach boys, the police, def leppard, journey, van halen, black sabbath, iron maiden, the clash, ramones, sex pistols, pearl jam, soundgarden, the killers, arctic monkeys, the strokes, twenty one pilots, panic! at the disco|panic at the disco, fall out boy, my chemical romance, paramore, blink-182|blink 182, the cure, depeche mode, the smiths, backstreet boys, nsync|*nsync, spice girls, destiny's child, the jackson 5|jackson 5
+5: the velvet underground, the kinks, the byrds, cream, creedence clearwater revival|ccr, the grateful dead|grateful dead, jefferson airplane, the band, lynyrd skynyrd, zz top, rush, yes, genesis, kraftwerk, talking heads, joy division, new order, the pixies|pixies, sonic youth, rem|r.e.m., the stone roses, blur, pulp, muse, the white stripes, the black keys, vampire weekend, tame impala, gorillaz, daft punk, the 1975, maneskin, stray kids, seventeen, twice, exo
+6: can, neu!|neu, faust, gong, king crimson, van der graaf generator, gentle giant, caravan, soft machine, the stooges, mc5, television, wire, gang of four, the fall, the raincoats, the slits, x-ray spex, minutemen, husker du, the replacements, mission of burma, slint, godspeed you! black emperor|godspeed you black emperor, mogwai, sigur ros, low, galaxie 500, cocteau twins, my bloody valentine, slowdive, ride, swans, neutral milk hotel, the microphones, built to spill, pavement, guided by voices, sebadoh, dinosaur jr, the jesus and mary chain, big star, the zombies, love, the 13th floor elevators, the sonics, the monks
+
+? Name a solo singer
+1: taylor swift, beyonce, michael jackson, ed sheeran
+2: adele, ariana grande, justin bieber, rihanna, billie eilish, elvis presley|elvis, lady gaga, bruno mars, drake
+3: harry styles, dua lipa, olivia rodrigo, katy perry, selena gomez, miley cyrus, shakira, sabrina carpenter, the weeknd, post malone, sza, doja cat, madonna, whitney houston, celine dion, frank sinatra, elton john, david bowie, prince
+4: mariah carey, britney spears, christina aguilera, jennifer lopez|jlo, shawn mendes, charlie puth, sam smith, lizzo, lana del rey, halsey, camila cabello, demi lovato, nicki minaj, cardi b, kanye west|ye, eminem, bad bunny, karol g, rosalia, stevie wonder, aretha franklin, tina turner, bob dylan, bob marley, johnny cash, dolly parton, willie nelson, chappell roan, gracie abrams, benson boone, hozier, lewis capaldi, sia
+5: kate bush, bjork, joni mitchell, carole king, nina simone, ella fitzgerald, billie holiday, etta james, janis joplin, patti smith, debbie harry, cyndi lauper, annie lennox, sade, enya, alanis morissette, sheryl crow, norah jones, amy winehouse, lorde, florence welch, troye sivan, conan gray, phoebe bridgers, mitski, clairo, beabadoobee, tyla, tems, burna boy, wizkid, rema, raye, laufey, olivia dean, tate mcrae, reneé rapp|renee rapp, noah kahan, zach bryan, morgan wallen, luke combs, kacey musgraves
+6: scott walker, nick drake, tim buckley, jeff buckley, elliott smith, sufjan stevens, bon iver, father john misty, weyes blood, julia holter, joanna newsom, angel olsen, sharon van etten, fiona apple, regina spektor, tori amos, sinead o'connor, kate tempest, arca, sophie, fka twigs, kelela, solange, moses sumney, cleo sol, little simz, cesaria evora, fela kuti, oumou sangare, angelique kidjo, miriam makeba, youssou n'dour, caetano veloso, gilberto gil, jorge ben jor, milton nascimento, chico buarque, mercedes sosa, violeta parra, victor jara, umm kulthum, fairuz, asha bhosle, lata mangeshkar, ryuichi sakamoto, haruomi hosono, mariya takeuchi
+
+? Name a Beatles song
+1: hey jude, yesterday, let it be, here comes the sun
+2: yellow submarine, come together, help!|help, twist and shout, all you need is love, i want to hold your hand
+3: strawberry fields forever|strawberry fields, penny lane, eleanor rigby, a hard day's night|hard days night, love me do, she loves you, blackbird, ob-la-di ob-la-da|obladi oblada, something, lucy in the sky with diamonds, hello goodbye, get back, in my life
+4: here there and everywhere, i saw her standing there, can't buy me love|cant buy me love, day tripper, we can work it out, paperback writer, nowhere man, ticket to ride, drive my car, norwegian wood, while my guitar gently weeps, revolution, back in the u.s.s.r.|back in the ussr, helter skelter, octopus's garden|octopuses garden, the long and winding road|long and winding road, across the universe, i am the walrus, all my loving, from me to you, please please me, got to get you into my life, here comes the sun
+5: a day in the life, tomorrow never knows, sgt pepper's lonely hearts club band|sgt peppers, with a little help from my friends, when i'm sixty-four|when im 64|when im sixty four, getting better, fixing a hole, she's leaving home, being for the benefit of mr kite, lovely rita, good morning good morning, magical mystery tour, the fool on the hill|fool on the hill, i've just seen a face, you've got to hide your love away, michelle, girl, taxman, eight days a week, and i love her, if i fell, i should have known better, dear prudence, happiness is a warm gun, julia, golden slumbers, carry that weight, the end, because, i want you, maxwell's silver hammer, oh! darling|oh darling, two of us, dig a pony, don't let me down, the ballad of john and yoko, rain, i feel fine
+6: savoy truffle, long long long, piggies, rocky raccoon, wild honey pie, honey pie, glass onion, martha my dear, i'm so tired, mother nature's son, everybody's got something to hide except me and my monkey, sexy sadie, yer blues, cry baby cry, revolution 9, good night, birthday, why don't we do it in the road, i will, the continuing story of bungalow bill|bungalow bill, hey bulldog, only a northern song, it's all too much, all together now, blue jay way, flying, baby you're a rich man, your mother should know, the inner light, you know my name, old brown shoe, her majesty, mean mr mustard, polythene pam, she came in through the bathroom window, sun king, i me mine, dig it, maggie mae, for you blue, one after 909, love you to, within you without you, doctor robert, and your bird can sing, for no one, i'm only sleeping, she said she said, good day sunshine, think for yourself, the word, wait, run for your life, what goes on
+
+? Name a rapper
+1: eminem, drake, kanye west|ye|kanye, snoop dogg
+2: kendrick lamar, travis scott, jay-z|jay z, nicki minaj, 50 cent, lil wayne, tupac|2pac|tupac shakur, cardi b
+3: the notorious b.i.g.|biggie|biggie smalls|notorious big, j. cole|j cole, post malone, ice cube, dr. dre|dr dre, lil nas x, doja cat, megan thee stallion, juice wrld, xxxtentacion, future, 21 savage, lil uzi vert, a$ap rocky|asap rocky, tyler the creator|tyler, childish gambino, mac miller, pitbull, nas
+4: lil baby, gunna, young thug, playboi carti, migos, offset, quavo, takeoff, metro boomin, pop smoke, dababy, roddy ricch, polo g, nba youngboy|youngboy, lil durk, jack harlow, logic, chance the rapper, big sean, wiz khalifa, mac miller, missy elliott, lauryn hill, queen latifah, salt-n-pepa, ll cool j, run-dmc, beastie boys, ice-t|ice t, busta rhymes, ludacris, t.i.|ti, nelly, 2 chainz, rick ross, lil kim, iggy azalea, latto, glorilla, ice spice, central cee, stormzy, dave, skepta
+5: mf doom|doom, madvillain, wu-tang clan|wu tang, method man, ghostface killah, rza, gza, ol' dirty bastard, raekwon, mobb deep, prodigy, rakim, krs-one, big daddy kane, slick rick, a tribe called quest|tribe called quest, q-tip, phife dawg, de la soul, outkast, andre 3000, big boi, ugk, three 6 mafia, bone thugs-n-harmony, e-40, too short, mac dre, dmx, ja rule, fat joe, big pun, the lox, jadakiss, styles p, cam'ron, mase, eve, trina, da brat, earl sweatshirt, denzel curry, jid, freddie gibbs, danny brown, run the jewels, killer mike, el-p, vince staples, joey bada$$|joey badass, anderson .paak|anderson paak, little simz, aminé
+6: kool moe dee, grandmaster flash, melle mel, kurtis blow, sugarhill gang, afrika bambaataa, kool herc, schoolly d, just-ice, eric b, roxanne shante, mc lyte, monie love, special ed, kool g rap, masta ace, pharoahe monch, organized konfusion, black star, mos def|yasiin bey, talib kweli, common, the roots, black thought, blackalicious, jurassic 5, dilated peoples, aesop rock, el-p, atmosphere, brother ali, sage francis, billy woods, armand hammer, elucid, mike, navy blue, ka, roc marciano, westside gunn, conway the machine, benny the butcher, boldy james, rome streetz, mach-hommy, zelooperz, jpegmafia, clipping, death grips, mc ride
+
+? Name a Christmas song
+1: jingle bells, silent night, deck the halls, all i want for christmas is you|all i want for christmas
+2: rudolph the red-nosed reindeer|rudolph, frosty the snowman, last christmas, white christmas, we wish you a merry christmas, santa claus is coming to town, jingle bell rock
+3: o holy night, joy to the world, feliz navidad, let it snow, rockin' around the christmas tree|rocking around the christmas tree, the twelve days of christmas|12 days of christmas, winter wonderland, sleigh ride, o come all ye faithful, hark the herald angels sing, away in a manger, little drummer boy|the little drummer boy, have yourself a merry little christmas, it's beginning to look a lot like christmas, holly jolly christmas|a holly jolly christmas, silver bells
+4: o christmas tree, the first noel|first noel, god rest ye merry gentlemen, we three kings, angels we have heard on high, o little town of bethlehem, carol of the bells, do you hear what i hear, blue christmas, santa baby, mistletoe, underneath the tree, happy xmas (war is over)|happy xmas war is over, do they know it's christmas, wonderful christmastime, christmas (baby please come home), here comes santa claus, i saw mommy kissing santa claus, merry christmas everyone, step into christmas, fairytale of new york, the christmas song|chestnuts roasting on an open fire, it's the most wonderful time of the year, baby it's cold outside, santa tell me, christmas tree farm
+5: good king wenceslas, in the bleak midwinter, o come o come emmanuel, it came upon the midnight clear, what child is this, ding dong merrily on high, coventry carol, the holly and the ivy, i saw three ships, go tell it on the mountain, mary's boy child, mary did you know, grown-up christmas list, where are you christmas, christmas wrapping, last christmas, run rudolph run, merry christmas darling, please come home for christmas, i'll be home for christmas, the christmas waltz, christmas time is here, linus and lucy, you're a mean one mr grinch|mr grinch, a marshmallow world, nuttin' for christmas, all alone on christmas, 8 days of christmas, christmas eve/sarajevo, driving home for christmas, stop the cavalry, lonely this christmas, i wish it could be christmas everyday, merry xmas everybody, mistletoe and wine
+6: the wexford carol, gaudete, personent hodie, the boar's head carol, sussex carol, the cherry tree carol, the gloucestershire wassail, here we come a-wassailing, tomorrow shall be my dancing day, lo how a rose e'er blooming, angels from the realms of glory, once in royal david's city, of the father's love begotten, in dulci jubilo, il est ne, bring a torch jeanette isabella, the friendly beasts, christmas in hollis, father christmas, 2000 miles, thank god it's christmas, a spaceman came travelling, i believe in father christmas, the man with all the toys, little saint nick, merry christmas baby, back door santa, christmas in harlem
+
+! Name a string instrument
+1: guitar, violin, cello, harp
+2: bass|bass guitar, ukulele, banjo, viola, double bass|upright bass
+3: mandolin, sitar, lute, harpsichord, piano, fiddle, electric guitar
+4: lyre, zither, dulcimer, autoharp, balalaika, bouzouki, koto, oud, erhu
+5: hurdy-gurdy|hurdy gurdy, guzheng, pipa, shamisen, saz, charango, cuatro, veena, sarod, santoor, cimbalom, kora
+6: theorbo, viola da gamba, viola d'amore, baryton, nyckelharpa, hardanger fiddle, gusli, kantele, rebab, rebec, kemenche, gadulka, tanpura, sarangi, morin khuur, dombra, bandurria, tres, vihuela, guitarron, ngoni, valiha, berimbau
+
+! Name a brass or woodwind instrument
+1: trumpet, saxophone|sax, flute, clarinet
+2: trombone, tuba, french horn|horn, oboe, recorder
+3: bassoon, piccolo, harmonica, bagpipes, bugle, cornet
+4: euphonium, flugelhorn, sousaphone, baritone, english horn|cor anglais, bass clarinet, contrabassoon, panpipes|pan flute, ocarina, didgeridoo, kazoo, melodica
+5: alto saxophone, tenor saxophone, baritone saxophone, soprano saxophone, mellophone, tin whistle|penny whistle, fife, shakuhachi, duduk, zurna, ney, shehnai, bansuri, crumhorn, shawm, sackbut
+6: serpent, ophicleide, sarrusophone, heckelphone, basset horn, chalumeau, rackett, cornett, natural trumpet, wagner tuba, cimbasso, helicon, tarogato, launeddas, sopilka, fujara, xiao, dizi, suona, hulusi, sheng, khene, lusheng, zampogna, uilleann pipes
+
+! Name a percussion instrument
+1: drums|drum, cymbals|cymbal, tambourine, triangle
+2: xylophone, bongos, maracas, snare drum|snare, bass drum, timpani
+3: cowbell, glockenspiel, marimba, castanets, conga, gong, steel drum|steelpan, djembe, tabla, cajon
+4: vibraphone, wood block, claves, guiro, cabasa, shaker, chimes|tubular bells, hi-hat|hi hat, tom-tom|tom, rainstick, bell, washboard, kick drum
+5: bodhran, taiko, darbuka|doumbek, timbales, tambora, surdo, cuica, agogo, slapstick|whip, ratchet, celesta, crotales, spoons, bones, handpan|hang drum, kalimba|mbira|thumb piano, talking drum
+6: tingsha, temple block, vibraslap, flexatone, thunder sheet, waterphone, anvil, mark tree, bell tree, guiro, udu, ghatam, kanjira, mridangam, dhol, dholak, chenda, frame drum, riq, tar, daf, bendir, cajon, pandeiro, repinique, caixa, ganza, tamborim, kanjira

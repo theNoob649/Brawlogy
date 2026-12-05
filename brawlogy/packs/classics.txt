@@ -1,0 +1,116 @@
+name: Classics
+color: #FACC15
+icon: star
+blurb: Everyday trivia that works for any age.
+
+? Name a color
+1: red, blue, green
+2: yellow, purple, orange, black, pink, white
+3: brown, gray|grey, gold, silver, violet
+4: teal, turquoise, navy|navy blue, maroon, indigo, magenta, cyan, beige, lavender, crimson, lime|lime green, tan
+5: burgundy, aqua, scarlet, coral, cream, olive, peach, mint|mint green, salmon, ivory, khaki, emerald, ruby, amber, charcoal, fuchsia, lilac, mauve, rose, sky blue, royal blue, forest green, mustard, plum, rust, bronze, copper, azure, sapphire
+6: chartreuse, vermilion|vermillion, cerulean, periwinkle, ochre, sienna, umber, taupe, puce, celadon, cobalt, ultramarine, sepia, mahogany, saffron, viridian, aquamarine, cinnabar, eggshell, alabaster, carmine, heliotrope, gamboge, wenge, glaucous, xanadu, amaranth, byzantium, coquelicot, zaffre, smalt, falu red, razzmatazz, gunmetal, chocolate, raspberry
+
+? Name something you'd find in a kitchen
+1: fridge|refrigerator, oven, sink, stove
+2: microwave, toaster, spoon, fork, knife, plate, cup, pan
+3: kettle, bowl, dishwasher, blender, table, chair, cabinet|cupboard, mug, pot, spatula, cutting board|chopping board, freezer
+4: whisk, ladle, glass, napkin, oven mitt, apron, colander|strainer, grater, can opener, coffee maker, tongs, rolling pin, sponge, dish soap, towel|tea towel|dish towel, food, salt, pepper, trash can|bin|garbage can, counter|countertop
+5: peeler, measuring cup, measuring spoon, mixer, food processor, slow cooker|crock pot, air fryer, toaster oven, pressure cooker, wok, skillet, baking sheet|baking tray, muffin tin, timer, scale, pantry, spice rack, chopsticks, teapot, jar, tupperware, aluminum foil|foil, plastic wrap|cling film, paper towel, oven tray, griddle, rice cooker, waffle iron, juicer
+6: mandoline, mortar and pestle|mortar|pestle, zester, ramekin, dutch oven, sieve, garlic press, nutcracker, baster, pastry brush, salad spinner, trivet, butter dish, gravy boat, egg timer, double boiler, cleaver, sous vide, dehydrator, bread maker, honing steel, cheese grater, pizza cutter, ice cube tray, splatter guard, kitchen island, range hood, lazy susan, breadbox|bread bin, recipe book|cookbook
+
+? Name a board game or card game
+1: monopoly, chess, checkers|draughts
+2: uno, scrabble, clue|cluedo, poker, candy land|candyland, sorry, go fish
+3: snakes and ladders|chutes and ladders, connect four|connect 4, battleship, blackjack, solitaire, risk, the game of life|life, trouble, jenga, twister, war, operation, guess who
+4: catan|settlers of catan, ticket to ride, yahtzee, backgammon, mancala, pictionary, trivial pursuit, apples to apples, cards against humanity, rummy, old maid, crazy eights, hearts, spades, bingo, dominoes, go, hungry hungry hippos, mouse trap, scattergories, boggle, stratego, mastermind, exploding kittens, codenames, pandemic, bridge
+5: dominion, carcassonne, azul, splendor, 7 wonders|seven wonders, pandemic legacy, gin rummy, euchre, cribbage, canasta, speed, spit, slapjack, egyptian ratscrew, cheat|i doubt it|bs|bullshit, president, kings corner, skip-bo|skip bo, phase 10, sequence, rummikub, othello|reversi, chinese checkers, parcheesi|ludo, sushi go, dixit, wingspan, munchkin, mahjong
+6: twilight imperium, agricola, terraforming mars, gloomhaven, puerto rico, power grid, through the ages, brass, scythe, root, spirit island, terra mystica, arkham horror, betrayal at house on the hill, sheriff of nottingham, coup, the resistance, love letter, hanabi, bezique, piquet, skat, sheepshead, pinochle, whist, belote, durak, tichu, hnefatafl, nine mens morris, xiangqi, shogi, pachisi, senet, crokinole, carrom, kemps, blokus, quoridor, hive
+
+? Name a body part
+1: head, arm, leg, hand, foot
+2: eye, nose, mouth, ear, finger, toe, knee, elbow
+3: hair, shoulder, neck, chest, stomach|belly|tummy, back, heart, brain, teeth|tooth, lips|lip, chin, thumb
+4: wrist, ankle, hip, heel, cheek, forehead, eyebrow, eyelash, tongue, lungs|lung, liver, kidney, skin, bone, skull, waist, palm, nail|fingernail|toenail, calf, thigh, shin
+5: spine, rib, jaw, throat, nostril, eyelid, knuckle, armpit, navel|belly button, buttocks|butt|bottom, forearm, collarbone, kneecap, temple, pupil, iris, stomach, intestine|intestines, bladder, pancreas, muscle, vein, artery, blood, scalp, sole
+6: femur, tibia, fibula, patella, sternum, clavicle, scapula|shoulder blade, pelvis, coccyx|tailbone, uvula, epiglottis, earlobe, philtrum, septum, cuticle, larynx, esophagus, appendix, spleen, gallbladder, thyroid, diaphragm, cornea, retina, cochlea, tendon, ligament, cartilage, hypothalamus, cerebellum, nape, instep, achilles tendon|achilles, duodenum, trachea|windpipe
+
+? Name a job
+1: doctor, teacher, police officer|policeman|cop, firefighter|fireman
+2: nurse, chef|cook, lawyer, engineer, dentist, pilot, farmer, vet|veterinarian
+3: scientist, artist, actor, singer, builder|construction worker, mechanic, plumber, electrician, waiter|waitress|server, cashier, astronaut, programmer|software engineer|developer
+4: accountant, architect, banker, carpenter, janitor|cleaner, driver, truck driver, taxi driver, mail carrier|postman|mailman, librarian, judge, soldier, baker, butcher, hairdresser|barber, writer|author, journalist, photographer, musician, athlete, designer, manager, secretary, receptionist, pharmacist, surgeon, therapist, psychologist, dancer, painter, youtuber, streamer
+5: zookeeper, lifeguard, paramedic, plumber, welder, tailor, florist, jeweler, gardener|landscaper, lumberjack, fisherman, miner, sailor, captain, coach, referee, professor, principal, translator, interpreter, economist, politician, president, mayor, detective, spy, security guard, bodyguard, chauffeur, clown, magician, comedian, model, influencer, babysitter|nanny, tutor, realtor|real estate agent, salesman|salesperson, entrepreneur, ceo, consultant, analyst, data scientist, flight attendant, air traffic controller
+6: actuary, cartographer, sommelier, taxidermist, farrier, cobbler, blacksmith, glassblower, luthier, chimney sweep, astronomer, archaeologist, paleontologist, geologist, meteorologist, marine biologist, entomologist, ornithologist, anesthesiologist, radiologist, podiatrist, optometrist, chiropractor, orthodontist, mortician|undertaker, coroner, notary, stenographer, auctioneer, appraiser, curator, archivist, lexicographer, sound engineer, foley artist, stunt double|stuntman, puppeteer, ventriloquist, beekeeper, shepherd, falconer, park ranger, locksmith, upholsterer, glazier, roofer, arborist, sommelier, cooper, wheelwright, fletcher, town crier
+
+? Name a shape
+1: circle, square, triangle
+2: rectangle, star, heart, oval, diamond
+3: pentagon, hexagon, octagon, cube, sphere, cylinder, cone, pyramid
+4: trapezoid|trapezium, rhombus, parallelogram, crescent, heptagon, kite, semicircle, prism, decagon, cross, arrow
+5: nonagon, ellipse, cuboid, torus, tetrahedron, octahedron, dodecahedron, icosahedron, hemisphere, quadrilateral, polygon, spiral, ring|annulus, teardrop, crescent moon, plus sign
+6: hendecagon, dodecagon, rhomboid, deltoid, trefoil, quatrefoil, lemniscate, cardioid, astroid, reuleaux triangle, frustum, pentagram, hexagram, octagram, heptagram, parallelepiped, rhombicuboctahedron, icosidodecahedron, antiprism, mobius strip|moebius strip, klein bottle, tesseract, superellipse, squircle, lune, sector, chevron
+
+? Name a type of weather
+1: rain, snow, sunny|sun|sunshine, wind|windy
+2: cloudy|clouds, storm|stormy, thunder, lightning, hail, fog|foggy
+3: tornado, hurricane, blizzard, sleet, drizzle, thunderstorm, rainbow, frost, heat wave, cold
+4: mist, humid|humidity, overcast, shower|showers, monsoon, typhoon, cyclone, flood, drought, sandstorm|dust storm, ice storm, freezing rain, breeze, gale, haze, dew, hot, warm
+5: snowstorm, whiteout, waterspout, dust devil, smog, black ice, flurries, squall, sunshower, polar vortex, el nino, la nina, nor'easter|noreaster, derecho, gust, graupel, rime, cold snap, indian summer, chinook
+6: haboob, williwaw, sirocco, mistral, bora, foehn|fohn, harmattan, khamsin, simoom, virga, petrichor, mammatus, thundersnow, firestorm, pyrocumulonimbus, microburst, downburst, diamond dust, sun dog|sundog, moonbow, fogbow, halo, ball lightning, heat lightning, inversion
+
+? Name a toy
+1: ball, doll, teddy bear, lego|legos
+2: yo-yo|yoyo, kite, puzzle, toy car, action figure, barbie, video game
+3: frisbee, jump rope|skipping rope, rubik's cube|rubiks cube, slinky, top|spinning top, blocks|building blocks, train|toy train, bike|bicycle, skateboard, scooter, play-doh|playdough|play doh, stuffed animal|plushie|plush
+4: hot wheels, nerf gun|nerf, water gun|water pistol, marbles, kaleidoscope, jack-in-the-box|jack in the box, etch a sketch, hula hoop, rocking horse, pogo stick, dollhouse, puppet, robot, remote control car|rc car, drone, bubbles, crayons, slime, fidget spinner, pop it, magic 8 ball, tamagotchi, furby
+5: mr potato head, lite-brite|lite brite, spirograph, view-master|viewmaster, k'nex|knex, lincoln logs, tinker toys|tinkertoys, polly pocket, cabbage patch kid, beanie babies|beanie baby, care bears, my little pony, transformers, g.i. joe|gi joe, easy-bake oven|easy bake oven, operation, speak and spell, see 'n say|see n say, light saber|lightsaber, magna-tiles|magnatiles, matchbox car|matchbox, slime, squishy, glow stick, paddle ball, jacks, cup and ball, kendama
+6: zoetrope, thaumatrope, diabolo, whirligig, bilboquet, gyroscope, newton's cradle|newtons cradle, sea monkeys, stretch armstrong, weebles, sky dancer, pogs, tops and whips, hobby horse, bop it, simon, rock em sock em robots, chatter telephone, spinning jenny, clackers, wooden sword, kazoo, peashooter, finger trap, trolls|troll doll, zhu zhu pets, hatchimals, bakugan, beyblade|beyblades, tech deck
+
+? Name something with wheels
+1: car, bike|bicycle, bus, truck
+2: skateboard, train, motorcycle|motorbike, scooter, wheelchair, stroller|pram|buggy
+3: tractor, van, rollerskates|roller skates, airplane|plane, wagon, shopping cart|trolley, wheelbarrow, ambulance, fire truck|fire engine, taxi
+4: tricycle, unicycle, go-kart|go kart, suitcase, skates|inline skates|rollerblades, office chair, tank, golf cart, forklift, bulldozer, cement mixer, limousine|limo, rv|camper|motorhome, segway, monster truck, police car, race car, jeep, tram|streetcar|trolley car, garbage truck
+5: dump truck, tow truck, ice cream truck, food truck, school bus, double-decker bus, carriage, cart, chariot, rickshaw, tuk tuk, moped, quad bike|atv|four wheeler, dune buggy, hand truck|dolly, lawn mower, hospital bed, roller coaster, cannon, trailer
+6: penny-farthing|penny farthing, velocipede, hansom cab, stagecoach, wagon wheel, gurney, mars rover, lunar rover, howitzer, conestoga wagon, sulky, phaeton, landau, sidecar, cable car, funicular, zamboni, pallet jack, steamroller, combine harvester, harvester, bobsled, gun carriage, potters wheel, ferris wheel, roulette wheel, hamster wheel, pinwheel
+
+? Name an item of clothing
+1: shirt, pants|trousers, shoes, socks
+2: hat, jacket, dress, skirt, shorts, coat, t-shirt|tshirt|tee
+3: jeans, hoodie, sweater|jumper, gloves, scarf, boots, belt, underwear, tie, sweatpants|joggers
+4: vest, cap|baseball cap, sandals, sneakers|trainers, pajamas|pyjamas, blouse, suit, swimsuit|bathing suit, bikini, leggings, mittens, beanie, slippers, robe|bathrobe, cardigan, overalls, uniform, polo|polo shirt, tank top
+5: bra, boxers, briefs, tights, stockings, flip flops, heels|high heels, loafers, crocs, blazer, poncho, raincoat, parka, windbreaker, turtleneck, kilt, sari|saree, kimono, tuxedo, gown, apron, bow tie, onesie, romper, jumpsuit, cargo pants, cardigan, crop top, sweatshirt, beret, fedora, bandana
+6: cravat, ascot, cummerbund, petticoat, corset, bodice, girdle, garter, spats, galoshes, clogs, espadrilles, moccasins, brogues, oxfords, wellingtons|wellies, balaclava, fez, sombrero, beret, deerstalker, bowler hat|bowler, top hat, pith helmet, tricorn, cloak, cape, shawl, pashmina, toga, tunic, doublet, jerkin, dungarees, culottes, palazzo pants, jodhpurs, lederhosen, dirndl, hanbok, dashiki, kaftan|caftan, muumuu, sarong, cheongsam|qipao, ao dai, poncho, snood
+
+! Name a shade of blue
+1: navy|navy blue, sky blue, light blue
+2: royal blue, baby blue, turquoise, teal, dark blue
+3: cyan, aqua, cobalt, azure, indigo, sapphire, periwinkle
+4: cerulean, ultramarine, powder blue, midnight blue, electric blue, denim, steel blue, cornflower blue|cornflower
+5: prussian blue, egyptian blue, tiffany blue, ice blue, slate blue, teal blue, robin egg blue|robins egg blue, carolina blue, oxford blue, persian blue, true blue, ocean blue, sea blue
+6: zaffre, smalt, lapis lazuli|lapis, yinmn blue|yinmn, international klein blue|klein blue, bleu de france, glaucous, alice blue, ceil, columbia blue, delft blue, majorelle blue, han blue, savoy blue, liberty blue, uranian blue, duck egg blue
+
+! Name a kitchen utensil
+1: spoon, fork, knife
+2: spatula, whisk, ladle, tongs
+3: peeler, grater, can opener, rolling pin, colander|strainer, chopsticks
+4: measuring cup, measuring spoon, garlic press, pizza cutter, potato masher|masher, wooden spoon, slotted spoon, turner, bottle opener, corkscrew, sieve, scissors|kitchen scissors
+5: zester, mandoline, baster, pastry brush, ice cream scoop|scoop, melon baller, apple corer|corer, egg slicer, nutcracker, cheese slicer, skewer, funnel, thermometer|meat thermometer, pastry cutter, cookie cutter
+6: mortar and pestle|mortar|pestle, honing steel, cleaver, santoku, paring knife, bench scraper|dough scraper, spider|spider strainer, microplane, fish slice, lemon squeezer|reamer, mezzaluna, offset spatula, piping bag, poultry shears, oyster knife, tortilla press
+
+! Name a card game
+1: poker, uno, go fish
+2: blackjack, solitaire, war, crazy eights, old maid
+3: rummy, hearts, spades, bridge, snap, slapjack, speed
+4: gin rummy, euchre, cribbage, canasta, president, spit, cheat|i doubt it|bs|bullshit, egyptian ratscrew, kings corner, pinochle, whist, baccarat, texas holdem
+5: skip-bo|skip bo, phase 10, exploding kittens, cards against humanity, apples to apples, magic the gathering|magic, pokemon tcg|pokemon cards, yu-gi-oh|yugioh, hanabi, coup, love letter, dominion, 500|five hundred, mau mau, pig
+6: bezique, piquet, skat, sheepshead, belote, durak, tichu, cassino, oh hell, nertz, pounce, spoons, bourre, schafkopf, klaverjas, scopa, briscola, tarot|tarock, hanafuda, karuta
+
+! Name a bone in the body
+1: skull, femur, rib|ribs
+2: spine, jaw|jawbone, collarbone, kneecap, tibia
+3: fibula, pelvis, humerus, sternum, clavicle, patella, vertebra|vertebrae
+4: radius, ulna, scapula|shoulder blade, mandible, tailbone|coccyx, hip bone, cranium, sacrum
+5: carpals, metacarpals, phalanges, tarsals, metatarsals, maxilla, hyoid, ilium, ischium, pubis, talus, calcaneus|heel bone, stapes|stirrup, malleus|hammer, incus|anvil
+6: scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate, cuboid, navicular, cuneiform, ethmoid, sphenoid, occipital, parietal, temporal, frontal, zygomatic, lacrimal, vomer, palatine, atlas, axis, manubrium, xiphoid

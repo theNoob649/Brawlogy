@@ -1,0 +1,1731 @@
+/* Brawlogy: the game client. Screens, solo Cast or Recast, multiplayer
+   rooms and Brawls, saves and achievements.
+
+   Saves live in this browser only. Inside Game Galaxy they go through the
+   game bridge (GG.save / GG.unlock) so the site's HUD, stats and
+   achievements see them; on the standalone site they're in localStorage. */
+(function () {
+  "use strict";
+
+  const CFG = JSON.parse(document.getElementById("bl-config").textContent || "{}");
+  const BASE = CFG.base || "";
+  const EMBED = CFG.embed === "gg" && !!window.GG;
+  const TIERS = CFG.tiers || [];
+  const PACKS = CFG.packs || [];
+  const PACK = {};
+  PACKS.forEach((p) => { PACK[p.key] = p; });
+  const RANDOM_PACK = { key: "random", name: "Random", color: "#8478E6", icon: "star", blurb: "A different pack every round." };
+  const SOLO_ROUNDS = 7, SOLO_SECS = 25, WEAVE_MS = 2000, BRAWL_MS = 15000;
+  const NAME_RE = /^[A-Za-z0-9 _.\-]{3,12}$/;
+  const ELEMENTS = ["#8fe9ff", "#ff7a2f", "#fff275"]; // ice, fire, lightning
+  const CONFETTI = ["#B23CFF", "#FF3EB5", "#FFD447", "#3D7BFF", "#6FCF4A", "#ffffff"];
+
+  // ------------------------------------------------------------------
+  // Small helpers
+  // ------------------------------------------------------------------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ESC[c]);
+  const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* full or blocked */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (_) { /* ignore */ } },
+  };
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function cnv(w, h, cls) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h || w;
+    if (cls) c.className = cls;
+    c.setAttribute("aria-hidden", "true");
+    return c;
+  }
+  function avatarCanvas(idx, size, pose, cls) {
+    const c = cnv(size, size, cls);
+    Sprites.avatar(c, idx, pose || 0);
+    return c;
+  }
+  const tierName = (t) => (TIERS[t] && TIERS[t].name) || "-";
+  const tierColor = (t) => (t >= 5 ? "#ff6ad5" : (TIERS[t] && TIERS[t].color) || "#9AA0B4");
+
+  // ------------------------------------------------------------------
+  // Preferences (this browser)
+  // ------------------------------------------------------------------
+  const prefs = Object.assign({
+    music: true, sound: true, mana: 3, pack: "classics", name: "", avatar: (Math.random() * Sprites.COUNT) | 0, tutorial: false,
+    room: { pack: "classics", rounds: 5, timer: 25, brawl: true },
+  }, store.get("brawlogy:prefs", {}));
+  function savePrefs() { store.set("brawlogy:prefs", prefs); }
+  if (!prefs.name) {
+    // Start from the Game Galaxy player name, if there is one.
+    const gp = store.get("gg:profile:v1", null);
+    const n = gp && gp.name ? String(gp.name).replace(/[^A-Za-z0-9 _.\-]/g, "").trim().slice(0, 12) : "";
+    if (n.length >= 3) prefs.name = n;
+  }
+
+  // ------------------------------------------------------------------
+  // Save data + achievements
+  // ------------------------------------------------------------------
+  function blankSave() {
+    return {
+      v: 1, spells: 0, points: 0, topTier: -1, ones: 0,
+      solo: { games: 0, rounds: 0, best: 0, bestRound: 0, pure: 0, up: 0, down: 0, mana: 0, byPack: {} },
+      mp: { games: 0, wins: 0, podiums: 0, brawls: 0, brawlsWon: 0, brawlsLost: 0, streak: 0, bestStreak: 0, chain: 0, hosted: 0, maxRoom: 0, packsWon: [] },
+      plays: {}, ach: {},
+    };
+  }
+  function merge(base, extra) {
+    Object.keys(extra || {}).forEach((k) => {
+      const a = base[k], b = extra[k];
+      if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) merge(a, b);
+      else if (b !== undefined) base[k] = b;
+    });
+    return base;
+  }
+  function loadSave() {
+    const raw = EMBED ? window.GG.load("brawlogy", null) : store.get("brawlogy:save", null);
+    return merge(blankSave(), raw && typeof raw === "object" ? raw : {});
+  }
+  let save = loadSave();
+  function persist() {
+    if (EMBED) window.GG.save("brawlogy", save);
+    else store.set("brawlogy:save", save);
+  }
+
+  const ACH = [
+    { key: "apprentice", name: "Apprentice", desc: "Complete your first solo round.", rule: (s) => s.solo.rounds >= 1 },
+    { key: "mana-master", name: "Mana Master", desc: "Recast 3 times in one round and trade up every time." },
+    { key: "pure-cast", name: "Pure Cast", desc: "Finish a solo game without spending any mana.", rule: (s) => s.solo.pure >= 1 },
+    { key: "enchanter", name: "Enchanter", desc: "Cast an Enchantment-tier spell.", rule: (s) => s.topTier >= 2 },
+    { key: "archmage", name: "Archmage", desc: "Cast an Archmagic-tier spell.", rule: (s) => s.topTier >= 4 },
+    { key: "one", name: "One in a Brawlogy", desc: "Cast a top-tier spell.", rule: (s) => s.topTier >= 5 },
+    { key: "duelist", name: "Duelist", desc: "Win your first Brawl.", rule: (s) => s.mp.brawlsWon >= 1 },
+    { key: "undefeated", name: "Undefeated", desc: "Win 5 Brawls in a row.", rule: (s) => s.mp.bestStreak >= 5 },
+    { key: "jinxed", name: "Jinxed", desc: "Lose a Brawl. It happens to the best of us.", rule: (s) => s.mp.brawlsLost >= 1 },
+    { key: "host", name: "Host with the Most", desc: "Host 10 games.", rule: (s) => s.mp.hosted >= 10 },
+    { key: "coven", name: "Coven", desc: "Play in a room with 10 or more mages.", rule: (s) => s.mp.maxRoom >= 10 },
+    { key: "polyglot", name: "Polyglot Mage", desc: "Win a room in every theme pack.", rule: (s) => PACKS.length > 0 && PACKS.every((p) => s.mp.packsWon.indexOf(p.key) >= 0) },
+    { key: "grimoire", name: "Grimoire", desc: "Cast 1,000 valid spells.", rule: (s) => s.spells >= 1000 },
+    { key: "alexandria", name: "Library of Alexandria", desc: "Cast 10,000 valid spells.", rule: (s) => s.spells >= 10000 },
+    { key: "chain", name: "Chain Duelist", desc: "Win 3 Brawls in one game.", rule: (s) => s.mp.chain >= 3 },
+    { key: "secret", name: "Brews and Spells", desc: "Cast \"jinxed\" as a spell. A tip of the hat to the potion-makers.", secret: true },
+  ];
+  function unlock(key) {
+    if (save.ach[key]) return;
+    const a = ACH.find((x) => x.key === key);
+    if (!a) return;
+    save.ach[key] = Date.now();
+    persist();
+    if (EMBED) window.GG.unlock(key);
+    else toast("ACHIEVEMENT", a.name);
+    Sfx.play("achievement");
+  }
+  function checkAch() {
+    ACH.forEach((a) => { if (a.rule && !save.ach[a.key] && a.rule(save)) unlock(a.key); });
+  }
+
+  // ------------------------------------------------------------------
+  // Toasts, messages, modals
+  // ------------------------------------------------------------------
+  function toast(title, body, bad) {
+    const t = el("div", "toast" + (bad ? " bad" : ""), `<b>${esc(title)}</b>${esc(body || "")}`);
+    $("#toasts").appendChild(t);
+    setTimeout(() => t.remove(), 4200);
+  }
+  function msg(px, text, cls) {
+    const m = $("#" + px + "-msg");
+    if (!m) return;
+    m.textContent = text || "";
+    m.className = "cast-msg" + (cls ? " " + cls : "");
+  }
+  function shakeCircle(px) {
+    const c = $("#" + px + "-form");
+    if (!c) return;
+    c.classList.remove("shake");
+    void c.offsetWidth;
+    c.classList.add("shake");
+  }
+  function fizzle(px, text) {
+    msg(px, `"${text}" fizzled. Not accepted.`, "bad");
+    shakeCircle(px);
+    Sfx.play("fizzle");
+  }
+  function openModal(id) {
+    const m = $("#" + id);
+    m.hidden = false;
+    const b = $("[data-close]", m);
+    if (b) b.focus();
+  }
+  function closeModals() { $$(".modal").forEach((m) => { m.hidden = true; }); }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]") || (e.target.classList && e.target.classList.contains("modal"))) closeModals();
+  });
+
+  // ------------------------------------------------------------------
+  // Screens + music
+  // ------------------------------------------------------------------
+  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-reveal", "s-brawl", "s-scores", "s-final"];
+  let screen = "s-menu";
+  let acted = false;
+  function show(id) {
+    SCREENS.forEach((s) => { const e = document.getElementById(s); if (e) e.hidden = s !== id; });
+    screen = id;
+    updateMusic();
+    sceneFor(id);
+    paintLeave();
+    if (!EMBED) window.scrollTo(0, 0);
+  }
+  // A LEAVE button in the top bar whenever you're in a room or a solo run.
+  function paintLeave() {
+    const inRoom = !!mp.link && screen !== "s-lobby" && screen !== "s-menu";
+    const inSolo = screen === "s-solo" || screen === "s-solo-sum";
+    $("#btn-leave").hidden = !(inRoom || inSolo);
+  }
+  $("#btn-leave").addEventListener("click", () => {
+    Sfx.play("click");
+    const room = !!mp.link;
+    $("#leave-title").textContent = room ? "LEAVE THE ROOM?" : "QUIT THIS GAME?";
+    $("#leave-text").textContent = room
+      ? "You'll give up your seat and your score. You can join again with the room code."
+      : "This round won't count, but finished rounds are saved. Resume from the menu any time.";
+    $("#leave-yes").textContent = room ? "LEAVE ROOM" : "QUIT";
+    openModal("m-leave");
+  });
+  $("#leave-yes").addEventListener("click", () => {
+    closeModals();
+    Sfx.play("click");
+    if (mp.link) leaveRoom();
+    else go("menu");
+  });
+  // The backdrop follows the game: pack colour during rounds, a storm for
+  // Brawls, gold for the crowning, calm violet everywhere else.
+  function sceneFor(id) {
+    if (!window.Scene) return;
+    Scene.mood(id === "s-brawl" ? "storm" : id === "s-final" ? "gold" : "calm");
+    let tint = "#B23CFF";
+    if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
+    else if ((id === "s-mp" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
+    else if (id === "s-brawl") tint = "#FF3EB5";
+    else if (id === "s-final") tint = "#FFD447";
+    Scene.tint(tint);
+  }
+  function updateMusic() {
+    const want = acted && prefs.music && ["s-menu", "s-solo-setup", "s-form", "s-lobby"].indexOf(screen) >= 0;
+    Sfx.music(want && Sfx.musicAllowed());
+  }
+  function firstAct() {
+    if (acted) return;
+    acted = true;
+    updateMusic();
+  }
+  window.addEventListener("pointerdown", firstAct, true);
+  window.addEventListener("keydown", firstAct, true);
+  window.addEventListener("storage", (e) => { if (e.key === "gg:settings:v1") updateMusic(); });
+
+  // Top bar
+  const musicBtn = $("#btn-music"), muteBtn = $("#btn-mute");
+  function paintToggles() {
+    musicBtn.setAttribute("aria-pressed", String(!!prefs.music));
+    if (muteBtn) {
+      muteBtn.setAttribute("aria-pressed", String(!!prefs.sound));
+      muteBtn.innerHTML = prefs.sound ? "&#128266;" : "&#128263;";
+    }
+  }
+  musicBtn.addEventListener("click", () => {
+    prefs.music = !prefs.music;
+    savePrefs();
+    Sfx.setMusic(prefs.music);
+    paintToggles();
+    updateMusic();
+  });
+  if (muteBtn) {
+    muteBtn.addEventListener("click", () => {
+      prefs.sound = !prefs.sound;
+      savePrefs();
+      Sfx.setSound(prefs.sound);
+      paintToggles();
+      updateMusic();
+    });
+  }
+  $("#btn-help").addEventListener("click", () => openModal("m-help"));
+  $("#btn-ach").addEventListener("click", () => { renderAch(); openModal("m-ach"); });
+
+  function renderTierTable() {
+    const t = $("#tier-table");
+    t.innerHTML = "";
+    TIERS.forEach((tier, i) => {
+      const row = el("div", `card t${i}`);
+      const c = cnv(22, 22);
+      Sprites.sigil(c, i);
+      row.appendChild(c);
+      row.appendChild(el("span", "cn", esc(tier.name)));
+      row.appendChild(el("span", "ct", `<b>${fmt(tier.points)}</b>`));
+      t.appendChild(row);
+    });
+  }
+  function renderAch() {
+    const list = $("#ach-list");
+    const got = ACH.filter((a) => save.ach[a.key]).length;
+    $("#ach-title").textContent = `ACHIEVEMENTS ${got} / ${ACH.length}`;
+    list.innerHTML = ACH.map((a) => {
+      const on = !!save.ach[a.key];
+      if (a.secret && !on) return `<li class="ach off"><b>???</b><span>A secret. Some words have power.</span></li>`;
+      return `<li class="ach ${on ? "on" : "off"}"><b>${on ? "&#9733; " : ""}${esc(a.name)}</b><span>${esc(a.desc)}</span></li>`;
+    }).join("");
+  }
+
+  // ------------------------------------------------------------------
+  // Menu
+  // ------------------------------------------------------------------
+  function freshSeat() {
+    const s = store.get("brawlogy:seat", null);
+    return s && s.code && Date.now() - (s.at || 0) < 3 * 3600 * 1000 ? s : null;
+  }
+  function renderMenu() {
+    const chips = [];
+    if (save.solo.best) chips.push(["BEST SOLO", fmt(save.solo.best)]);
+    if (save.spells) chips.push(["SPELLS CAST", fmt(save.spells)]);
+    if (save.topTier >= 0) chips.push(["RAREST", tierName(save.topTier)]);
+    if (save.mp.brawlsWon || save.mp.brawlsLost) chips.push(["BRAWLS", `${save.mp.brawlsWon}W ${save.mp.brawlsLost}L`]);
+    if (save.mp.wins) chips.push(["ROOM WINS", fmt(save.mp.wins)]);
+    $("#record").innerHTML = chips.map(([k, v]) => `<span class="chip">${esc(k)} <b>${esc(v)}</b></span>`).join("");
+
+    const box = $("#resume");
+    const seat = freshSeat();
+    const draft = store.get("brawlogy:draft", null);
+    const resumeBtn = $("[data-go=resume]", box), dropBtn = $("[data-go=discard]", box);
+    if (seat) {
+      box.dataset.kind = "seat";
+      $("#resume-text").textContent = `You still have a seat in room ${seat.code}.`;
+      resumeBtn.textContent = "REJOIN";
+      dropBtn.textContent = "FORGET";
+      box.hidden = false;
+    } else if (draft && draft.round > 0 && draft.round < SOLO_ROUNDS) {
+      const p = PACK[draft.packKey] || RANDOM_PACK;
+      box.dataset.kind = "draft";
+      $("#resume-text").textContent = `Unfinished solo game: ${p.name}, ${draft.round} of ${SOLO_ROUNDS} rounds done, ${fmt(draft.total)} points.`;
+      resumeBtn.textContent = "RESUME";
+      dropBtn.textContent = "DISCARD";
+      box.hidden = false;
+    } else {
+      box.hidden = true;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]");
+    if (!b) return;
+    Sfx.play("click");
+    go(b.dataset.go);
+  });
+  function go(where) {
+    const kind = $("#resume").dataset.kind;
+    switch (where) {
+      case "menu": abandonSolo(); renderMenu(); show("s-menu"); break;
+      case "solo": abandonSolo(); openSoloSetup(); break;
+      case "solo-again": startSolo(solo ? solo.packKey : prefs.pack); break;
+      case "create": openForm("create"); break;
+      case "join": openForm("join"); break;
+      case "resume":
+        if (kind === "seat") { const s = freshSeat(); if (s) rejoin(s); } else resumeDraft();
+        break;
+      case "discard":
+        if (kind === "seat") store.del("brawlogy:seat"); else store.del("brawlogy:draft");
+        renderMenu();
+        break;
+      default: break;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Solo: setup
+  // ------------------------------------------------------------------
+  let soloPick = PACK[prefs.pack] || prefs.pack === "random" ? prefs.pack : "classics";
+  function openSoloSetup() {
+    const wrap = $("#solo-packs");
+    wrap.innerHTML = "";
+    PACKS.concat([RANDOM_PACK]).forEach((p) => {
+      const b = el("button", "pack");
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.dataset.pack = p.key;
+      b.style.setProperty("--c", p.color);
+      const c = cnv(28, 28);
+      Sprites.packIcon(c, p.icon, p.color);
+      b.appendChild(c);
+      b.appendChild(el("span", "pn", esc(p.name.toUpperCase())));
+      const rec = save.solo.byPack[p.key];
+      b.appendChild(el("span", "pb", esc(rec && rec.best ? "Best " + fmt(rec.best) : p.blurb || "")));
+      b.setAttribute("aria-checked", String(p.key === soloPick));
+      b.addEventListener("click", () => {
+        soloPick = p.key;
+        $$(".pack", wrap).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      });
+      b.addEventListener("dblclick", () => startSolo(p.key));
+      wrap.appendChild(b);
+    });
+    $("#mana-pref").textContent = prefs.mana;
+    show("s-solo-setup");
+  }
+  $$("[data-mana]").forEach((b) => b.addEventListener("click", () => {
+    prefs.mana = clamp(prefs.mana + Number(b.dataset.mana), 0, 5);
+    savePrefs();
+    $("#mana-pref").textContent = prefs.mana;
+    Sfx.play("click");
+  }));
+  $("#solo-start").addEventListener("click", () => { Sfx.play("click"); startSolo(soloPick); });
+
+  // ------------------------------------------------------------------
+  // Solo: the run
+  // ------------------------------------------------------------------
+  let solo = null; // the whole 7-round run
+  let cur = null;  // the round being played
+  let flip = null; // grimoire page turn: {at, color}
+
+  function newRun(packKey) {
+    return { packKey, mana: prefs.mana, round: 0, total: 0, rounds: [], used: [], best: -1, up: 0, down: 0, spent: 0, spells: 0 };
+  }
+  function startSolo(packKey) {
+    prefs.pack = packKey;
+    savePrefs();
+    store.del("brawlogy:draft");
+    solo = newRun(packKey);
+    nextSoloRound();
+  }
+  function resumeDraft() {
+    const d = store.get("brawlogy:draft", null);
+    if (!d) return;
+    solo = Object.assign(newRun(d.packKey), d);
+    nextSoloRound();
+  }
+  function saveDraft() {
+    store.set("brawlogy:draft", Object.assign({ at: Date.now() }, solo));
+  }
+  function abandonSolo() {
+    if (cur && !cur.ended) cur.ended = true;
+    cur = null;
+  }
+
+  async function nextSoloRound() {
+    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: solo.used.slice(-40) });
+    if (!r.ok) {
+      toast("Can't start the round", r.error || "Try again in a moment.", true);
+      renderMenu();
+      show("s-menu");
+      return;
+    }
+    solo.round += 1;
+    solo.used.push(r.prompt.id);
+    const round = cur = {
+      token: r.token, prompt: r.prompt, pack: r.pack, spells: [], cards: [], keys: new Set(), mana: solo.mana,
+      endsAt: 0, started: false, ended: false, weave: null, pending: null, trades: [], recasts: 0, ups: 0, downs: 0, flat: 0,
+      busy: 0, lastSec: null,
+    };
+    const scr = $("#s-solo");
+    scr.style.setProperty("--pack", r.pack.color);
+    $("#so-round").textContent = `ROUND ${solo.round} / ${SOLO_ROUNDS}`;
+    $("#so-pack").textContent = r.pack.name;
+    $(".prompt-text", $("#so-prompt")).textContent = r.prompt.text;
+    clearCards($("#so-cards"));
+    $("#so-weave").hidden = true;
+    msg("so", "");
+    renderMana();
+    $("#so-score").textContent = fmt(solo.total);
+    $("#so-best").textContent = solo.best >= 0 ? tierName(solo.best) : "-";
+    $("#so-time").textContent = SOLO_SECS;
+    const inp = $("#so-input");
+    inp.value = "";
+    inp.disabled = true;
+    show("s-solo");
+    soloReady(`ROUND ${solo.round} OF ${SOLO_ROUNDS}`, r.prompt.text, () => {
+      if (cur !== round || screen !== "s-solo") return;
+      round.started = true;
+      round.endsAt = performance.now() + SOLO_SECS * 1000;
+      inp.disabled = false;
+      inp.focus();
+    });
+  }
+
+  function soloReady(k, p, done) {
+    const ov = $("#so-ready"), n = $("#so-ready-n");
+    ov.hidden = false;
+    $("#so-ready-k").textContent = k;
+    $("#so-ready-p").textContent = p;
+    n.textContent = "";
+    Sfx.play("reveal");
+    let i = 3;
+    const step = () => {
+      if (screen !== "s-solo") { ov.hidden = true; return; }
+      if (i === 0) {
+        n.textContent = "CAST!";
+        Sfx.play("countdown", 0);
+        setTimeout(() => { ov.hidden = true; done(); }, 420);
+        return;
+      }
+      n.textContent = i;
+      n.style.animation = "none";
+      void n.offsetWidth;
+      n.style.animation = "";
+      Sfx.play("countdown", i);
+      i -= 1;
+      setTimeout(step, 700);
+    };
+    setTimeout(step, 700);
+  }
+
+  function renderMana(drained) {
+    const w = $("#so-mana");
+    w.innerHTML = "";
+    for (let i = 0; i < solo.mana; i++) {
+      const o = el("span", "orb" + (i >= cur.mana ? " empty" : "") + (i === drained ? " drain" : ""));
+      w.appendChild(o);
+    }
+    w.setAttribute("aria-label", `Mana: ${cur.mana} of ${solo.mana}`);
+    w.title = `Mana: ${cur.mana} of ${solo.mana}`;
+  }
+
+  function cardEl(c) {
+    const cls = c.fizzle ? "card fizzle" : c.sealed ? "card sealed" : `card t${c.tier}` + (c.dispelled ? " dispelled" : "");
+    const d = el("div", cls);
+    const s = cnv(22, 22);
+    if (c.fizzle || c.sealed) { Sprites.sigil(s, 0); s.style.opacity = ".35"; } else Sprites.sigil(s, c.tier);
+    d.appendChild(s);
+    d.appendChild(el("span", "cn", esc(c.name)));
+    let right;
+    if (c.fizzle) right = "NOT<br>ACCEPTED";
+    else if (c.sealed) right = "SEALED";
+    else if (c.dispelled) right = `DISPELLED<b>${esc(tierName(c.tier))}</b>`;
+    else {
+      const badge = c.dup ? `<span class="dup ${c.dup}">${c.dup === "brawl" ? "BRAWL" : "SHARED"}</span>` : "";
+      right = `${esc(tierName(c.tier).toUpperCase())}${badge}<b>${c.dup === "brawl" ? "AT STAKE" : "+" + fmt(c.points)}</b>`;
+    }
+    d.appendChild(el("span", "ct", right));
+    if (c.pct != null && !c.fizzle) d.title = `${c.name}: ${c.pct}% of mages cast this`;
+    return d;
+  }
+  function countCards(wrap) {
+    const n = document.getElementById(wrap.id.replace("-cards", "-count"));
+    if (n) n.textContent = $$(".card:not(.fizzle)", wrap).length;
+  }
+  function clearCards(wrap) {
+    wrap.innerHTML = "";
+    countCards(wrap);
+  }
+  function addCard(wrap, c, fromEl) {
+    const d = cardEl(c);
+    wrap.prepend(d);
+    countCards(wrap);
+    if (fromEl && !c.fizzle) {
+      const a = FX.center(fromEl), b = FX.center(d);
+      FX.projectile(a, b, c.sealed ? "#B23CFF" : tierColor(c.tier), { time: 0.3, lift: 40, size: 6 });
+    }
+    return d;
+  }
+
+  $("#so-form").addEventListener("submit", (e) => { e.preventDefault(); soloSubmit(); });
+  async function soloSubmit() {
+    const round = cur;
+    if (!round || !round.started || round.ended || round.weave || round.busy) return;
+    const inp = $("#so-input");
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = "";
+    if (/^jinxed$/i.test(text)) unlock("secret");
+    round.busy++;
+    const r = await Net.api(BASE, "/api/solo/check", { token: round.token, text });
+    round.busy--;
+    if (round !== cur || round.ended) return;
+    if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
+    if (!r.valid) {
+      fizzle("so", text);
+      const c = { name: text, fizzle: true };
+      round.cards.push(c);
+      addCard($("#so-cards"), c);
+      return;
+    }
+    if (round.keys.has(r.key)) { msg("so", `You already used ${r.name} this round.`, "bad"); Sfx.play("already"); return; }
+    round.keys.add(r.key);
+    openWeave(r);
+  }
+
+  const AURA = [
+    "A faint <b>smoky gray</b> wisp. Probably a Cantrip.",
+    "A <b>moss green</b> glow. Maybe a Minor Hex.",
+    "A <b>sapphire</b> shimmer. Could be an Enchantment.",
+    "A <b>royal purple</b> pulse. Feels like a Ritual.",
+    "A <b>prismatic</b> blaze! Archmagic or higher?",
+  ];
+  function openWeave(r) {
+    const round = cur;
+    const hint = clamp(r.hint | 0, 0, 4);
+    round.weave = { key: r.key, name: r.name, hint, ends: performance.now() + WEAVE_MS };
+    const w = $("#so-weave");
+    w.hidden = false;
+    w.style.setProperty("--aura", hint >= 4 ? "#ff6ad5" : TIERS[hint].color);
+    w.classList.toggle("prism", hint >= 4);
+    $("#so-weave-name").textContent = r.name;
+    $("#so-weave-aura").innerHTML = AURA[hint];
+    const rc = $("#so-recast");
+    rc.disabled = round.mana <= 0;
+    rc.innerHTML = round.mana > 0 ? "RECAST <kbd>R</kbd>" : "NO MANA";
+    $("#so-input").disabled = true;
+    if (r.corrected) msg("so", `Close enough: reading that as ${r.name}.`);
+    else msg("so", "");
+    Sfx.play("weave");
+    $("#so-cast").focus({ preventScroll: true });
+  }
+  function reenable() {
+    if (!cur || cur.ended || screen !== "s-solo") return;
+    const inp = $("#so-input");
+    inp.disabled = false;
+    inp.focus({ preventScroll: true });
+  }
+
+  async function castWeave() {
+    const round = cur;
+    const w = round && round.weave;
+    if (!w) return;
+    round.weave = null;
+    $("#so-weave").hidden = true;
+    const r = await Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key });
+    const sp = r.ok && r.spells && r.spells[0];
+    if (!sp) { msg("so", "That spell slipped away. Cast another.", "bad"); reenable(); return; }
+    round.spells.push(sp);
+    const card = { name: sp.name, tier: sp.tier, points: sp.points, pct: sp.pct };
+    round.cards.push(card);
+    if (round.pending) { resolveTrade(round, round.pending, sp.tier); round.pending = null; }
+    solo.total += sp.points;
+    solo.best = Math.max(solo.best, sp.tier);
+    if (cur === round && screen === "s-solo") {
+      const d = addCard($("#so-cards"), card, $("#so-input"));
+      setTimeout(() => {
+        const c = FX.center(d);
+        FX.burst(c.x, c.y, sp.tier >= 5 ? Sprites.PRISM : [tierColor(sp.tier), "#fff"], 8 + sp.tier * 6, { speed: 160 + sp.tier * 40 });
+        FX.text(c.x, c.y - 10, "+" + fmt(sp.points), tierColor(sp.tier), 12 + sp.tier);
+        if (sp.tier >= 4) FX.shake();
+        if (sp.tier >= 5) FX.confetti(60, Sprites.PRISM);
+      }, 280);
+      Sfx.play("confirm");
+      Sfx.play("cast", sp.tier);
+      flip = { at: performance.now(), color: tierColor(sp.tier) };
+      $("#so-score").textContent = fmt(solo.total);
+      $("#so-best").textContent = tierName(solo.best);
+    }
+    reenable();
+  }
+
+  function recastWeave() {
+    const round = cur;
+    const w = round && round.weave;
+    if (!w) return;
+    if (round.mana <= 0) { msg("so", "No mana left this round. Cast it!", "bad"); Sfx.play("already"); return; }
+    round.weave = null;
+    $("#so-weave").hidden = true;
+    round.mana -= 1;
+    round.recasts += 1;
+    solo.spent += 1;
+    renderMana(round.mana);
+    Sfx.play("recast");
+    Sfx.play("mana");
+    flip = { at: performance.now(), color: "#9AA0B4" };
+    // Show what the dispelled spell really was.
+    const pend = { key: w.key, name: w.name, tier: 0 };
+    pend.ready = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key }).then((r) => {
+      const sp = r.ok && r.spells && r.spells[0];
+      pend.tier = sp ? sp.tier : 0;
+      const card = { name: w.name, tier: pend.tier, points: sp ? sp.points : 0, dispelled: true };
+      round.cards.push(card);
+      if (cur === round && screen === "s-solo") addCard($("#so-cards"), card);
+    });
+    round.trades.push(pend.ready);
+    if (round.pending) {
+      // Recasting twice in a row: the first recast is judged by this spell.
+      const prev = round.pending;
+      pend.ready.then(() => resolveTrade(round, prev, pend.tier));
+    }
+    round.pending = pend;
+    msg("so", `${w.name} dispelled. Cast something rarer!`);
+    reenable();
+  }
+
+  function resolveTrade(round, pend, newTier) {
+    const p = pend.ready.then(() => {
+      if (newTier > pend.tier) {
+        round.ups += 1;
+        solo.up += 1;
+        Sfx.play("tradeUp");
+        msg("so", `Traded up! ${tierName(pend.tier)} became ${tierName(newTier)}.`, "good");
+      } else if (newTier < pend.tier) {
+        round.downs += 1;
+        solo.down += 1;
+        Sfx.play("tradeDown");
+        msg("so", `Traded down: ${tierName(pend.tier)} became ${tierName(newTier)}.`, "bad");
+      } else {
+        round.flat += 1;
+        msg("so", `An even trade: still ${tierName(newTier)}.`);
+      }
+      if (round.ups >= 3 && !round.downs && !round.flat) unlock("mana-master");
+    });
+    round.trades.push(p);
+  }
+
+  async function endSoloRound() {
+    const round = cur;
+    if (!round || round.ended) return;
+    round.ended = true;
+    $("#so-input").disabled = true;
+    if (round.weave) {
+      round.ended = false; // let the timed-out spell land
+      await castWeave();
+      round.ended = true;
+    }
+    if (round.pending) {
+      // Recast, then ran out of time: the mana bought nothing.
+      round.downs += 1;
+      solo.down += 1;
+      round.pending = null;
+    }
+    await Promise.all(round.trades);
+    $("#so-input").disabled = true;
+    Sfx.play("gong");
+    msg("so", "Time! The round is over.");
+    Net.api(BASE, "/api/solo/finish", { token: round.token, keys: round.spells.map((s) => s.key) });
+    const pts = round.spells.reduce((a, s) => a + s.points, 0);
+    solo.rounds.push({ prompt: round.prompt.text, pack: round.pack.name, points: pts, spells: round.spells.length });
+    solo.spells += round.spells.length;
+    save.solo.rounds += 1;
+    save.spells += round.spells.length;
+    save.points += pts;
+    save.solo.bestRound = Math.max(save.solo.bestRound, pts);
+    round.spells.forEach((s) => {
+      save.topTier = Math.max(save.topTier, s.tier);
+      if (s.tier >= 5) save.ones += 1;
+    });
+    save.plays[round.pack.key] = (save.plays[round.pack.key] || 0) + 1;
+    persist();
+    checkAch();
+    if (solo.round < SOLO_ROUNDS) saveDraft();
+    setTimeout(() => { if (cur === round) showSoloSummary(round, pts); }, 900);
+  }
+
+  function rollUp(node, from, to, ms) {
+    const t0 = performance.now();
+    const f = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      node.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
+
+  function showSoloSummary(round, pts) {
+    $("#sum-title").textContent = `ROUND ${solo.round} COMPLETE`;
+    $("#sum-prompt").textContent = `"${round.prompt.text}"`;
+    const list = $("#sum-list");
+    list.innerHTML = "";
+    const cards = round.cards.slice();
+    if (!cards.length) list.appendChild(el("p", "empty-note", "No spells this round. The grimoire stays closed."));
+    cards.forEach((c, i) => {
+      const d = cardEl(c);
+      d.style.animationDelay = (i * 0.09).toFixed(2) + "s";
+      list.appendChild(d);
+      if (!c.fizzle && !c.dispelled && i < 12) setTimeout(() => Sfx.play("caching", c.tier), 200 + i * 110);
+    });
+    $("#sum-points").textContent = "0";
+    rollUp($("#sum-points"), 0, pts, 900 + Math.min(1200, cards.length * 90));
+    const t = round.recasts
+      ? `Recasts: ${round.recasts} (traded up ${round.ups}, down ${round.downs}). Mana left: ${round.mana}.`
+      : `No recasts this round. Mana left: ${round.mana}.`;
+    $("#sum-trades").textContent = `${t} Total score: ${fmt(solo.total)}.`;
+    $("#sum-next").innerHTML = solo.round < SOLO_ROUNDS ? "NEXT ROUND &#9654;" : "SEE RESULTS &#9654;";
+    show("s-solo-sum");
+    $("#sum-next").focus({ preventScroll: true });
+  }
+  $("#sum-next").addEventListener("click", () => {
+    Sfx.play("click");
+    if (!solo) return;
+    if (solo.round < SOLO_ROUNDS) nextSoloRound();
+    else endSolo();
+  });
+
+  function endSolo() {
+    const run = solo;
+    cur = null;
+    save.solo.games += 1;
+    const newBest = run.total > save.solo.best && run.total > 0;
+    save.solo.best = Math.max(save.solo.best, run.total);
+    const rec = save.solo.byPack[run.packKey] || (save.solo.byPack[run.packKey] = { best: 0, games: 0 });
+    rec.games += 1;
+    rec.best = Math.max(rec.best, run.total);
+    save.solo.up += run.up;
+    save.solo.down += run.down;
+    save.solo.mana += run.spent;
+    if (run.spent === 0) save.solo.pure += 1;
+    persist();
+    checkAch();
+    store.del("brawlogy:draft");
+
+    $("#end-score").textContent = "0";
+    rollUp($("#end-score"), 0, run.total, 1400);
+    $("#end-best").textContent = newBest ? "NEW HIGH SCORE!" : `BEST ${fmt(save.solo.best)}`;
+    const stats = [
+      ["SPELLS CAST", fmt(run.spells)], ["RAREST", run.best >= 0 ? tierName(run.best) : "-"],
+      ["TRADED UP", run.up], ["TRADED DOWN", run.down], ["MANA SPENT", run.spent],
+    ];
+    $("#end-stats").innerHTML = stats.map(([k, v]) => `<span class="chip">${esc(k)} <b>${esc(v)}</b></span>`).join("");
+    $("#end-rounds").innerHTML = run.rounds.map((r, i) =>
+      `<div class="end-round"><span>${i + 1}. ${esc(r.prompt)}</span><b>${fmt(r.points)}</b></div>`).join("");
+    show("s-solo-end");
+    Sfx.play(newBest ? "final" : "brawlWin");
+    if (newBest) FX.confetti(140, CONFETTI);
+  }
+
+  // ------------------------------------------------------------------
+  // Multiplayer: create / join
+  // ------------------------------------------------------------------
+  let formMode = "join";
+  function openForm(mode, code) {
+    formMode = mode;
+    abandonSolo();
+    $("#form-title").textContent = mode === "create" ? "CREATE A ROOM" : "JOIN A ROOM";
+    $("#code-field").hidden = mode === "create";
+    $("#f-submit").textContent = mode === "create" ? "CREATE ROOM" : "JOIN";
+    $("#f-code").value = code || (mode === "join" && CFG.room) || "";
+    $("#f-name").value = prefs.name || "";
+    $("#f-err").hidden = true;
+    renderAvatarPicker();
+    show("s-form");
+    const first = mode === "join" && !$("#f-code").value ? $("#f-code") : $("#f-name");
+    first.focus({ preventScroll: true });
+  }
+  function renderAvatarPicker() {
+    const wrap = $("#f-avatars");
+    if (!wrap.childElementCount) {
+      for (let i = 0; i < Sprites.COUNT; i++) {
+        const b = el("button", "av");
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-label", Sprites.AVATARS[i]);
+        b.title = Sprites.AVATARS[i];
+        const c = cnv(64, 64);
+        b.appendChild(c);
+        b.addEventListener("click", () => { prefs.avatar = i; savePrefs(); paintAvatars(); Sfx.play("click"); });
+        b.addEventListener("mouseenter", () => { if (prefs.avatar !== i) Sprites.avatar(c, i, 1); });
+        b.addEventListener("mouseleave", () => { Sprites.avatar(c, i, prefs.avatar === i ? 2 : 0); });
+        wrap.appendChild(b);
+      }
+    }
+    paintAvatars();
+  }
+  function paintAvatars() {
+    $$(".av", $("#f-avatars")).forEach((b, i) => {
+      b.setAttribute("aria-checked", String(i === prefs.avatar));
+      Sprites.avatar($("canvas", b), i, i === prefs.avatar ? 2 : 0);
+    });
+  }
+  $("#f-code").addEventListener("input", (e) => {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+    if (v !== e.target.value) e.target.value = v;
+    if (v.length === 4 && document.activeElement === e.target) $("#f-name").focus();
+  });
+  function formErr(text, focusSel) {
+    const e = $("#f-err");
+    e.textContent = text;
+    e.hidden = false;
+    Sfx.play("fizzle");
+    if (focusSel) $(focusSel).focus();
+  }
+  $("#join-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#f-name").value.trim().replace(/\s+/g, " ");
+    const code = $("#f-code").value.trim().toUpperCase();
+    if (formMode === "join" && !/^[A-Z]{4}$/.test(code)) return formErr("Room codes are 4 letters.", "#f-code");
+    if (!NAME_RE.test(name)) return formErr("Names are 3 to 12 letters or numbers (spaces, dots, dashes and underscores are fine too).", "#f-name");
+    const btn = $("#f-submit");
+    btn.disabled = true;
+    const body = { name, avatar: prefs.avatar };
+    const seat = freshSeat();
+    if (formMode === "join" && seat && seat.code === code) Object.assign(body, { pid: seat.pid, token: seat.token });
+    const r = await Net.api(BASE, formMode === "create" ? "/api/rooms" : `/api/rooms/${code}/join`, body);
+    btn.disabled = false;
+    if (!r.ok) return formErr(r.error || "That didn't work. Try again.", r.field === "code" ? "#f-code" : r.field === "name" ? "#f-name" : null);
+    prefs.name = name;
+    savePrefs();
+    mp.created = formMode === "create" ? r.code : null;
+    Sfx.play("join");
+    enterRoom({ code: r.code, pid: r.pid, token: r.token, name: r.name });
+  });
+
+  // ------------------------------------------------------------------
+  // Multiplayer: the room connection
+  // ------------------------------------------------------------------
+  const mp = {
+    link: null, seat: null, st: null, phaseKey: "", feedN: -1, created: null, applied: false, castId: 0,
+    mineN: 0, brawlMineN: 0, streak: {}, castPose: {}, counts: {}, element: ELEMENTS[0], lastSec: null, lastBolt: 0,
+    kickArm: null, gameWins: 0,
+    done: new Set(JSON.parse(sessionStorage.getItem("brawlogy:done") || "[]")),
+  };
+  function once(key) {
+    if (mp.done.has(key)) return false;
+    mp.done.add(key);
+    try { sessionStorage.setItem("brawlogy:done", JSON.stringify(Array.from(mp.done).slice(-200))); } catch (_) { /* ignore */ }
+    return true;
+  }
+  function player(s, pid) { return (s.players || []).find((p) => p.id === pid) || { id: pid, name: "A mage who left", avatar: 0, score: 0, count: 0 }; }
+
+  function enterRoom(seat) {
+    if (mp.link) mp.link.stop();
+    seat.at = Date.now();
+    store.set("brawlogy:seat", seat);
+    Object.assign(mp, { seat, st: null, phaseKey: "", feedN: -1, applied: false, mineN: 0, brawlMineN: 0, streak: {}, counts: {} });
+    const pill = $("#room-pill");
+    pill.hidden = false;
+    pill.textContent = "ROOM " + seat.code;
+    $("#lb-code").textContent = seat.code;
+    $("#lb-players").innerHTML = "";
+    $("#lb-players").dataset.sig = "";
+    show("s-lobby");
+    mp.link = new Net.RoomLink({ base: BASE, code: seat.code, pid: seat.pid, token: seat.token, onState, onMsg, onStatus });
+    mp.link.start();
+  }
+  function exitRoom(note) {
+    if (mp.link) mp.link.stop();
+    mp.link = null;
+    mp.st = null;
+    store.del("brawlogy:seat");
+    $("#room-pill").hidden = true;
+    $("#conn").hidden = true;
+    if (note) toast(note[0], note[1]);
+    renderMenu();
+    show("s-menu");
+  }
+  function leaveRoom() {
+    if (mp.link) { mp.link.send({ t: "leave" }); mp.link.stop(true); }
+    exitRoom();
+  }
+  async function rejoin(seat) {
+    const r = await Net.api(BASE, `/api/rooms/${seat.code}/join`, { pid: seat.pid, token: seat.token });
+    if (r.ok) { enterRoom({ code: r.code, pid: r.pid, token: r.token, name: r.name }); return; }
+    store.del("brawlogy:seat");
+    if (r.status === 404) { toast("Room closed", `Room ${seat.code} has closed.`); renderMenu(); show("s-menu"); }
+    else openForm("join", seat.code);
+  }
+  function send(m) { if (mp.link) mp.link.send(m); }
+
+  function onStatus(s) { $("#conn").hidden = s !== "reconnecting"; }
+
+  function onMsg(m) {
+    switch (m.t) {
+      case "cast": onCastReply(m); break;
+      case "error": toast("Hold on", m.error || "", true); break;
+      case "kicked": exitRoom(["Removed", "The host removed you from the room."]); break;
+      case "gone": exitRoom(["Room closed", "That room has closed."]); break;
+      default: break;
+    }
+  }
+  function onCastReply(m) {
+    const px = m.brawl ? "br" : "mp";
+    if (m.ok) {
+      msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good");
+      if (m.brawl) {
+        mp.streak.me = (mp.streak.me || 0) + 1;
+        Sfx.play("zap", mp.streak.me);
+      } else {
+        Sfx.play("cast", 1);
+        flip = { at: performance.now(), color: "#B23CFF" };
+      }
+    } else if (m.reason === "not-accepted") fizzle(px, m.text || "That");
+    else if (m.reason === "already") { msg(px, `You already cast ${m.name}.`, "bad"); Sfx.play("already"); }
+    else if (m.reason === "slow down") msg(px, "Whoa, slow down a little!", "bad");
+  }
+
+  function onState(s) {
+    const prev = mp.st;
+    mp.st = s;
+    const feed = s.feed || [];
+    if (mp.feedN < 0) mp.feedN = feed.length ? feed[feed.length - 1].n : 0;
+    else feed.forEach((ev) => { if (ev.n > mp.feedN) { mp.feedN = ev.n; onEvent(ev, s); } });
+    const key = [s.games, s.phase, s.round, s.brawl ? s.brawl.i : ""].join(":");
+    if (key !== mp.phaseKey) {
+      mp.phaseKey = key;
+      enterPhase(s, prev);
+    }
+    renderPhase(s);
+  }
+
+  function onEvent(ev, s) {
+    const mine = ev.pid === s.you;
+    if (ev.k === "join" && !mine && s.phase === "lobby") Sfx.play("join");
+    else if ((ev.k === "leave" || ev.k === "kick") && !mine) Sfx.play("leave");
+    else if (ev.k === "host" && mine) toast("You're the host now", "The host left, so the room is yours.");
+    else if (ev.k === "duel") duelFx(ev, s);
+  }
+
+  // ------------------------------------------------------------------
+  // Multiplayer: phases
+  // ------------------------------------------------------------------
+  function enterPhase(s) {
+    const isHost = s.host === s.you;
+    switch (s.phase) {
+      case "lobby":
+        show("s-lobby");
+        if (isHost && mp.created === s.code && !mp.applied) {
+          mp.applied = true;
+          const r = prefs.room;
+          send({ t: "settings", pack: r.pack, rounds: r.rounds, timer: r.timer, brawl: r.brawl });
+        }
+        break;
+      case "countdown":
+        setupRound(s);
+        show("s-mp");
+        $("#mp-ready").hidden = false;
+        $("#mp-ready-k").textContent = `ROUND ${s.round} OF ${s.settings.rounds}`;
+        $("#mp-ready-p").textContent = s.prompt ? s.prompt.text : "";
+        $("#mp-ready-n").textContent = "";
+        mp.lastSec = null;
+        Sfx.play(s.round === 1 ? "start" : "reveal");
+        if (s.round === 1) onGameStart(s);
+        break;
+      case "round":
+        if (screen !== "s-mp") setupRound(s);
+        show("s-mp");
+        $("#mp-ready").hidden = true;
+        Sfx.play("countdown", 0);
+        $("#mp-input").disabled = false;
+        $("#mp-input").focus({ preventScroll: true });
+        mp.lastSec = null;
+        break;
+      case "reveal":
+        $("#mp-input").disabled = true;
+        show("s-reveal");
+        renderReveal(s);
+        Sfx.play("gong");
+        recordRound(s);
+        break;
+      case "brawl_intro":
+        show("s-brawl");
+        setupBrawl(s);
+        flashBrawl();
+        break;
+      case "brawl":
+        if (screen !== "s-brawl" || !$("#br-fighters").childElementCount) setupBrawl(s);
+        show("s-brawl");
+        startBrawl(s);
+        break;
+      case "brawl_end":
+        if (screen !== "s-brawl" || !$("#br-fighters").childElementCount) setupBrawl(s);
+        show("s-brawl");
+        endBrawl(s);
+        break;
+      case "scores":
+        show("s-scores");
+        renderScores(s);
+        break;
+      case "final":
+        show("s-final");
+        renderFinal(s);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function renderPhase(s) {
+    const isHost = s.host === s.you;
+    if (s.phase === "lobby") renderLobby(s);
+    if (s.phase === "countdown" || s.phase === "round") {
+      renderPlayers(s, $("#mp-players"), true);
+      renderMine(s);
+    }
+    if (s.phase.indexOf("brawl") === 0 && s.brawl) renderBrawl(s);
+    $("#rv-skip").hidden = !isHost;
+    $("#sc-skip").hidden = !isHost;
+    $("#fn-again").hidden = !isHost;
+    $("#fn-hint").textContent = isHost ? "Play again keeps everyone in this room. You can change the pack first." : "Waiting for the host to start another game...";
+    $("#room-pill").textContent = `ROOM ${s.code}` + (isHost ? " (HOST)" : "");
+  }
+
+  function onGameStart(s) {
+    if (!once(`${s.code}:${s.games}:start`)) return;
+    mp.gameWins = 0;
+    if (s.host === s.you) save.mp.hosted += 1;
+    save.mp.maxRoom = Math.max(save.mp.maxRoom, s.players.length);
+    persist();
+    checkAch();
+  }
+
+  // ---------------- lobby ----------------
+  const PACK_OPTIONS = PACKS.concat([RANDOM_PACK]);
+  function buildSettingsForm() {
+    buildVoteGrid();
+    const seg = (wrap, vals, fieldName, suffix) => {
+      wrap.innerHTML = vals.map((v) => `<button type="button" data-v="${v}">${v}${suffix}</button>`).join("");
+      wrap.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        pushSettings({ [fieldName]: Number(b.dataset.v) });
+      });
+    };
+    seg($("#set-rounds"), CFG.rounds || [3, 5, 7, 10], "rounds", "");
+    seg($("#set-timer"), CFG.timers || [15, 25, 40], "timer", "s");
+    $("#set-brawl").addEventListener("change", (e) => pushSettings({ brawl: e.target.checked }));
+  }
+  function pushSettings(change) {
+    Object.assign(prefs.room, change);
+    savePrefs();
+    Sfx.play("click");
+    send(Object.assign({ t: "settings" }, change));
+  }
+  // Pack vote: every mage taps a pack; the room plays the most-voted one.
+  function buildVoteGrid() {
+    const wrap = $("#lb-packs");
+    wrap.innerHTML = "";
+    PACK_OPTIONS.forEach((p) => {
+      const b = el("button", "pack");
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", "false");
+      b.dataset.pack = p.key;
+      b.style.setProperty("--c", p.color);
+      const c = cnv(28, 28);
+      Sprites.packIcon(c, p.icon, p.color);
+      b.appendChild(c);
+      b.appendChild(el("span", "pn", esc(p.name.toUpperCase())));
+      b.appendChild(el("span", "voters"));
+      b.appendChild(el("span", "count"));
+      b.addEventListener("click", () => {
+        if (!mp.st || mp.st.phase !== "lobby") return;
+        Sfx.play("click");
+        if (mp.st.host === mp.st.you) { prefs.room.pack = p.key; savePrefs(); }
+        send({ t: "vote", pack: p.key });
+      });
+      wrap.appendChild(b);
+    });
+  }
+  function paintVotes(s) {
+    const votes = s.votes || {};
+    const wrap = $("#lb-packs");
+    const sig = JSON.stringify([votes, s.settings.pack, s.players.map((p) => [p.id, p.avatar])]);
+    if (wrap.dataset.sig === sig) return;
+    wrap.dataset.sig = sig;
+    const byPack = {};
+    Object.keys(votes).forEach((pid) => { (byPack[votes[pid]] = byPack[votes[pid]] || []).push(pid); });
+    $$(".pack", wrap).forEach((b) => {
+      const k = b.dataset.pack;
+      const who = byPack[k] || [];
+      b.setAttribute("aria-checked", String(votes[s.you] === k));
+      b.classList.toggle("winner", s.settings.pack === k);
+      const v = $(".voters", b);
+      v.innerHTML = "";
+      who.slice(0, 4).forEach((pid) => v.appendChild(avatarCanvas(player(s, pid).avatar, 32)));
+      if (who.length > 4) v.appendChild(el("span", "more", "+" + (who.length - 4)));
+      $(".count", b).textContent = who.length ? String(who.length) : "";
+      const pk = PACK[k] || RANDOM_PACK;
+      b.title = `${pk.name}: ${pk.blurb || ""}` + (who.length ? `
+Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
+    });
+    const pk = PACK[s.settings.pack] || RANDOM_PACK;
+    const total = Object.keys(votes).length;
+    $("#vote-note").textContent = `${total ? "PLAYING" : "NO VOTES YET"}: ${pk.name.toUpperCase()}`;
+  }
+  function renderLobby(s) {
+    const isHost = s.host === s.you;
+    $("#lb-code").textContent = s.code;
+    const url = location.origin + (CFG.joinPath || "/join/{code}").replace("{code}", s.code);
+    $("#lb-url").textContent = "Join at " + url.replace(/^https?:\/\//, "");
+    const qr = $("#lb-qr");
+    if (qr.dataset.code !== s.code) {
+      qr.dataset.code = s.code;
+      qr.hidden = true;
+      qr.onload = () => { qr.hidden = false; };
+      qr.onerror = () => { qr.hidden = true; };
+      qr.src = `${BASE}/qr/${s.code}.svg`;
+    }
+    $("#lb-wait").hidden = isHost;
+    // Everyone sees the settings; only the host can change them.
+    $("#lb-settings").classList.toggle("locked", !isHost);
+    $$("#lb-settings button, #lb-settings input").forEach((x) => { x.disabled = !isHost; });
+    $("#set-lock").hidden = isHost;
+    $$("#set-rounds button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.rounds)));
+    $$("#set-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.timer)));
+    $("#set-brawl").checked = !!s.settings.brawl;
+    paintVotes(s);
+    renderPlayers(s, $("#lb-players"), false);
+    const online = s.players.filter((p) => p.online).length;
+    $("#lb-count").textContent = `${s.players.length} / ${CFG.maxPlayers || 20}`;
+    const start = $("#lb-start");
+    start.hidden = !isHost;
+    start.disabled = online < 2;
+    $("#lb-hint").textContent = isHost
+      ? (online < 2 ? "Share the code. You need at least 2 mages to start." : `${online} mages ready. Start when you like!`)
+      : "The host starts the game.";
+  }
+  function renderPlayers(s, ul, compact) {
+    const isHost = s.host === s.you;
+    const sig = JSON.stringify(s.players.map((p) => [p.id, p.name, p.avatar, p.online, compact ? p.count : 0])) + s.host + (mp.kickArm || "");
+    if (ul.dataset.sig === sig) return;
+    ul.dataset.sig = sig;
+    ul.innerHTML = "";
+    s.players.forEach((p) => {
+      const li = el("li", "mage" + (p.id === s.you ? " me" : "") + (p.online ? "" : " off"));
+      li.appendChild(avatarCanvas(p.avatar, 64));
+      li.appendChild(el("span", "nm", esc(p.name)));
+      if (compact) {
+        li.appendChild(el("span", "num", String(p.count)));
+      } else {
+        const tags = [];
+        if (p.id === s.host) tags.push("HOST");
+        if (p.id === s.you) tags.push("YOU");
+        if (!p.online) tags.push("AWAY");
+        const right = el("span", "tag", tags.join(" "));
+        if (isHost && p.id !== s.you) {
+          const k = el("button", "kick", mp.kickArm === p.id ? "KICK?" : "&times;");
+          k.type = "button";
+          k.title = "Remove " + p.name;
+          k.setAttribute("aria-label", "Remove " + p.name);
+          k.addEventListener("click", () => {
+            if (mp.kickArm === p.id) { mp.kickArm = null; send({ t: "kick", pid: p.id }); return; }
+            mp.kickArm = p.id;
+            renderPlayers(mp.st, ul, false);
+            setTimeout(() => { if (mp.kickArm === p.id) { mp.kickArm = null; if (mp.st) renderPlayers(mp.st, ul, false); } }, 3000);
+          });
+          right.appendChild(k);
+        }
+        li.appendChild(right);
+      }
+      ul.appendChild(li);
+    });
+  }
+  $("#lb-start").addEventListener("click", () => { Sfx.play("click"); send({ t: "start" }); });
+  $("#lb-leave").addEventListener("click", () => { Sfx.play("click"); leaveRoom(); });
+
+  // ---------------- round ----------------
+  function setupRound(s) {
+    $("#s-mp").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
+    $("#mp-round").textContent = `ROUND ${s.round} / ${s.settings.rounds}`;
+    $("#mp-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $(".prompt-text", $("#mp-prompt")).textContent = s.prompt ? s.prompt.text : "";
+    clearCards($("#mp-cards"));
+    $("#mp-input").value = "";
+    $("#mp-input").disabled = s.phase !== "round";
+    msg("mp", "");
+    mp.mineN = 0;
+  }
+  function renderMine(s) {
+    const mine = s.mine || [];
+    if (mine.length < mp.mineN) { clearCards($("#mp-cards")); mp.mineN = 0; }
+    for (let i = mp.mineN; i < mine.length; i++) {
+      const x = mine[i];
+      addCard($("#mp-cards"), x.ok ? { name: x.name, sealed: true } : { name: x.name, fizzle: true }, x.ok ? $("#mp-input") : null);
+    }
+    mp.mineN = mine.length;
+  }
+  $("#mp-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = $("#mp-input");
+    const text = inp.value.trim();
+    if (!text || !mp.st || mp.st.phase !== "round") return;
+    inp.value = "";
+    if (/^jinxed$/i.test(text)) unlock("secret");
+    send({ t: "cast", text, id: ++mp.castId });
+  });
+
+  // ---------------- reveal ----------------
+  function renderReveal(s) {
+    $("#rv-prompt").textContent = s.prompt ? `"${s.prompt.text}"` : "";
+    const grid = $("#rv-grid");
+    grid.innerHTML = "";
+    const byId = {};
+    (s.reveal || []).forEach((r) => { byId[r.id] = r.spells; });
+    const order = s.players.slice().sort((a, b) => (a.id === s.you ? -1 : b.id === s.you ? 1 : 0));
+    let myTop = -1;
+    order.forEach((p, i) => {
+      const spells = byId[p.id];
+      if (!spells) return;
+      const col = el("div", "rv-col" + (p.id === s.you ? " me" : ""));
+      col.style.animationDelay = (i * 0.07).toFixed(2) + "s";
+      const pts = spells.filter((x) => x.ok && x.dup !== "brawl").reduce((a, x) => a + x.points, 0);
+      const who = el("div", "rv-who");
+      who.appendChild(avatarCanvas(p.avatar, 64));
+      who.appendChild(el("span", "nm", esc(p.name)));
+      who.appendChild(el("b", null, "+" + fmt(pts)));
+      col.appendChild(who);
+      const sorted = spells.slice().sort((a, b) => (b.ok ? b.tier : -1) - (a.ok ? a.tier : -1));
+      if (!sorted.length) col.appendChild(el("p", "empty-note", "No spells cast."));
+      sorted.forEach((x) => {
+        col.appendChild(cardEl(x.ok ? { name: x.name, tier: x.tier, points: x.points, pct: x.pct, dup: x.dup } : { name: x.name, fizzle: true }));
+        if (p.id === s.you && x.ok) myTop = Math.max(myTop, x.tier);
+      });
+      grid.appendChild(col);
+    });
+    const n = s.brawlCount || 0;
+    $("#rv-note").textContent = n ? `Duplicate spells found! ${n} BRAWL${n > 1 ? "S" : ""} incoming...` : (s.settings.brawl ? "No duplicate spells this round." : "Brawls are off in this room.");
+    if (myTop >= 0) setTimeout(() => Sfx.play("cast", myTop), 700);
+    if (myTop >= 5) setTimeout(() => FX.confetti(80, Sprites.PRISM), 700);
+  }
+  $("#rv-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
+
+  function recordRound(s) {
+    if (!once(`${s.code}:${s.games}:${s.round}:round`)) return;
+    const mine = (s.reveal || []).find((r) => r.id === s.you);
+    if (!mine) return;
+    const ok = mine.spells.filter((x) => x.ok);
+    save.spells += ok.length;
+    ok.forEach((x) => { save.topTier = Math.max(save.topTier, x.tier); if (x.tier >= 5) save.ones += 1; });
+    if (s.prompt) save.plays[s.prompt.pack] = (save.plays[s.prompt.pack] || 0) + 1;
+    persist();
+    checkAch();
+  }
+
+  // ---------------- brawl ----------------
+  function fighterCanvas(pid) { return $(`#br-fighters .fighter[data-pid="${pid}"] canvas.mage-c`); }
+  function setupBrawl(s) {
+    const b = s.brawl;
+    if (!b) return;
+    const duelist = b.duelists.indexOf(s.you) >= 0;
+    mp.element = ELEMENTS[(s.round + b.i) % ELEMENTS.length];
+    mp.counts = {};
+    mp.streak = {};
+    mp.brawlMineN = 0;
+    $("#br-title").textContent = b.of > 1 ? `BRAWL ${b.i + 1} OF ${b.of}` : "BRAWL!";
+    $("#br-prompt").textContent = `${b.prompt} — 15s`;
+    const ffa = b.duelists.length > 2 ? " FREE-FOR-ALL!" : "";
+    $("#br-sub").textContent = `Same spell${b.spells.length > 1 ? "s" : ""}: ${b.spells.join(", ")}. Winner takes ${fmt(b.pot)} points.${ffa}`;
+    const wrap = $("#br-fighters");
+    wrap.innerHTML = "";
+    b.duelists.forEach((pid, i) => {
+      if (i > 0 && b.duelists.length === 2) wrap.appendChild(el("div", "vs", "VS"));
+      const p = player(s, pid);
+      const f = el("div", "fighter" + (pid === s.you ? " me" : ""));
+      f.dataset.pid = pid;
+      f.dataset.av = p.avatar;
+      f.dataset.flip = i > 0 && b.duelists.length === 2 ? "1" : "";
+      f.appendChild(cnv(24, 18, "crown"));
+      f.appendChild(cnv(128, 128, "mage-c"));
+      f.appendChild(el("span", "fn", esc(p.name)));
+      f.appendChild(el("span", "fc", "0"));
+      wrap.appendChild(f);
+    });
+    $$(".crown", wrap).forEach((c) => { c.style.visibility = "hidden"; });
+    $("#br-controls").hidden = true;
+    $("#br-watch").hidden = duelist;
+    $("#br-mine").innerHTML = "";
+    $("#br-input").value = "";
+    msg("br", "");
+  }
+  function flashBrawl() {
+    const f = $("#br-flash");
+    f.textContent = mp.st && mp.st.brawl && mp.st.brawl.duelists.length > 2 ? "FREE-FOR-ALL!" : "BRAWL!";
+    f.hidden = false;
+    f.style.animation = "none";
+    void f.offsetWidth;
+    f.style.animation = "";
+    setTimeout(() => { f.hidden = true; }, 1150);
+    FX.shake();
+    if (window.Scene) Scene.flash();
+    Sfx.play("brawl");
+  }
+  function startBrawl(s) {
+    const duelist = s.brawl && s.brawl.duelists.indexOf(s.you) >= 0;
+    $("#br-controls").hidden = !duelist;
+    $("#br-watch").hidden = duelist;
+    Sfx.play("countdown", 0);
+    if (duelist) {
+      const inp = $("#br-input");
+      inp.disabled = false;
+      inp.focus({ preventScroll: true });
+      msg("br", "Cast as many as you can!");
+    }
+  }
+  function renderBrawl(s) {
+    const b = s.brawl;
+    b.duelists.forEach((pid) => {
+      const f = $(`#br-fighters .fighter[data-pid="${pid}"]`);
+      if (!f) return;
+      const n = (b.counts && b.counts[pid]) || 0;
+      if (n !== mp.counts[pid]) {
+        const fc = $(".fc", f);
+        fc.textContent = n;
+        if (mp.counts[pid] != null) {
+          fc.style.animation = "none";
+          void fc.offsetWidth;
+          fc.style.animation = "pop .35s ease-out";
+        }
+        mp.counts[pid] = n;
+      }
+    });
+    if (Array.isArray(b.mine) && b.mine.length > mp.brawlMineN) {
+      for (let i = mp.brawlMineN; i < b.mine.length; i++) $("#br-mine").appendChild(el("span", null, esc(b.mine[i])));
+      mp.brawlMineN = b.mine.length;
+    }
+  }
+  function duelFx(ev, s) {
+    if (screen !== "s-brawl" || !s.brawl) return;
+    const from = fighterCanvas(ev.pid);
+    const others = s.brawl.duelists.filter((p) => p !== ev.pid);
+    const to = fighterCanvas(others[(Math.random() * others.length) | 0]);
+    if (!from || !to) return;
+    mp.streak[ev.pid] = (mp.streak[ev.pid] || 0) + 1;
+    mp.castPose[ev.pid] = performance.now() + 400;
+    const a = FX.center(from), b = FX.center(to);
+    FX.projectile(a, b, mp.element, { time: 0.45, lift: 60, onHit: () => { Sfx.play("hit"); FX.ring(b.x, b.y, mp.element, 40); } });
+    // Quick casts would print on top of each other: step each one up and sideways.
+    const k = mp.streak[ev.pid];
+    FX.text(a.x + (k % 2 ? -36 : 36), a.y - 56 - (k % 3) * 24, ev.name, mp.element, 11);
+    if (ev.pid !== s.you) Sfx.play("zap", mp.streak[ev.pid]);
+  }
+  function endBrawl(s) {
+    const b = s.brawl;
+    $("#br-controls").hidden = true;
+    $("#br-input").disabled = true;
+    const winners = b.winners || [];
+    const single = winners.length === 1;
+    const best = Math.max.apply(null, b.duelists.map((pid) => (b.counts && b.counts[pid]) || 0));
+    $$("#br-fighters .fighter").forEach((f) => {
+      const win = winners.indexOf(f.dataset.pid) >= 0;
+      f.classList.toggle("win", win && single);
+      f.classList.toggle("lose", single && !win);
+      if (win && single) {
+        const c = $(".crown", f);
+        Sprites.crown(c, 1);
+        c.style.visibility = "visible";
+      }
+    });
+    if (single) {
+      const w = player(s, winners[0]);
+      $("#br-title").textContent = `${w.name.toUpperCase()} WINS!`;
+      $("#br-sub").textContent = `Stole ${fmt(b.share)} points with ${best} spell${best === 1 ? "" : "s"}.`;
+      const wc = fighterCanvas(winners[0]);
+      b.duelists.filter((pid) => pid !== winners[0]).forEach((pid, i) => {
+        const lc = fighterCanvas(pid);
+        if (!wc || !lc) return;
+        setTimeout(() => {
+          const a = FX.center(wc), z = FX.center(lc);
+          FX.bolt(a, z, mp.element);
+          FX.projectile(a, z, mp.element, {
+            time: 0.7, size: 16, lift: 110,
+            onHit: () => { FX.smoke(z.x, z.y, 18); FX.shake(); if (window.Scene) Scene.flash(); Sfx.play("hit"); },
+          });
+        }, 250 + i * 180);
+      });
+      setTimeout(() => { if (wc) { const c = FX.center(wc); FX.burst(c.x, c.y, CONFETTI, 70, { up: 220, speed: 320 }); } }, 950);
+    } else {
+      $("#br-title").textContent = best > 0 ? "A DRAW!" : "BOTH FIZZLED!";
+      $("#br-sub").textContent = `The pot is split: ${fmt(b.share)} points each.`;
+    }
+    const duelist = b.duelists.indexOf(s.you) >= 0;
+    if (duelist && single) Sfx.play(winners[0] === s.you ? "brawlWin" : "brawlLose");
+    else if (single) Sfx.play("brawlWin");
+    else Sfx.play("tradeUp");
+    recordBrawl(s);
+  }
+  function recordBrawl(s) {
+    const b = s.brawl;
+    if (!b || b.duelists.indexOf(s.you) < 0 || !b.winners) return;
+    if (!once(`${s.code}:${s.games}:${s.round}:${b.i}:brawl`)) return;
+    save.mp.brawls += 1;
+    if (b.winners.length === 1) {
+      if (b.winners[0] === s.you) {
+        save.mp.brawlsWon += 1;
+        save.mp.streak += 1;
+        save.mp.bestStreak = Math.max(save.mp.bestStreak, save.mp.streak);
+        mp.gameWins += 1;
+        save.mp.chain = Math.max(save.mp.chain, mp.gameWins);
+      } else {
+        save.mp.brawlsLost += 1;
+        save.mp.streak = 0;
+      }
+    }
+    persist();
+    checkAch();
+  }
+  $("#br-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = $("#br-input");
+    const text = inp.value.trim();
+    if (!text || !mp.st || mp.st.phase !== "brawl") return;
+    inp.value = "";
+    if (/^jinxed$/i.test(text)) unlock("secret");
+    send({ t: "cast", text, id: ++mp.castId });
+  });
+
+  // ---------------- scores ----------------
+  function renderScores(s) {
+    const gains = s.gains || {};
+    const mvpBox = $("#sc-mvp");
+    if (s.mvp) {
+      const p = player(s, s.mvp);
+      mvpBox.innerHTML = "";
+      const cr = cnv(24, 18);
+      Sprites.crown(cr, 1);
+      mvpBox.appendChild(cr);
+      mvpBox.appendChild(avatarCanvas(p.avatar, 64, 2));
+      mvpBox.appendChild(el("span", null, `MAGE OF THE ROUND: ${esc(p.name)}`));
+      mvpBox.hidden = false;
+      Sfx.play("mvp");
+    } else {
+      mvpBox.hidden = true;
+    }
+    const ranked = s.players.slice().sort((a, b) => b.score - a.score);
+    const board = $("#sc-board");
+    board.innerHTML = "";
+    let sounds = 0;
+    ranked.forEach((p, i) => {
+      const g = gains[p.id] || 0;
+      const li = el("li", p.id === s.you ? "me" : "");
+      li.style.animationDelay = (i * 0.06).toFixed(2) + "s";
+      li.appendChild(el("span", "pl", String(i + 1)));
+      li.appendChild(avatarCanvas(p.avatar, 64, p.id === s.mvp ? 2 : 0));
+      li.appendChild(el("span", "nm", esc(p.name) + (p.id === s.you ? " <small>you</small>" : "")));
+      li.appendChild(el("span", "gain", g ? "+" + fmt(g) : ""));
+      const sc = el("span", "sc", fmt(p.score - g));
+      li.appendChild(sc);
+      board.appendChild(li);
+      if (g) {
+        setTimeout(() => rollUp(sc, p.score - g, p.score, 900), 300 + i * 80);
+        if (sounds < 6) { const n = sounds++; setTimeout(() => Sfx.play("caching", Math.min(5, n)), 350 + n * 140); }
+      }
+    });
+  }
+  $("#sc-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
+
+  // ---------------- final ----------------
+  function renderFinal(s) {
+    const fin = s.final || [];
+    const pod = $("#fn-podium");
+    pod.innerHTML = "";
+    [1, 0, 2].forEach((idx) => {
+      const f = fin[idx];
+      if (!f) return;
+      const p = player(s, f.id);
+      const d = el("div", `pod p${f.place}`);
+      const cr = cnv(24, 18, "crown");
+      Sprites.crown(cr, f.place);
+      d.appendChild(cr);
+      d.appendChild(avatarCanvas(p.avatar, 128, f.place === 1 ? 2 : 0, "mage-big"));
+      d.appendChild(el("span", "pn", esc(p.name)));
+      d.appendChild(el("span", "pt", esc((f.title || "").toUpperCase())));
+      d.appendChild(el("span", "ps", fmt(f.score)));
+      d.appendChild(el("div", "block", String(f.place)));
+      pod.appendChild(d);
+    });
+    const board = $("#fn-board");
+    board.innerHTML = "";
+    fin.forEach((f, i) => {
+      const p = player(s, f.id);
+      const li = el("li", f.id === s.you ? "me" : "");
+      li.style.animationDelay = (0.3 + i * 0.05).toFixed(2) + "s";
+      li.appendChild(el("span", "pl", String(f.place)));
+      li.appendChild(avatarCanvas(p.avatar, 64));
+      const sub = [f.title, (f.won || f.lost) ? `Brawls ${f.won}W ${f.lost}L` : ""].filter(Boolean).join(" · ");
+      li.appendChild(el("span", "nm", esc(p.name) + (sub ? `<small>${esc(sub)}</small>` : "")));
+      li.appendChild(el("span", "gain", ""));
+      li.appendChild(el("span", "sc", fmt(f.score)));
+      board.appendChild(li);
+    });
+    const me = fin.find((f) => f.id === s.you);
+    $("#fn-title").textContent = me && me.place === 1 ? "YOU ARE THE ARCHMAGE!" : "THE ARCHMAGE IS CROWNED";
+    FX.confetti(160, CONFETTI);
+    Sfx.play("final");
+    recordFinal(s, me);
+  }
+  function recordFinal(s, me) {
+    if (!me || !once(`${s.code}:${s.games}:final`)) return;
+    save.mp.games += 1;
+    save.points += me.score;
+    if (me.place === 1 && s.players.length >= 2) {
+      save.mp.wins += 1;
+      if (PACK[s.settings.pack] && save.mp.packsWon.indexOf(s.settings.pack) < 0) save.mp.packsWon.push(s.settings.pack);
+    }
+    if (me.place <= 3) save.mp.podiums += 1;
+    persist();
+    checkAch();
+  }
+  $("#fn-again").addEventListener("click", () => { Sfx.play("click"); send({ t: "again" }); });
+  $("#fn-new").addEventListener("click", () => { Sfx.play("click"); leaveRoom(); openForm("create"); });
+  $("#fn-back").addEventListener("click", () => {
+    Sfx.play("click");
+    leaveRoom();
+    if (EMBED && window.parent !== window) {
+      try { window.parent.postMessage({ source: "gg", type: "nav", to: "/" }, location.origin); } catch (_) { /* ignore */ }
+    }
+  });
+  if (EMBED) $("#fn-back").textContent = "BACK TO HUB";
+
+  // ------------------------------------------------------------------
+  // Keys and typing sparkle
+  // ------------------------------------------------------------------
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if ($$(".modal").some((m) => !m.hidden)) { e.preventDefault(); closeModals(); }
+      return;
+    }
+    if ($$(".modal").some((m) => !m.hidden)) return;
+    if (screen === "s-solo" && cur && cur.weave) {
+      if (e.key === "Enter") { e.preventDefault(); castWeave(); }
+      else if (e.key === "r" || e.key === "R") { e.preventDefault(); recastWeave(); }
+      return;
+    }
+    if (screen === "s-solo-sum" && e.key === "Enter") { e.preventDefault(); $("#sum-next").click(); }
+  });
+  $("#so-cast").addEventListener("click", () => castWeave());
+  $("#so-recast").addEventListener("click", () => recastWeave());
+  ["#so-input", "#mp-input", "#br-input"].forEach((sel) => {
+    const inp = $(sel);
+    inp.addEventListener("input", () => {
+      Sfx.play("type");
+      const r = inp.getBoundingClientRect();
+      const x = r.left + r.width / 2 + Math.min(r.width / 2 - 20, inp.value.length * 7);
+      FX.spark(x, r.top + r.height / 2, ["#B23CFF", "#FF3EB5", "#ffffff"], 90);
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // The animation loop: mascot, hourglass, grimoire, timers, fighters
+  // ------------------------------------------------------------------
+  const mascotCv = $("#mascot"), lbMascot = $("#lb-mascot"), brandCv = $(".brand-orb");
+  const braziers = $$("canvas[data-brazier]");
+  $$("canvas[data-icon]").forEach((c) => Sprites.packIcon(c, c.dataset.icon, c.dataset.color));
+  $$("canvas[data-sigil]").forEach((c) => Sprites.sigil(c, Number(c.dataset.sigil)));
+  let lastDraw = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (t - lastDraw < 30) return;
+    lastDraw = t;
+    if (brandCv && Math.floor(t / 100) % 2 === 0) Sprites.brandOrb(brandCv, t);
+    if (screen === "s-menu") {
+      Sprites.mascot(mascotCv, t);
+      braziers.forEach((c, i) => Sprites.brazier(c, t + i * 190, c.dataset.brazier));
+    }
+    if (screen === "s-lobby" && !$("#lb-wait").hidden) {
+      Sprites.mascot(lbMascot, t);
+      lbMascot.style.transform = `translateX(${Math.sin(t / 1400) * 60}px) scaleX(${Math.cos(t / 1400) >= 0 ? 1 : -1})`;
+    }
+    if (screen === "s-solo" && cur) soloFrame(t);
+    if (mp.st && mp.link) mpFrame(t);
+  }
+
+  function grimoireFlip(t) {
+    if (!flip) return [null, null];
+    const k = (performance.now() - flip.at) / 450;
+    if (k >= 1.6) { const c = flip.color; flip = null; return [null, c]; }
+    return [Math.min(1, k), flip.color];
+  }
+  let restColor = "#B23CFF";
+  function soloFrame(t) {
+    const now = performance.now();
+    const left = cur.ended ? 0 : cur.started ? Math.max(0, cur.endsAt - now) : SOLO_SECS * 1000;
+    const secs = Math.ceil(left / 1000);
+    if (secs !== cur.lastSec) {
+      cur.lastSec = secs;
+      const te = $("#so-time");
+      te.textContent = secs;
+      te.classList.toggle("low", cur.started && !cur.ended && secs <= 5);
+      if (cur.started && !cur.ended && secs > 0 && secs < SOLO_SECS) Sfx.play("tick", secs <= 5);
+    }
+    Sprites.hourglass($("#so-glass"), left / (SOLO_SECS * 1000), t, cur.pack.color);
+    const [fk, fc] = grimoireFlip(t);
+    if (fc) restColor = fc;
+    Sprites.grimoire($("#so-grimoire"), t, fk, fc || restColor);
+    if (cur.weave) {
+      const wl = cur.weave.ends - now;
+      $("#so-weave-bar").style.transform = `scaleX(${clamp(wl / WEAVE_MS, 0, 1)})`;
+      if (wl <= 0) castWeave();
+    }
+    if (cur.started && !cur.ended && left <= 0) endSoloRound();
+  }
+
+  function mpFrame(t) {
+    const s = mp.st;
+    const now = mp.link.now();
+    const left = s.ends ? Math.max(0, s.ends - now) : 0;
+    if (screen === "s-mp") {
+      if (s.phase === "countdown") {
+        const n = Math.ceil(left / 1000);
+        if (n !== mp.lastSec && n > 0 && n <= 3) { mp.lastSec = n; const ne = $("#mp-ready-n"); ne.textContent = n; ne.style.animation = "none"; void ne.offsetWidth; ne.style.animation = ""; Sfx.play("countdown", n); }
+      } else if (s.phase === "round") {
+        const total = (s.settings.timer || 25) * 1000;
+        const secs = Math.ceil(left / 1000);
+        if (secs !== mp.lastSec) {
+          mp.lastSec = secs;
+          const te = $("#mp-time");
+          te.textContent = secs;
+          te.classList.toggle("low", secs <= 5);
+          if (secs > 0 && secs < s.settings.timer) Sfx.play("tick", secs <= 5);
+        }
+        Sprites.hourglass($("#mp-glass"), left / total, t, s.prompt && s.prompt.color);
+      }
+      const [fk, fc] = grimoireFlip(t);
+      if (fc) restColor = fc;
+      Sprites.grimoire($("#mp-grimoire"), t, fk, fc || restColor);
+    }
+    if (screen === "s-brawl" && s.brawl) {
+      const bar = $("#br-bar");
+      const frac = s.phase === "brawl" ? left / BRAWL_MS : s.phase === "brawl_intro" ? 1 : 0;
+      bar.style.transform = `scaleX(${clamp(frac, 0, 1)})`;
+      bar.parentElement.classList.toggle("low", s.phase === "brawl" && left < 4000);
+      const winners = s.phase === "brawl_end" ? (s.brawl.winners || []) : [];
+      $$("#br-fighters .fighter").forEach((f, i) => {
+        const pid = f.dataset.pid;
+        const c = $("canvas.mage-c", f);
+        let pose = 0;
+        if (winners.length === 1 && winners[0] === pid) pose = 2;
+        else if ((mp.castPose[pid] || 0) > performance.now()) pose = 1;
+        Sprites.animatedAvatar(c, Number(f.dataset.av), pose, t + i * 333);
+        c.style.transform = f.dataset.flip ? "scaleX(-1)" : "";
+      });
+      // ambient crackle between the duelists
+      if (s.phase === "brawl" && t - mp.lastBolt > 700 && !FX.reduced) {
+        mp.lastBolt = t;
+        const cs = $$("#br-fighters canvas.mage-c");
+        if (cs.length >= 2) {
+          const i = (Math.random() * cs.length) | 0;
+          let j = (Math.random() * (cs.length - 1)) | 0;
+          if (j >= i) j += 1;
+          FX.bolt(FX.center(cs[i]), FX.center(cs[j]), mp.element);
+        }
+      }
+      if (s.phase === "brawl") {
+        const secs = Math.ceil(left / 1000);
+        if (secs !== mp.lastSec) { mp.lastSec = secs; if (secs > 0 && secs <= 5) Sfx.play("tick", true); }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Boot
+  // ------------------------------------------------------------------
+  if (window.Scene) Scene.start($("#scene"));
+  Sfx.init({ embed: EMBED, sound: prefs.sound, music: prefs.music });
+  paintToggles();
+  renderTierTable();
+  buildSettingsForm();
+  if (EMBED) Object.keys(save.ach).forEach((k) => window.GG.unlock(k));
+  checkAch();
+  renderMenu();
+  show("s-menu");
+  if (!EMBED && !prefs.tutorial) {
+    prefs.tutorial = true;
+    savePrefs();
+    openModal("m-help");
+  }
+  if (CFG.room) {
+    const seat = freshSeat();
+    if (seat && seat.code === CFG.room) rejoin(seat);
+    else openForm("join", CFG.room);
+  } else if (CFG.action === "create") openForm("create");
+  else if (CFG.action === "join") openForm("join");
+  requestAnimationFrame(frame);
+
+  // For testing in the browser console.
+  window.Brawlogy = { get state() { return mp.st; }, get save() { return save; }, get screen() { return screen; } };
+})();

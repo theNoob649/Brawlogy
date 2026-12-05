@@ -1,0 +1,16 @@
+{% extends "brawlogy/site_base.html" %}
+{% block title %}Spell fizzled | Brawlogy{% endblock %}
+{% block main %}
+<section class="lost">
+  <div class="altar" aria-hidden="true">
+    <canvas class="brazier" data-sprite="brazier" data-color="#7a6a8c" style="--glow: #7a6a8c" width="56" height="80"></canvas>
+    <div class="pedestal"><div class="runes"></div><canvas class="hero-mascot" data-sprite="mascot" width="192" height="192"></canvas></div>
+    <canvas class="brazier" data-sprite="brazier" data-color="#7a6a8c" style="--glow: #7a6a8c" width="56" height="80"></canvas>
+  </div>
+  <h1 class="ribbon hot">THAT SPELL FIZZLED</h1>
+  <div class="panel lost-box">
+    <p>There's no page here. If you followed a room link, the room may have closed.</p>
+    <div class="hero-buttons"><a class="btn primary" href="/">HOME</a><a class="btn" href="/play">PLAY</a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,124 @@
+name: Animals
+color: #4ADE80
+icon: paw
+blurb: Mammals, birds, fish, bugs and breeds.
+
+? Name a mammal
+1: dog, cat, human, whale
+2: lion, elephant, horse, cow, bear, monkey, tiger, dolphin
+3: giraffe, rabbit|bunny, mouse, rat, pig, sheep, goat, deer, wolf, fox, bat, kangaroo, zebra, squirrel
+4: gorilla, chimpanzee|chimp, cheetah, leopard, hippo|hippopotamus, rhino|rhinoceros, panda, koala, otter, beaver, raccoon, hamster, guinea pig, camel, llama, moose, seal, walrus, platypus, sloth, polar bear, hedgehog
+5: orangutan, lemur, meerkat, armadillo, anteater, porcupine, skunk, badger, weasel, ferret, mole, shrew, hyena, jaguar, cougar|puma|mountain lion, lynx, bobcat, ocelot, bison|buffalo, yak, alpaca, donkey, mule, reindeer|caribou, elk, antelope, gazelle, wildebeest|gnu, warthog, manatee, sea lion, orca|killer whale, narwhal, beluga, chinchilla, gerbil, opossum|possum, wombat, tasmanian devil, echidna, mongoose, baboon, capybara
+6: aardvark, aardwolf, okapi, pangolin, tapir, dugong, quokka, numbat, bilby, quoll, tarsier, aye-aye|aye aye, loris, galago|bushbaby, marmoset, tamarin, capuchin, mandrill, gibbon, siamang, binturong, fossa, serval, caracal, margay, kinkajou, coati, tamandua, solenodon, hyrax, dik-dik|dikdik, gerenuk, saiga, markhor, takin, okapi, vicuna, guanaco, zorilla, ratel|honey badger, blue whale, sperm whale, vaquita, colugo, desman, springhare, jerboa, degu, agouti, paca, pika, muntjac
+
+? Name a bird
+1: eagle, parrot, owl, penguin
+2: pigeon, robin, chicken, duck, crow, flamingo, hawk, ostrich, seagull|gull
+3: swan, peacock, sparrow, blue jay|bluejay, cardinal, hummingbird, woodpecker, goose, turkey, toucan, pelican, falcon, vulture, raven, canary
+4: emu, kiwi, stork, heron, crane, finch, starling, magpie, dove, parakeet|budgie|budgerigar, cockatoo, macaw, albatross, puffin, kingfisher, swallow, bald eagle, condor, quail, pheasant, lovebird, mockingbird, oriole, wren, blackbird
+5: cassowary, rhea, roadrunner, kookaburra, lyrebird, bird of paradise, hornbill, ibis, egret, spoonbill, pelican, cormorant, gannet, booby|blue-footed booby, frigatebird, tern, sandpiper, plover, killdeer, osprey, kestrel, harrier, kite, buzzard, grouse, ptarmigan, partridge, nightingale, lark, thrush, warbler, chickadee, titmouse, nuthatch, cuckoo, grackle, cowbird, bluebird, tanager
+6: shoebill, hoatzin, kakapo, kea, takahe, quetzal, secretary bird, lammergeier|bearded vulture, harpy eagle, potoo, frogmouth, nightjar, oilbird, oxpecker, hammerkop, jacana, bee-eater|bee eater, roller, hoopoe, motmot, trogon, manakin, cock-of-the-rock|cock of the rock, sunbird, honeyeater, bowerbird, fairywren, tui, weka, adjutant, marabou stork, jabiru, avocet, stilt, phalarope, dodo, moa, passenger pigeon, great auk, dunlin, godwit, curlew, whimbrel, turnstone, bobolink, dickcissel, junco, towhee, waxwing, shrike, vireo, phoebe
+
+? Name a fish
+1: shark, salmon, goldfish, tuna
+2: clownfish, trout, cod, catfish, swordfish
+3: bass, piranha, pufferfish|blowfish|puffer fish, angelfish, betta|siamese fighting fish, carp, koi, tilapia, mackerel, sardine, halibut, stingray
+4: barracuda, eel, marlin, anchovy, herring, haddock, flounder, sole, perch, pike, minnow, guppy, tetra, sturgeon, mahi-mahi|mahi mahi|dorado, snapper|red snapper, grouper, sailfish, swordfish, seahorse, lionfish, manta ray, hammerhead, great white shark
+5: walleye, bluegill, crappie, sunfish, gar, bowfin, carp, chub, dace, roach, tench, bream, zander, char|arctic char, whitefish, pollock, hake, monkfish, turbot, plaice, dab, mullet, wrasse, parrotfish, tang|blue tang, butterflyfish, triggerfish, goby, blenny, molly, platy, swordtail, oscar, discus, cichlid, loach, pleco, arowana, arapaima
+6: coelacanth, lungfish, hagfish, lamprey, oarfish, sunfish|mola mola|ocean sunfish, anglerfish, viperfish, gulper eel, blobfish, barreleye, fangtooth, hatchetfish, lanternfish, sawfish, guitarfish, ratfish|chimaera, wolffish, stonefish, frogfish, mudskipper, archerfish, snakehead, tarpon, bonefish, wahoo, opah, escolar, sablefish, lingcod, cobia, pompano, dory|john dory, gurnard, sculpin, remora, cusk, burbot, grayling, muskellunge|muskie, paddlefish, sheepshead
+
+? Name a reptile or amphibian
+1: snake, lizard, frog, turtle
+2: crocodile, alligator, toad, tortoise, chameleon, gecko
+3: iguana, salamander, newt, komodo dragon, python, cobra, rattlesnake, sea turtle
+4: boa|boa constrictor, anaconda, viper, gila monster, bearded dragon, axolotl, monitor lizard, caiman, gharial, skink, tree frog, poison dart frog, bullfrog, black mamba, king cobra, leatherback, snapping turtle
+5: tuatara, horned lizard|horny toad, basilisk, frilled lizard, thorny devil, anole, slow worm, glass lizard, legless lizard, garter snake, corn snake, king snake, milk snake, coral snake, copperhead, cottonmouth|water moccasin, adder, asp, sidewinder, mamba, taipan, krait, boomslang, caecilian, hellbender, mudpuppy, olm, cane toad, horned frog|pacman frog, glass frog, goliath frog
+6: mata mata, alligator snapping turtle, hawksbill, loggerhead, kemps ridley, olive ridley, terrapin, slider|red-eared slider, galapagos tortoise, aldabra tortoise, gopher tortoise, box turtle, softshell turtle, uromastyx, tegu, blue-tongued skink, chuckwalla, agama, water dragon, flying dragon|draco, marine iguana, mosasaur, gaboon viper, fer-de-lance, bushmaster, inland taipan, sea krait, sunbeam snake, amphiuma, siren, surinam toad, wallace's flying frog, mantella, tomato frog, waxy monkey frog
+
+? Name a dog breed
+1: labrador|lab|labrador retriever, golden retriever, german shepherd, poodle
+2: bulldog, beagle, chihuahua, husky|siberian husky, pug, dachshund|wiener dog|sausage dog, pit bull|pitbull
+3: rottweiler, boxer, corgi, shih tzu, great dane, border collie, yorkshire terrier|yorkie, doberman, french bulldog|frenchie, dalmatian, pomeranian, golden doodle|goldendoodle, labradoodle
+4: australian shepherd|aussie, cocker spaniel, maltese, saint bernard|st bernard, greyhound, bichon frise, schnauzer, shiba inu, akita, bernese mountain dog, cavalier king charles spaniel|cavalier, collie, jack russell terrier|jack russell, newfoundland, samoyed, malamute|alaskan malamute, mastiff, bloodhound, basset hound, chow chow, terrier, boston terrier, shepherd, sheepdog
+5: weimaraner, vizsla, whippet, irish setter, english setter, pointer, springer spaniel, havanese, lhasa apso, pekingese, papillon, westie|west highland terrier, scottish terrier|scottie, airedale, bull terrier, staffordshire terrier, cane corso, rhodesian ridgeback, great pyrenees, irish wolfhound, old english sheepdog, shetland sheepdog|sheltie, cockapoo, maltipoo, afghan hound, borzoi, saluki, basenji, dingo, chinese crested, xoloitzcuintli|xolo, belgian malinois|malinois
+6: komondor, puli, bergamasco, lagotto romagnolo, otterhound, sloughi, azawakh, mudi, pumi, kooikerhondje, nova scotia duck tolling retriever|toller, leonberger, tibetan mastiff, dogue de bordeaux, neapolitan mastiff, kuvasz, anatolian shepherd, catahoula, treeing walker coonhound, redbone coonhound, bluetick coonhound, plott hound, harrier, foxhound, petit basset griffon vendeen, schipperke, keeshond, norwegian elkhound, lundehund, finnish spitz, affenpinscher, brussels griffon, sealyham terrier, dandie dinmont terrier, bedlington terrier, skye terrier, cesky terrier, glen of imaal terrier, peruvian inca orchid, thai ridgeback, stabyhoun, schapendoes
+
+? Name an insect or bug
+1: ant, bee, fly, spider, butterfly
+2: mosquito, ladybug|ladybird, beetle, cockroach|roach, grasshopper, wasp, worm
+3: dragonfly, caterpillar, moth, cricket, termite, flea, tick, firefly|lightning bug, hornet, centipede, praying mantis|mantis
+4: stink bug, bed bug, louse|lice, gnat, aphid, scorpion, millipede, earwig, silverfish, cicada, katydid, locust, stick insect|walking stick, june bug, bumblebee|bumble bee, yellow jacket, housefly, fruit fly, horsefly
+5: weevil, dung beetle, scarab, stag beetle, rhino beetle|rhinoceros beetle, water strider, mayfly, damselfly, lacewing, leafhopper, mealybug, thrips, sawfly, cicada killer, assassin bug, water bug, boxelder bug, pill bug|roly poly|woodlouse, firebrat, mole cricket, leaf insect, monarch butterfly, luna moth, atlas moth
+6: hercules beetle, goliath beetle, bombardier beetle, titan beetle, tarantula hawk, velvet ant, caddisfly, stonefly, dobsonfly, hellgrammite, antlion, owlfly, snakefly, scorpionfly, webspinner, zorapteran, booklouse, springtail, bristletail, treehopper, lanternfly, spittlebug, froghopper, botfly, tsetse fly, robber fly, crane fly, mydas fly, katydid, weta, cockchafer, glowworm, deathwatch beetle, bark beetle, chigger, harvestman|daddy longlegs
+
+? Name an animal that lives in the ocean
+1: shark, whale, dolphin, fish
+2: octopus, jellyfish, starfish|sea star, crab, turtle|sea turtle, seal
+3: squid, lobster, shrimp, stingray, seahorse, clownfish, orca|killer whale, eel, coral
+4: manta ray, sea urchin, sea lion, walrus, otter|sea otter, oyster, clam, mussel, barnacle, krill, plankton, sea cucumber, anemone|sea anemone, narwhal, beluga, blue whale, humpback whale, swordfish, tuna, hammerhead
+5: nudibranch, sea slug, cuttlefish, nautilus, manatee, dugong, porpoise, sea lamprey, angler fish|anglerfish, lionfish, pufferfish, moray eel, barracuda, marlin, sunfish|mola, sea snake, hermit crab, king crab, horseshoe crab, sea sponge|sponge, scallop, sand dollar, sperm whale, gray whale, minke whale, leopard seal, elephant seal
+6: vaquita, beaked whale, bowhead whale, right whale, sei whale, pilot whale, false killer whale, dumbo octopus, vampire squid, giant squid, colossal squid, blanket octopus, mimic octopus, siphonophore, portuguese man o war|man o war, sea pen, sea butterfly, pteropod, salp, comb jelly, box jellyfish, lion's mane jellyfish, sea spider, isopod, mantis shrimp, pistol shrimp, coconut crab, yeti crab, frilled shark, goblin shark, megamouth shark, basking shark, whale shark, greenland shark, cookiecutter shark, wobbegong, coelacanth, oarfish, blobfish
+
+? Name a farm animal
+1: cow, pig, chicken, horse, sheep
+2: goat, duck, donkey, rooster, turkey
+3: llama, alpaca, goose, rabbit, dog, cat, bull, ox, lamb
+4: mule, pony, hen, calf, piglet, chick, foal, kid, buffalo, yak, bee|bees, peacock
+5: guinea fowl, pheasant, quail, emu, ostrich, bison, water buffalo, camel, reindeer, ferret, mouse, rat, barn owl
+6: zebu, gayal, mithun, dzo, hinny, capon, gander, drake, wether, ewe, ram, heifer, steer, gilt, sow, boar, barrow, cockerel, pullet, bantam, silkie, alpaca, highland cow, guinea pig
+
+? Name an animal found in Africa
+1: lion, elephant, giraffe, zebra
+2: hippo|hippopotamus, rhino|rhinoceros, cheetah, gorilla, leopard, monkey
+3: hyena, crocodile, chimpanzee|chimp, baboon, wildebeest|gnu, ostrich, meerkat, antelope, gazelle, warthog, camel
+4: buffalo|cape buffalo, impala, flamingo, vulture, jackal, lemur, mongoose, porcupine, python, cobra, black mamba, okapi, bonobo, mandrill, aardvark, pangolin, wild dog|african wild dog|painted dog
+5: springbok, kudu, eland, oryx, gemsbok, topi, hartebeest, dik-dik|dikdik, klipspringer, bushbuck, nyala, sitatunga, serval, caracal, honey badger|ratel, bat-eared fox, fennec fox, aardwolf, secretary bird, shoebill, hornbill, marabou stork, nile crocodile, chameleon, puff adder, scorpion, tsetse fly, dung beetle
+6: bongo, gerenuk, sable antelope, roan antelope, addax, dama gazelle, hirola, duiker, suni, bushpig, red river hog, giant forest hog, pygmy hippo, rock hyrax, fossa, aye-aye|aye aye, indri, sifaka, galago|bushbaby, potto, colobus, gelada, drill, patas monkey, vervet monkey, genet, civet, zorilla, golden mole, elephant shrew|sengi, springhare, naked mole rat, ground pangolin, hamerkop, oxpecker, sunbird, lappet-faced vulture, gaboon viper, boomslang, goliath frog, african bullfrog
+
+? Name a cat breed
+1: siamese, persian, maine coon
+2: bengal, sphynx, ragdoll, tabby, calico
+3: british shorthair, russian blue, scottish fold, abyssinian, burmese, siberian, american shorthair, norwegian forest cat
+4: birman, himalayan, exotic shorthair, devon rex, cornish rex, manx, savannah, tonkinese, oriental shorthair, turkish angora, turkish van, egyptian mau, ocicat
+5: balinese, bombay, chartreux, havana brown, japanese bobtail, korat, laperm, nebelung, pixiebob|pixie-bob, ragamuffin, selkirk rex, singapura, snowshoe, somali, toyger, american curl, munchkin, burmilla, lykoi, peterbald, donskoy
+6: khao manee, sokoke, chausie, serengeti, cheetoh, kurilian bobtail, american bobtail, american wirehair, colorpoint shorthair, cymric, european shorthair, german rex, highlander, minskin, napoleon|minuet, ojos azules, raas, sam sawet, suphalak, thai, ukrainian levkoy, york chocolate, australian mist, aphrodite giant, arabian mau, asian semi-longhair, bambino, dwelf, elf cat
+
+! Name a big cat
+1: lion, tiger, cheetah, leopard
+2: jaguar, panther, cougar|puma|mountain lion, snow leopard
+3: lynx, bobcat, black panther, white tiger, ocelot
+4: clouded leopard, caracal, serval, bengal tiger, siberian tiger|amur tiger
+5: liger, tigon, sumatran tiger, amur leopard, barbary lion, asiatic lion, sabertooth|saber-toothed tiger|smilodon, margay, eurasian lynx, iberian lynx, canada lynx
+6: sunda clouded leopard, fishing cat, jaguarundi, pallas's cat|pallas cat|manul, sand cat, kodkod, oncilla, flat-headed cat, rusty-spotted cat, marbled cat, cave lion, american lion, golden cat, andean mountain cat, black-footed cat
+
+! Name a bird of prey
+1: eagle, hawk, owl, falcon
+2: bald eagle, vulture, condor, osprey
+3: kestrel, peregrine falcon, golden eagle, buzzard, kite, harrier
+4: red-tailed hawk, barn owl, snowy owl, great horned owl, harpy eagle, sparrowhawk, goshawk, merlin, secretary bird
+5: lammergeier|bearded vulture, caracara, gyrfalcon, hobby, saker falcon, lanner falcon, philippine eagle, martial eagle, crowned eagle, steppe eagle, sea eagle, white-tailed eagle, steller's sea eagle, harris's hawk|harris hawk
+6: laughing falcon, bat hawk, snail kite, honey buzzard, crested serpent eagle, black-shouldered kite, chanting goshawk, bateleur, lappet-faced vulture, griffon vulture, cinereous vulture, king vulture, turkey vulture, burrowing owl, elf owl, eurasian eagle-owl|eagle owl, blakiston's fish owl, pygmy owl, tawny owl, screech owl
+
+! Name a shark
+1: great white|great white shark, hammerhead|hammerhead shark, tiger shark
+2: whale shark, bull shark, mako|mako shark, megalodon
+3: nurse shark, blue shark, basking shark, lemon shark, reef shark, thresher shark
+4: goblin shark, greenland shark, blacktip|blacktip shark, whitetip|oceanic whitetip, sand tiger shark, leopard shark, angel shark, dogfish, wobbegong, zebra shark, bamboo shark
+5: frilled shark, megamouth shark, cookiecutter shark, lantern shark, sixgill shark, sevengill shark, port jackson shark, horn shark, bonnethead, porbeagle, salmon shark, spinner shark, silky shark, dusky shark, sandbar shark
+6: epaulette shark, swell shark, carpet shark, saw shark, sleeper shark, goblin, ghost shark, crocodile shark, pyjama shark, tasselled wobbegong, pocket shark, dwarf lanternshark, gulper shark, kitefin shark, sharpnose shark
+
+! Name a snake
+1: cobra, python, rattlesnake, anaconda
+2: king cobra, boa|boa constrictor, black mamba, viper, garter snake
+3: copperhead, cottonmouth|water moccasin, corn snake, coral snake, adder, king snake, sea snake
+4: milk snake, ball python, sidewinder, taipan, mamba, asp, green tree python, rat snake, gopher snake, hognose snake|hognose
+5: krait, boomslang, bushmaster, fer-de-lance, gaboon viper, puff adder, inland taipan, eastern brown snake|brown snake, tiger snake, death adder, reticulated python, burmese python, emerald tree boa, rainbow boa, rosy boa, sand boa
+6: sunbeam snake, blind snake, thread snake, file snake, vine snake, flying snake, egg-eating snake, mangrove snake, wolf snake, bandy-bandy, saw-scaled viper, russell's viper, lancehead, golden lancehead, horned viper, rhinoceros viper, bush viper, eyelash viper, mole snake, ribbon snake, ring-necked snake, racer, whipsnake, indigo snake
+
+! Name a monkey or ape
+1: gorilla, chimpanzee|chimp, orangutan, baboon
+2: capuchin, spider monkey, howler monkey, gibbon, bonobo
+3: mandrill, macaque, marmoset, lemur, tamarin, squirrel monkey
+4: proboscis monkey, snow monkey|japanese macaque, colobus, rhesus monkey|rhesus macaque, golden lion tamarin, vervet, langur, siamang
+5: gelada, drill, patas monkey, uakari, saki, titi monkey, woolly monkey, night monkey|owl monkey, barbary macaque, golden snub-nosed monkey, douc, mangabey, guenon, tarsier, loris
+6: muriqui, aye-aye|aye aye, indri, sifaka, galago|bushbaby, potto, kipunji, hoolock, tufted capuchin, emperor tamarin, pygmy marmoset, red colobus, black-and-white colobus, allen's swamp monkey, talapoin, hamadryas baboon, chacma baboon, olive baboon, gigantopithecus

@@ -1,0 +1,108 @@
+name: Minecraft
+color: #6FCF4A
+icon: cube
+blurb: Mobs, biomes, blocks, items and enchantments.
+
+? Name a Minecraft mob
+1: creeper, zombie, skeleton, enderman
+2: spider, pig, cow, sheep, chicken, villager, ender dragon, wither
+3: ghast, blaze, slime, witch, iron golem, wolf, cat, horse, squid, bat, zombie pigman|zombified piglin, piglin, warden, axolotl, bee, fox, panda
+4: hoglin, strider, magma cube, wither skeleton, guardian, elder guardian, shulker, phantom, drowned, husk, stray, pillager, vindicator, evoker, vex, ravager, piglin brute, zoglin, allay, frog, goat, dolphin, turtle, parrot, llama, wandering trader, mooshroom, polar bear, ocelot, rabbit, donkey, mule, silverfish, cave spider, snow golem, camel, sniffer, glow squid
+5: armadillo, breeze, bogged, creaking, tadpole, cod, salmon, pufferfish, tropical fish, trader llama, skeleton horse, zombie horse, endermite, zombie villager, chicken jockey, spider jockey, skeleton horseman, illusioner, happy ghast
+6: giant, killer bunny, the killer bunny, agent, npc, ender crystal, steve, alex, johnny, toast, jeb_ sheep|rainbow sheep, dinnerbone, moon cow, rana, beast boy, black steve, pigman, glare, copper golem, moobloom, iceologer, firefly
+
+? Name a Minecraft biome
+1: plains, desert, forest, jungle, ocean
+2: taiga, swamp, mountains|extreme hills, savanna, the nether|nether, the end|end, badlands|mesa
+3: snowy plains|tundra|snowy tundra, ice spikes, mushroom fields|mushroom island, beach, river, birch forest, dark forest|roofed forest, flower forest, deep dark, cherry grove, lush caves
+4: sunflower plains, meadow, grove, snowy slopes, jagged peaks, frozen peaks, stony peaks, dripstone caves, mangrove swamp, bamboo jungle, deep ocean, warm ocean, frozen ocean, cold ocean, lukewarm ocean, snowy taiga, crimson forest, warped forest, soul sand valley, basalt deltas, nether wastes, pale garden
+5: sparse jungle, old growth birch forest, old growth pine taiga, old growth spruce taiga, windswept hills, windswept forest, windswept gravelly hills, windswept savanna, savanna plateau, wooded badlands, eroded badlands, snowy beach, stony shore, frozen river, deep frozen ocean, deep cold ocean, deep lukewarm ocean, end highlands, end midlands, small end islands, end barrens, the void, mushroom field shore
+6: modified jungle edge, giant tree taiga, giant spruce taiga, shattered savanna, gravelly mountains, wooded mountains, tall birch hills, dark forest hills, modified badlands plateau, desert lakes, swamp hills, jungle edge, bamboo jungle hills, snowy mountains, taiga mountains, ice plains spikes, deep warm ocean, mega taiga, roofed forest m, extreme hills+, mesa bryce|bryce, sky dimension
+
+? Name a Minecraft block
+1: dirt, grass block|grass, stone, cobblestone, wood|log|oak log
+2: planks|wooden planks, sand, gravel, glass, obsidian, bedrock, tnt, crafting table, furnace, chest, diamond block
+3: bed, torch, wool, iron block, gold block, ladder, door, trapdoor, glowstone, netherrack, soul sand, end stone, sandstone, clay, leaves, ice, snow, slime block, redstone block, emerald block, bookshelf, enchanting table, anvil, beacon, hopper, piston
+4: terracotta, concrete, packed ice, blue ice, sponge, honey block, lapis block, coal block, quartz block, prismarine, sea lantern, magma block, dispenser, dropper, observer, sticky piston, note block, jukebox, cauldron, brewing stand, barrel, smoker, blast furnace, composter, lectern, loom, stonecutter, grindstone, beehive, campfire, lantern, scaffolding, mossy cobblestone, stone bricks, bricks, nether bricks, deepslate, amethyst block, copper block, crying obsidian, ancient debris, netherite block, spawner, command block, cactus, pumpkin, melon, hay bale, jack o'lantern
+5: cartography table, fletching table, smithing table, bee nest, tuff, calcite, dripstone, pointed dripstone, moss block, mud, mud bricks, mangrove roots, sculk, sculk sensor, sculk shrieker, sculk catalyst, respawn anchor, lodestone, target block, shroomlight, nylium, crimson nylium, warped nylium, basalt, blackstone, gilded blackstone, end portal frame, dragon egg, barrier, structure block, jigsaw block, chorus plant, purpur block, mycelium, podzol, coarse dirt, farmland, dirt path|grass path, sugar cane, bamboo, kelp, sea pickle, coral block, conduit, cobweb, iron bars, chain, bell, trial spawner, vault, crafter, heavy core, decorated pot, suspicious sand, suspicious gravel, copper bulb, chiseled bookshelf
+6: light block, structure void, moving piston, piston head, end gateway, nether portal block, frosted ice, infested stone, petrified oak slab, budding amethyst, reinforced deepslate, mushroom stem, smooth basalt, cracked polished blackstone bricks, chiseled tuff, tuff bricks, waxed oxidized cut copper, exposed copper, weathered copper, oxidized copper, sniffer egg, frogspawn, ochre froglight, verdant froglight, pearlescent froglight, creaking heart, pale moss block, resin block, resin bricks, closed eyeblossom, open eyeblossom, glow lichen, hanging roots, spore blossom, big dripleaf, small dripleaf, azalea, flowering azalea, rooted dirt, powder snow, lightning rod, calibrated sculk sensor, pink petals, torchflower, pitcher plant
+
+? Name a Minecraft item
+1: diamond, sword|diamond sword, pickaxe|diamond pickaxe, apple
+2: axe, shovel, bow, arrow, shield, golden apple, bread, iron ingot, gold ingot, emerald, ender pearl, elytra, totem of undying|totem
+3: hoe, crossbow, trident, steak, redstone|redstone dust, lapis lazuli|lapis, coal, stick, string, feather, flint and steel, bucket, water bucket, lava bucket, compass, clock, map, eye of ender|ender eye, blaze rod, saddle, lead, name tag, fishing rod, shears, book, enchanted book, potion, netherite ingot, firework rocket|firework|rocket
+4: milk bucket, ghast tear, nether star, carrot on a stick, book and quill, splash potion, bottle o' enchanting|experience bottle|xp bottle, snowball, egg, bone, bone meal, gunpowder, slimeball, spider eye, rotten flesh, leather, paper, sugar, wheat, seeds|wheat seeds, netherite scrap, heart of the sea, nautilus shell, spyglass, bundle, music disc, minecart, boat, armor stand, item frame, painting, banner, honeycomb, ink sac, mace, wind charge, golden carrot, enchanted golden apple
+5: scute|turtle scute, turtle shell|turtle helmet, recovery compass, echo shard, disc fragment, goat horn, brush, breeze rod, trial key, ominous trial key, armadillo scute, wolf armor, honey bottle, glow ink sac, prismarine shard, prismarine crystals, phantom membrane, rabbit's foot, dragon's breath, shulker shell, chorus fruit, popped chorus fruit, glistering melon slice|glistering melon, magma cream, fermented spider eye, blaze powder, glowstone dust, nether quartz|quartz, armor trim, smithing template, lingering potion, tipped arrow, spectral arrow, firework star, map, empty map, knowledge book, debug stick, ominous bottle
+6: heavy core, sherd|pottery sherd, angler pottery sherd, prize pottery sherd, skull pottery sherd, snort pottery sherd, sniffer egg, torchflower seeds, pitcher pod, glow berries, sweet berries, nether wart, chorus flower, dragon head, creeper head, zombie head, skeleton skull, wither skeleton skull, piglin head, player head, lodestone compass, written book, filled map, suspicious stew, rabbit hide, poisonous potato, tropical fish bucket, axolotl bucket, tadpole bucket, powder snow bucket, warped fungus on a stick, clay ball, brick, nether brick, flower banner pattern, mojang banner pattern, globe banner pattern, flow banner pattern, guster banner pattern, bordure indented banner pattern, field masoned banner pattern, resin clump, blue egg, brown egg
+
+? Name a Minecraft enchantment
+1: sharpness, protection, efficiency, unbreaking, mending
+2: fortune, silk touch, looting, fire aspect, knockback, power, infinity, feather falling
+3: punch, flame, thorns, respiration, aqua affinity, depth strider, frost walker, smite, bane of arthropods, sweeping edge|sweeping, fire protection, blast protection, projectile protection, loyalty, riptide, channeling
+4: luck of the sea, lure, impaling, multishot, piercing, quick charge, soul speed, swift sneak, curse of binding, curse of vanishing
+5: density, breach, wind burst
+6: lunge, smash
+
+? Name a Minecraft food
+1: steak|cooked beef, bread, apple, golden apple
+2: cooked chicken, porkchop|cooked porkchop, carrot, potato, baked potato, cake, cookie, melon|melon slice
+3: golden carrot, enchanted golden apple|notch apple|god apple, cooked mutton|mutton, cooked rabbit, cooked cod, cooked salmon, pumpkin pie, beetroot, mushroom stew, rabbit stew, sweet berries, rotten flesh
+4: beetroot soup, suspicious stew, glow berries, chorus fruit, honey bottle, dried kelp, spider eye, poisonous potato, pufferfish, tropical fish, raw beef, raw chicken, raw porkchop, raw mutton, raw rabbit, raw cod, raw salmon, milk bucket|milk
+5: glistering melon slice, fermented spider eye, cocoa beans, wheat, sugar, egg, pumpkin, glow berry
+6: pitcher pod, torchflower seeds
+
+? Name a Minecraft potion or status effect
+1: speed|swiftness, strength, invisibility, healing|instant health
+2: fire resistance, night vision, regeneration, poison, water breathing, slowness, jump boost|leaping, weakness
+3: harming|instant damage, slow falling, haste, mining fatigue, nausea, resistance, blindness, hunger, wither, levitation, glowing
+4: absorption, health boost, saturation, luck, bad luck|unluck, turtle master, conduit power, dolphin's grace, bad omen, hero of the village, darkness
+5: trial omen, raid omen, wind charged, weaving, oozing, infested, decay
+6: awkward potion, mundane potion, thick potion, uncraftable potion
+
+? Name a Minecraft structure
+1: village, stronghold, nether fortress|fortress, desert temple|desert pyramid|pyramid
+2: jungle temple, ocean monument|monument, woodland mansion|mansion, end city, mineshaft, dungeon|monster room
+3: igloo, pillager outpost|outpost, shipwreck, buried treasure, ruined portal, bastion|bastion remnant, ancient city, witch hut|swamp hut
+4: trail ruins, trial chambers, ocean ruins, end gateway, end portal, desert well, fossil, nether fossil, amethyst geode|geode, end ship
+5: abandoned mineshaft, badlands mineshaft, zombie village, plains village, desert village, savanna village, taiga village, snowy village, lava pool, ice spike, iceberg
+6: the farlands|far lands, end pillar|obsidian pillar, exit portal, end fountain
+
+! Name a hostile Minecraft mob
+1: creeper, zombie, skeleton, spider
+2: enderman, witch, blaze, ghast, slime, wither skeleton
+3: phantom, drowned, husk, stray, pillager, vindicator, evoker, ravager, guardian, warden, magma cube
+4: vex, elder guardian, shulker, silverfish, endermite, cave spider, hoglin, zoglin, piglin brute, breeze, bogged, wither, ender dragon
+5: illusioner, zombie villager, chicken jockey, spider jockey, creaking, killer bunny, skeleton horseman
+6: giant, iceologer, zombie horse
+
+! Name a passive Minecraft mob
+1: pig, cow, sheep, chicken
+2: horse, rabbit, villager, cat, squid, bat
+3: mooshroom, donkey, mule, parrot, axolotl, frog, turtle, ocelot, fox, glow squid, allay, sniffer
+4: camel, armadillo, tadpole, cod, salmon, tropical fish, pufferfish, wandering trader, snow golem, strider, skeleton horse, happy ghast
+5: glare, moobloom, firefly, copper golem
+6: agent, npc, rainbow sheep, moon cow
+
+! Name a Minecraft ore
+1: diamond ore, iron ore, gold ore, coal ore
+2: emerald ore, redstone ore, lapis ore|lapis lazuli ore, copper ore
+3: nether quartz ore|quartz ore, nether gold ore, ancient debris
+4: deepslate diamond ore, deepslate iron ore, deepslate gold ore, deepslate coal ore, deepslate emerald ore, deepslate redstone ore, deepslate lapis ore, deepslate copper ore
+5: gilded blackstone
+6: ruby ore
+
+! Name a Minecraft wood type
+1: oak, birch, spruce
+2: jungle, acacia, dark oak
+3: mangrove, cherry, crimson, warped
+4: bamboo, pale oak
+5: azalea, stripped oak, stripped birch, stripped spruce
+6: petrified oak
+
+! Name a redstone component
+1: redstone dust|redstone, redstone torch, lever, piston
+2: repeater|redstone repeater, comparator|redstone comparator, sticky piston, button, pressure plate, observer
+3: hopper, dropper, dispenser, redstone lamp, note block, tripwire hook|tripwire, daylight detector|daylight sensor, tnt, redstone block
+4: target block|target, trapped chest, rail, powered rail, detector rail, activator rail, slime block, honey block, sculk sensor, lightning rod, crafter, copper bulb
+5: calibrated sculk sensor, command block, lectern, bell, jukebox, chiseled bookshelf, weighted pressure plate, stone button, wooden button
+6: redstone wire, hopper minecart, tnt minecart, furnace minecart, chest minecart, inverted daylight detector

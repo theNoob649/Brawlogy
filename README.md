@@ -1,0 +1,55 @@
+# Brawlogy
+
+Rarity-scored spellcasting trivia. Every answer is a spell, and the rarer the answer, the stronger the spell. Everyone says "dog". Who says "pangolin"?
+
+![The Brawlogy menu](docs/menu.png)
+
+- **Solo:** 7 rounds of Cast or Recast. After each answer you get a hint of its power; keep it, or spend mana to dispel it and try for something rarer.
+- **Multiplayer rooms:** 2 to 20 mages join with a 4-letter code or a QR code. Everyone votes for the theme pack; the host sets rounds, timer and Brawls. Cast the same spell as someone else and you're both pulled into a 15-second **Brawl** on a narrower prompt. The winner steals the points.
+- **Six tiers of magic**, from Cantrip (100) to One in a Brawlogy (6,000), scored by how few players have given that answer.
+- **10 theme packs**, from Classics to Minecraft, written as plain text files.
+- No accounts and no ads. Saves, settings and achievements stay in the player's browser.
+
+![A multiplayer round](docs/round.png)
+
+## Run it locally
+
+```
+pip install -r requirements.txt
+python -m brawlogy
+```
+
+Then open http://localhost:5001. To test a room on one machine, open `/play` in two browser windows.
+
+## Deploy on Render
+
+Use the Blueprint (`render.yaml`), or make a **Web Service** by hand:
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `gunicorn brawlogy.wsgi:app -c gunicorn.conf.py`
+- **Health check path:** `/healthz`
+
+Environment variables:
+
+| Variable | What it's for |
+|---|---|
+| `BRAWLOGY_SECRET` | Any long random string. Signs solo round tokens. |
+| `DATABASE_URL` | A Postgres URL, so answer counts survive deploys. Without it they go to a SQLite file that Render's free tier wipes on every deploy. The game still works; rarity just falls back to the seeded values. `BRAWLOGY_DATABASE_URL` takes priority if both are set. |
+| `GAME_GALAXY_URL` | Optional. The "Also on Game Galaxy" footer link. |
+| `BRAWLOGY_WS_MAX` | Optional. Live WebSocket connections allowed (default 40). Past that, players fall back to HTTP polling. |
+| `GUNICORN_THREADS` | Optional. Threads in the one worker (default 64). |
+| `BRAWLOGY_DB_PATH` | Optional. Where the SQLite file goes when there's no database URL. |
+
+Rooms live in memory, so the app must run as **one** worker process. `gunicorn.conf.py` does this, with threads for concurrency. A restart ends any open rooms, and players see "room closed".
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `brawlogy/` | The game: a Flask package. `site.py` is the website, `web.py` the game blueprint, `rooms.py` multiplayer, `packs/` the theme packs. See [brawlogy/README.md](brawlogy/README.md). |
+| `gunicorn.conf.py` | One worker, many threads. |
+| `tools/make_icons.py` | Redraws the favicon and app icons: `python tools/make_icons.py` (needs Pillow). |
+
+## Game Galaxy
+
+Brawlogy is also a game on Game Galaxy (`/fun/brawlogy`). Game Galaxy keeps a copy of the `brawlogy/` folder, mounted with `brawlogy.init_app(app, url_prefix="/brawlogy", embed="gg", ...)`. This repo is the source of truth: after changing Brawlogy here, run `python tools/sync_brawlogy.py` in the Game Galaxy repo to copy the changes over.

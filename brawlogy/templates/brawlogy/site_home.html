@@ -1,0 +1,160 @@
+{% extends "brawlogy/site_base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="altar" aria-hidden="true">
+      <canvas class="brazier" data-sprite="brazier" data-color="#ff7a2f" style="--glow: #ff7a2f" width="56" height="80"></canvas>
+      <div class="pedestal"><div class="runes"></div><canvas class="hero-mascot" data-sprite="mascot" width="192" height="192"></canvas></div>
+      <canvas class="brazier" data-sprite="brazier" data-color="#ff3eb5" style="--glow: #ff3eb5" width="56" height="80"></canvas>
+    </div>
+    <h1 class="logo" aria-label="Brawlogy">{% for ch in 'BRAWLOGY' %}<span style="--i: {{ loop.index0 }}" aria-hidden="true">{{ ch }}</span>{% endfor %}</h1>
+    <p class="hero-tag">Every answer is a spell. The rarer the answer, the stronger the spell.</p>
+    <p class="hero-sub">Name as many things as you can in 25 seconds. Everyone says "dog". Who says "pangolin"? Play solo, or start a room and duel your friends.</p>
+    <div class="hero-buttons">
+      <a class="btn big primary glow" href="/play">PLAY SOLO<small>7 rounds. Cast or Recast.</small></a>
+      <a class="btn big pink" href="/play?create=1">CREATE ROOM<small>2 to 20 mages.</small></a>
+    </div>
+    <form class="quick-join" id="quick-join" action="/play" method="get">
+      <label class="lbl" for="qj-code">GOT A ROOM CODE?</label>
+      <input class="code-input small" id="qj-code" name="room" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" type="submit">JOIN</button>
+    </form>
+  </div>
+
+  <div class="demo panel" role="img" aria-label="An example round: someone casts Dog for 100 points, then rarer animals for more.">
+    <div class="demo-head"><span>EXAMPLE ROUND</span><b id="demo-time">25</b></div>
+    <div class="prompt-card" style="--pack: #6FCF4A"><span class="prompt-text">Name a mammal</span></div>
+    <div class="circle" style="--pack: #6FCF4A"><div class="runes"></div><div class="demo-input" id="demo-input"></div></div>
+    <div class="cards" id="demo-cards"></div>
+    <div class="demo-foot"><span>SCORE <b id="demo-score">0</b></span><span>BEST <b id="demo-best">-</b></span></div>
+  </div>
+</section>
+
+<section class="band reveal-on-scroll">
+  <h2 class="ribbon">HOW A ROUND WORKS</h2>
+  <ol class="steps-row">
+    <li class="panel"><span class="num">1</span><b>A PROMPT APPEARS</b><span>"Name a pasta shape." "Name a Pokemon starter." You get 25 seconds.</span></li>
+    <li class="panel"><span class="num">2</span><b>CAST SPELLS</b><span>Every answer you type is a spell. Typos are forgiven. Wrong answers fizzle.</span></li>
+    <li class="panel"><span class="num">3</span><b>RARE IS POWERFUL</b><span>Answers are scored by how few players think of them. Penne is a Cantrip. Radiatori is a Ritual.</span></li>
+  </ol>
+</section>
+
+<section class="band reveal-on-scroll">
+  <h2 class="ribbon hot">SIX TIERS OF MAGIC</h2>
+  <div class="panel">
+    <div class="tier-row">
+      {% for t in tiers %}
+      <div class="card t{{ loop.index0 }}"><canvas data-sprite="sigil" data-tier="{{ loop.index0 }}" width="22" height="22" aria-hidden="true"></canvas><span class="cn">{{ t.name }}</span><span class="ct"><b>{{ '{:,}'.format(t.points) }}</b></span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <p class="hint">Rarity comes from real play. Every answer anyone casts nudges the odds, so the tiers sharpen the more people play.</p>
+</section>
+
+<section class="band two-col reveal-on-scroll">
+  <div class="mode-card panel">
+    <canvas data-sprite="avatar" data-i="0" data-pose="1" width="96" height="96" aria-hidden="true"></canvas>
+    <h3>SOLO: CAST OR RECAST</h3>
+    <p>After each answer you get two seconds and a vague glow hinting at its power. Cast it, or spend mana to dispel it and try for something rarer. You might trade up. You might not.</p>
+  </div>
+  <div class="mode-card panel hot">
+    <canvas data-sprite="avatar" data-i="15" data-pose="2" width="96" height="96" aria-hidden="true"></canvas>
+    <h3>MULTIPLAYER: THE BRAWL</h3>
+    <p>Share a 4-letter code (or the QR) and up to 20 mages join. Cast the same spell as someone else and you're both pulled into a 15-second spell duel on a narrower prompt. Winner steals the points.</p>
+  </div>
+</section>
+
+<section class="band reveal-on-scroll">
+  <h2 class="ribbon">PICK YOUR MAGE</h2>
+  <div class="avatar-parade">
+    {% for i in range(24) %}<canvas data-sprite="avatar" data-i="{{ i }}" data-pose="{{ (i % 3) and 0 or 2 }}" width="64" height="64" style="animation-delay: {{ (i * 0.03)|round(2) }}s" aria-hidden="true"></canvas>{% endfor %}
+  </div>
+</section>
+
+<section class="band reveal-on-scroll">
+  <h2 class="ribbon">{{ packs|length }} THEME PACKS</h2>
+  <div class="packs">
+    {% for p in packs %}
+    <a class="pack" href="/packs#{{ p.key }}" style="--c: {{ p.color }}">
+      <canvas data-sprite="pack" data-icon="{{ p.icon }}" data-color="{{ p.color }}" width="28" height="28" aria-hidden="true"></canvas>
+      <span class="pn">{{ p.name|upper }}</span><span class="pb">{{ p.blurb }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="hint">{{ '{:,}'.format(prompt_count) }} prompts and {{ '{:,}'.format(answer_count) }} accepted answers so far.</p>
+</section>
+
+<section class="band reveal-on-scroll">
+  <div class="cta-box panel hot">
+    <h2 class="ribbon gold">READY TO CAST?</h2>
+    <p>No sign-up, no download. Works on phones, tablets and computers.</p>
+    <div class="hero-buttons"><a class="btn big primary glow" href="/play">START CASTING<small>Solo or with friends.</small></a></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* The example round in the hero: types answers, drops cards, loops. */
+(function () {
+  "use strict";
+  var TIERS = {{ tiers|tojson }};
+  var STEPS = [["Dog", 0], ["Red panda", 2], ["Dragon", -1], ["Capybara", 3], ["Pangolin", 4], ["Aye-aye", 5]];
+  var input = document.getElementById("demo-input"), cards = document.getElementById("demo-cards");
+  var scoreEl = document.getElementById("demo-score"), bestEl = document.getElementById("demo-best"), timeEl = document.getElementById("demo-time");
+  if (!input || !window.Sprites) return;
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var score = 0, best = -1, secs = 25, tick = null;
+  function card(name, tier) {
+    var d = document.createElement("div");
+    d.className = tier < 0 ? "card fizzle" : "card t" + tier;
+    var c = document.createElement("canvas");
+    c.width = 22; c.height = 22;
+    Sprites.sigil(c, Math.max(0, tier));
+    if (tier < 0) c.style.opacity = ".35";
+    d.appendChild(c);
+    var n = document.createElement("span"); n.className = "cn"; n.textContent = name; d.appendChild(n);
+    var t = document.createElement("span"); t.className = "ct";
+    t.innerHTML = tier < 0 ? "NOT<br>ACCEPTED" : TIERS[tier].name.toUpperCase() + "<b>+" + TIERS[tier].points.toLocaleString("en-US") + "</b>";
+    d.appendChild(t);
+    return d;
+  }
+  function type(word, done) {
+    var i = 0;
+    (function next() {
+      input.textContent = word.slice(0, i);
+      if (i++ < word.length) setTimeout(next, 85 + Math.random() * 60);
+      else setTimeout(done, 380);
+    })();
+  }
+  function run() {
+    cards.innerHTML = ""; score = 0; best = -1; secs = 25;
+    scoreEl.textContent = "0"; bestEl.textContent = "-"; timeEl.textContent = "25";
+    clearInterval(tick);
+    tick = setInterval(function () { secs = Math.max(0, secs - 1); timeEl.textContent = secs; }, 1000);
+    var k = 0;
+    (function step() {
+      if (k >= STEPS.length) { clearInterval(tick); setTimeout(run, 3200); return; }
+      var s = STEPS[k++];
+      type(s[0], function () {
+        input.textContent = "";
+        cards.prepend(card(s[0], s[1]));
+        if (cards.children.length > 4) cards.removeChild(cards.lastChild);
+        if (s[1] >= 0) {
+          score += TIERS[s[1]].points;
+          scoreEl.textContent = score.toLocaleString("en-US");
+          if (s[1] > best) { best = s[1]; bestEl.textContent = TIERS[best].name; }
+        }
+        setTimeout(step, 650);
+      });
+    })();
+  }
+  if (reduced) {
+    STEPS.filter(function (s) { return s[1] >= 3; }).forEach(function (s) { cards.prepend(card(s[0], s[1])); });
+    input.textContent = "pangolin";
+  } else {
+    run();
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Brawlogy | Spellcasting trivia{% endblock %}</title>
+<meta name="description" content="{% block desc %}Rarity-scored trivia where every answer is a spell. The rarer your answer, the stronger the spell. Play solo, or start a room and Brawl your friends.{% endblock %}">
+<meta name="theme-color" content="#1A1222">
+<script>document.documentElement.classList.add("js");</script>
+<meta property="og:title" content="Brawlogy">
+<meta property="og:description" content="Every answer is a spell. The rarer the answer, the stronger the spell.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ request.url_root }}assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+{% include "brawlogy/_icons.html" %}
+<link rel="preload" href="{{ c.prefix }}/assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ c.prefix }}/assets/css/brawlogy.css?v={{ c.version }}">
+</head>
+<body class="site page">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<header class="site-head">
+  <a class="brand" href="/" aria-label="Brawlogy home"><canvas class="brand-orb" width="26" height="26" aria-hidden="true"></canvas>BRAWLOGY</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/how-to-play"{% if request.path == '/how-to-play' %} aria-current="page"{% endif %}>How to play</a>
+    <a href="/packs"{% if request.path == '/packs' %} aria-current="page"{% endif %}>Packs</a>
+    <a class="btn small primary" href="/play">PLAY</a>
+  </nav>
+</header>
+<main class="site-main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-foot">
+  <div class="foot-row">
+    <a href="/how-to-play">How to play</a>
+    <a href="/packs">Theme packs</a>
+    <a href="/privacy">Privacy</a>
+    <a href="{{ gg_url }}" rel="noopener">Also on Game Galaxy</a>
+  </div>
+  <p>No accounts, no ads, no tracking. Your saves stay in your browser. &copy; {{ year }} Brawlogy</p>
+</footer>
+<script src="{{ c.prefix }}/assets/js/sprites.js?v={{ c.version }}"></script>
+<script src="{{ c.prefix }}/assets/js/scene.js?v={{ c.version }}"></script>
+{% block scripts %}{% endblock %}
+<script>
+/* Draw the pixel art on this page, keep the mascots and fires moving, and
+   fade sections in as they scroll into view. */
+(function () {
+  "use strict";
+  Scene.start(document.getElementById("scene"));
+  var animated = [];
+  document.querySelectorAll("canvas[data-sprite]").forEach(function (c) {
+    var d = c.dataset;
+    if (d.sprite === "mascot" || d.sprite === "brazier") animated.push(c);
+    else if (d.sprite === "pack") Sprites.packIcon(c, d.icon, d.color);
+    else if (d.sprite === "sigil") Sprites.sigil(c, Number(d.tier));
+    else if (d.sprite === "avatar") { c.dataset.pose = d.pose || "0"; animated.push(c); }
+    else if (d.sprite === "crown") Sprites.crown(c, Number(d.place || 1));
+  });
+  var orb = document.querySelector(".brand-orb");
+  var last = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (t - last < 60) return;
+    last = t;
+    if (orb) Sprites.brandOrb(orb, t);
+    animated.forEach(function (c, i) {
+      if (c.dataset.sprite === "mascot") Sprites.mascot(c, t + i * 500);
+      else if (c.dataset.sprite === "brazier") Sprites.brazier(c, t + i * 190, c.dataset.color);
+      else Sprites.animatedAvatar(c, Number(c.dataset.i), Number(c.dataset.pose), t + i * 271);
+    });
+  }
+  requestAnimationFrame(frame);
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal-on-scroll").forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal-on-scroll").forEach(function (el) { el.classList.add("seen"); });
+  }
+  var f = document.getElementById("quick-join");
+  if (f) f.addEventListener("submit", function (e) {
+    var v = (f.room.value || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (v.length === 4) { e.preventDefault(); location.href = "/join/" + v; }
+  });
+})();
+</script>
+</body>
+</html>

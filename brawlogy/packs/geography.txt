@@ -1,0 +1,104 @@
+name: Geography
+color: #34D399
+icon: globe
+blurb: Countries, capitals, rivers and landmarks.
+
+? Name a country
+1: usa|united states|united states of america|america|us, canada, mexico, china, france
+2: japan, germany, brazil, italy, spain, russia, india, australia, england, united kingdom|uk|great britain|britain
+3: egypt, south africa, argentina, south korea|korea, ireland, greece, sweden, norway, nigeria, peru, chile, colombia, cuba, portugal, netherlands|holland, switzerland, poland, ukraine, turkey|turkiye, israel, iran, iraq, saudi arabia, thailand, vietnam, philippines, new zealand, kenya, morocco
+4: belgium, austria, denmark, finland, iceland, scotland, wales, czech republic|czechia, hungary, romania, croatia, serbia, pakistan, afghanistan, bangladesh, indonesia, malaysia, singapore, north korea, mongolia, nepal, sri lanka, syria, jordan, lebanon, qatar, united arab emirates|uae, ethiopia, ghana, jamaica, haiti, venezuela, ecuador, bolivia, uruguay, paraguay, panama, costa rica, guatemala, honduras, dominican republic, puerto rico, taiwan
+5: bulgaria, slovakia, slovenia, lithuania, latvia, estonia, belarus, moldova, georgia, armenia, azerbaijan, kazakhstan, uzbekistan, kyrgyzstan, tajikistan, turkmenistan, myanmar|burma, cambodia, laos, bhutan, maldives, brunei, east timor|timor-leste, papua new guinea, fiji, samoa, tonga, kuwait, bahrain, oman, yemen, algeria, tunisia, libya, sudan, south sudan, somalia, tanzania, uganda, rwanda, congo|democratic republic of the congo|drc, angola, zambia, zimbabwe, botswana, namibia, mozambique, madagascar, senegal, mali, niger, chad, cameroon, ivory coast|cote d'ivoire, el salvador, nicaragua, belize, bahamas, barbados, trinidad and tobago, guyana, suriname, luxembourg, monaco, malta, cyprus, albania, bosnia|bosnia and herzegovina, montenegro, north macedonia|macedonia, kosovo, andorra, liechtenstein, san marino, vatican city|vatican|holy see
+6: burkina faso, benin, togo, guinea, guinea-bissau, sierra leone, liberia, gambia, mauritania, cape verde|cabo verde, sao tome and principe, equatorial guinea, gabon, republic of the congo, central african republic, burundi, malawi, lesotho, eswatini|swaziland, comoros, mauritius, seychelles, djibouti, eritrea, kiribati, tuvalu, nauru, palau, marshall islands, micronesia, vanuatu, solomon islands, antigua and barbuda, saint kitts and nevis, saint lucia, saint vincent and the grenadines, grenada, dominica, palestine
+
+? Name a US state
+1: california, texas, florida, new york
+2: washington, ohio, arizona, alaska, hawaii, georgia, nevada, colorado, michigan
+3: illinois, oregon, utah, montana, idaho, new jersey, pennsylvania, virginia, north carolina, south carolina, tennessee, kentucky, louisiana, alabama, mississippi, massachusetts, minnesota, wisconsin, iowa, kansas, missouri, oklahoma, maine
+4: new mexico, wyoming, north dakota, south dakota, nebraska, arkansas, indiana, west virginia, maryland, delaware, connecticut, rhode island, vermont, new hampshire
+
+? Name a capital city
+1: london, paris, washington dc|washington|washington d.c., tokyo
+2: rome, berlin, madrid, beijing, moscow, ottawa, mexico city, canberra
+3: cairo, athens, dublin, lisbon, amsterdam, brussels, vienna, stockholm, oslo, copenhagen, helsinki, new delhi|delhi, seoul, bangkok, buenos aires, lima, brasilia, kyiv|kiev, warsaw, prague, budapest, bern, havana, wellington, nairobi, jerusalem
+4: reykjavik, edinburgh, cardiff, belfast, bucharest, sofia, belgrade, zagreb, ljubljana, bratislava, vilnius, riga, tallinn, minsk, ankara, tehran, baghdad, riyadh, damascus, beirut, amman, doha, abu dhabi, kabul, islamabad, dhaka, kathmandu, hanoi, manila, jakarta, kuala lumpur, singapore, taipei, pyongyang, ulaanbaatar, santiago, bogota, caracas, quito, montevideo, asuncion, la paz, panama city, san jose, kingston, pretoria, cape town, abuja, accra, addis ababa, rabat, algiers, tunis, tripoli, khartoum, kampala, kigali, dakar, luanda, harare, lusaka, dar es salaam, dodoma
+5: valletta, nicosia, tirana, skopje, podgorica, sarajevo, pristina, chisinau, tbilisi, yerevan, baku, astana|nur-sultan, tashkent, bishkek, dushanbe, ashgabat, muscat, sanaa, kuwait city, manama, colombo, male, thimphu, naypyidaw, vientiane, phnom penh, bandar seri begawan, dili, port moresby, suva, apia, nukualofa, monaco, vaduz, andorra la vella, san marino, luxembourg, vatican city, guatemala city, tegucigalpa, managua, san salvador, belmopan, nassau, bridgetown, port of spain, georgetown, paramaribo, santo domingo, port-au-prince, sucre, bloemfontein, windhoek, gaborone, maputo, antananarivo, lilongwe, maseru, mbabane, yaounde, kinshasa, brazzaville, libreville, bamako, niamey, ndjamena, nouakchott, conakry, freetown, monrovia, abidjan, yamoussoukro, lome, porto-novo, ouagadougou, banjul, bissau, praia, mogadishu, asmara, djibouti, juba, bangui, malabo, sao tome, moroni, port louis, victoria
+6: tarawa, funafuti, yaren, ngerulmud, majuro, palikir, port vila, honiara, saint john's, basseterre, castries, kingstown, st george's, roseau, gitega, bujumbura, lobamba, sri jayawardenepura kotte, ramallah, east jerusalem, nuuk, torshavn, douglas, st helier, st peter port, gibraltar, hamilton, george town, road town, charlotte amalie, san juan, hagatna, pago pago, papeete, noumea, avarua, alofi, adamstown, stanley, jamestown, edinburgh of the seven seas, flying fish cove, west island, kingston norfolk
+
+? Name a European country
+1: france, germany, italy, spain
+2: united kingdom|uk|britain|great britain, england, portugal, greece, ireland, sweden, norway, switzerland, netherlands|holland, poland, russia
+3: belgium, austria, denmark, finland, iceland, scotland, wales, ukraine, czech republic|czechia, hungary, romania, croatia, turkey|turkiye
+4: serbia, bulgaria, slovakia, slovenia, lithuania, latvia, estonia, belarus, moldova, albania, bosnia|bosnia and herzegovina, montenegro, north macedonia|macedonia, kosovo, luxembourg, monaco, malta, cyprus, northern ireland
+5: andorra, liechtenstein, san marino, vatican city|vatican|holy see, georgia, armenia, azerbaijan, kazakhstan
+6: faroe islands, gibraltar, isle of man, jersey, guernsey, aland islands, svalbard, transnistria, northern cyprus, abkhazia, south ossetia, catalonia, basque country, corsica, sardinia, sicily, greenland
+
+? Name a river
+1: nile, amazon, mississippi, thames
+2: missouri, colorado, rio grande, hudson, ganges, yangtze, danube, seine
+3: rhine, volga, mekong, congo, niger, zambezi, tigris, euphrates, jordan, ohio, columbia, potomac, delaware, st lawrence|saint lawrence, yukon, tiber, nile
+4: snake, arkansas, red river|red, tennessee, cumberland, platte, sacramento, susquehanna, charles, chicago river, east river, mackenzie, fraser, orinoco, parana, uruguay, sao francisco, indus, brahmaputra, yellow river|huang he, pearl river, irrawaddy, ob, yenisei, lena, amur, dnieper, don, oder, elbe, loire, rhone, po, ebro, tagus, shannon, severn, mersey, clyde, liffey
+5: murray, darling, waikato, okavango, limpopo, orange, senegal, gambia, volta, ubangi, kasai, blue nile, white nile, atbara, kura, syr darya, amu darya, irtysh, salween, chao phraya, han, mekong delta, ural, pechora, northern dvina, vistula, neva, daugava, neman, weser, main, moselle, garonne, dordogne, douro, guadalquivir, arno, adige, inn, sava, drava, tisza, prut, dniester, kuban, avon, trent, tyne, wye, tay, spey
+6: ucayali, maranon, madeira, purus, japura, negro|rio negro, xingu, tocantins, araguaia, putumayo, magdalena, cauca, essequibo, pilcomayo, bermejo, salado, chubut, biobio, maule, loa, cuyahoga, wabash, kanawha, allegheny, monongahela, schuylkill, merrimack, connecticut, kennebec, penobscot, hackensack, passaic, raritan, brazos, pecos, trinity, sabine, gila, salt, verde, klamath, rogue, willamette, spokane, flathead, bighorn, powder, tongue, yellowstone
+
+? Name a famous landmark
+1: eiffel tower, statue of liberty, great wall of china|great wall, pyramids|pyramids of giza|great pyramid
+2: big ben, taj mahal, colosseum, mount rushmore, golden gate bridge, grand canyon, leaning tower of pisa|tower of pisa
+3: stonehenge, machu picchu, sydney opera house, christ the redeemer, empire state building, white house, niagara falls, mount everest, burj khalifa, the louvre|louvre, the sphinx|sphinx|great sphinx, tower bridge, times square, hollywood sign
+4: buckingham palace, london eye, tower of london, acropolis, parthenon, sagrada familia, notre dame|notre-dame, arc de triomphe, brandenburg gate, kremlin, red square, st basil's cathedral, forbidden city, petra, chichen itza, angkor wat, mount fuji, space needle, gateway arch, lincoln memorial, washington monument, alcatraz, hoover dam, yellowstone, mount kilimanjaro, victoria falls, great barrier reef, uluru|ayers rock, easter island|moai, neuschwanstein castle, trevi fountain, vatican|st peter's basilica, sistine chapel, petronas towers, cn tower
+5: hagia sophia, blue mosque, alhambra, mont saint-michel, versailles|palace of versailles, pantheon, pompeii, cliffs of moher, giant's causeway, edinburgh castle, westminster abbey, st paul's cathedral, the shard, burj al arab, sheikh zayed mosque, golden temple, hawa mahal, potala palace, terracotta army, summer palace, temple of heaven, borobudur, ha long bay, marina bay sands, shwedagon pagoda, fushimi inari, kinkaku-ji|golden pavilion, itsukushima shrine, table mountain, robben island, serengeti, ngorongoro crater, kilimanjaro, mount olympus, meteora, delphi, knossos, plitvice lakes, dubrovnik walls, charles bridge, prague castle, schonbrunn palace, matterhorn, lake como, cinque terre, amalfi coast, galapagos islands, iguazu falls, angel falls, salar de uyuni, torres del paine, perito moreno glacier, teotihuacan, tikal
+6: ellora caves, ajanta caves, konark sun temple, khajuraho, hampi, mehrangarh, amber fort, red fort, qutub minar, sigiriya, bagan, prambanan, wat arun, wat pho, my son, hue citadel, chocolate hills, banaue rice terraces, gyeongbokgung, bulguksa, himeji castle, nikko toshogu, todai-ji, kiyomizu-dera, persepolis, naqsh-e jahan square, bam citadel, palmyra, baalbek, jerash, wadi rum, masada, dome of the rock, western wall, great mosque of djenne, lalibela, axum obelisk, great zimbabwe, leptis magna, carthage, volubilis, abu simbel, karnak, luxor temple, valley of the kings, skara brae, newgrange, carnac stones, lascaux, altamira, hallstatt, sintra, belem tower, mezquita of cordoba, la pedrera, guell park, rila monastery, bran castle, wieliczka salt mine
+
+? Name an island
+1: hawaii, iceland, greenland, australia
+2: jamaica, cuba, puerto rico, ireland, madagascar, japan, new zealand, bali
+3: sicily, sardinia, corsica, crete, cyprus, malta, great britain, tasmania, borneo, sumatra, java, sri lanka, maui, oahu, long island, manhattan, bermuda, bahamas, galapagos, fiji, tahiti, easter island, isle of man
+4: santorini, mykonos, ibiza, mallorca|majorca, tenerife, canary islands, azores, madeira, capri, isle of wight, skye|isle of skye, anglesey, hebrides, orkney, shetland, faroe islands, svalbard, baffin island, newfoundland, vancouver island, prince edward island, kauai, big island, martha's vineyard, nantucket, key west, aruba, barbados, trinidad, tobago, st lucia, antigua, hispaniola, new guinea, philippines, taiwan, hainan, hokkaido, honshu, kyushu, okinawa, phuket, maldives, seychelles, mauritius, zanzibar, bora bora, guam, samoa
+5: sulawesi, mindanao, luzon, palawan, lombok, komodo, flores, timor, sakhalin, kamchatka, novaya zemlya, wrangel island, ellesmere island, victoria island, devon island, kodiak, aleutian islands, catalina, alcatraz, ellis island, staten island, rhode island, mackinac island, outer banks, sanibel, marco island, galveston, padre island, st croix, st thomas, st john, tortola, anguilla, montserrat, guadeloupe, martinique, curacao, bonaire, grenada, dominica, cayman islands, turks and caicos, falkland islands, tierra del fuego, chiloe, robinson crusoe island, lord howe island, norfolk island, kangaroo island, fraser island|k'gari, stewart island, north island, south island
+6: tristan da cunha, saint helena, ascension island, bouvet island, kerguelen, heard island, macquarie island, pitcairn, henderson island, nauru, tuvalu, kiribati, tarawa, christmas island, cocos islands, diego garcia, socotra, lampedusa, pantelleria, stromboli, elba, ischia, procida, gozo, comino, hydra, aegina, rhodes, kos, lesbos, corfu, zakynthos, kefalonia, naxos, paros, milos, ithaca, heligoland, gotland, oland, bornholm, saaremaa, lofoten, jan mayen, surtsey, heimaey, lundy, iona, lindisfarne, st kilda, rockall
+
+? Name a city in the USA
+1: new york|new york city|nyc, los angeles|la, chicago, miami
+2: houston, san francisco, las vegas, seattle, boston, dallas, atlanta, washington dc|washington|dc
+3: phoenix, philadelphia, denver, san diego, austin, orlando, nashville, detroit, new orleans, portland, minneapolis, salt lake city, honolulu
+4: san antonio, san jose, jacksonville, columbus, charlotte, indianapolis, fort worth, el paso, memphis, baltimore, milwaukee, albuquerque, tucson, fresno, sacramento, kansas city, oklahoma city, cleveland, pittsburgh, cincinnati, st louis, tampa, raleigh, omaha, buffalo, anchorage, louisville, richmond, sacramento
+5: long beach, mesa, virginia beach, oakland, tulsa, arlington, wichita, bakersfield, aurora, anaheim, santa ana, riverside, corpus christi, lexington, stockton, henderson, saint paul|st paul, newark, jersey city, greensboro, lincoln, plano, irvine, durham, chandler, laredo, madison, lubbock, scottsdale, reno, boise, spokane, des moines, birmingham, rochester, chattanooga, knoxville, savannah, charleston, providence, hartford, burlington, portland maine, albany, syracuse, ann arbor, grand rapids, green bay, fargo, sioux falls, billings, cheyenne, santa fe, juneau
+6: tallahassee, montgomery, jackson, little rock, baton rouge, shreveport, topeka, pierre, bismarck, helena, olympia, salem, carson city, augusta, concord, montpelier, dover, annapolis, harrisburg, trenton, frankfort, springfield, lansing, columbia, frankfort, kalamazoo, scranton, allentown, erie, akron, dayton, toledo, youngstown, flint, gary, peoria, rockford, duluth, mankato, dubuque, cedar rapids, davenport, waterloo, muncie, bloomington, terre haute, evansville, paducah, bowling green, murfreesboro, clarksville, huntsville, mobile, pensacola, gainesville, ocala, sarasota, naples, key west, hilo, kailua, fairbanks, sitka, nome
+
+? Name an African country
+1: egypt, south africa, nigeria, kenya
+2: morocco, ethiopia, ghana, madagascar, somalia, sudan
+3: algeria, tunisia, libya, uganda, tanzania, rwanda, congo|democratic republic of the congo|drc, zimbabwe, zambia, angola, cameroon, senegal
+4: mali, niger, chad, mozambique, namibia, botswana, ivory coast|cote d'ivoire, south sudan, eritrea, malawi, burundi, mauritania, liberia, sierra leone, guinea, benin, togo, burkina faso, gabon
+5: lesotho, eswatini|swaziland, gambia, guinea-bissau, cape verde|cabo verde, equatorial guinea, central african republic, republic of the congo, djibouti, comoros, mauritius, seychelles, sao tome and principe
+6: western sahara, somaliland, sahrawi republic, zanzibar, biafra, rhodesia, zaire, dahomey, upper volta, tanganyika, abyssinia, gold coast
+
+! Name an Asian country
+1: china, japan, india, south korea|korea
+2: thailand, vietnam, philippines, indonesia, north korea, pakistan, russia, malaysia, singapore
+3: nepal, mongolia, bangladesh, sri lanka, afghanistan, iran, iraq, saudi arabia, israel, turkey, taiwan, cambodia
+4: laos, myanmar|burma, bhutan, maldives, brunei, kazakhstan, uzbekistan, syria, jordan, lebanon, qatar, uae|united arab emirates, kuwait, oman, yemen, bahrain
+5: kyrgyzstan, tajikistan, turkmenistan, east timor|timor-leste, georgia, armenia, azerbaijan, cyprus, palestine
+6: hong kong, macau, tibet, sikkim, siam, ceylon, formosa, persia, mesopotamia, east pakistan
+
+! Name a South American country
+1: brazil, argentina, peru, chile
+2: colombia, venezuela, ecuador, bolivia
+3: uruguay, paraguay
+4: guyana, suriname
+5: french guiana, falkland islands|falklands
+6: galapagos, tierra del fuego, patagonia, new granada, gran colombia
+
+! Name an ocean or sea
+1: pacific|pacific ocean, atlantic|atlantic ocean, indian ocean|indian, arctic ocean|arctic
+2: mediterranean|mediterranean sea, caribbean|caribbean sea, dead sea, red sea, southern ocean|antarctic ocean
+3: black sea, caspian sea, north sea, baltic sea, gulf of mexico, sea of japan|east sea, south china sea, arabian sea, bering sea
+4: aegean sea, adriatic sea, irish sea, coral sea, tasman sea, sargasso sea, east china sea, yellow sea, sea of okhotsk, barents sea, norwegian sea, labrador sea, persian gulf, gulf of aden, bay of bengal, hudson bay, salton sea, sea of galilee, aral sea
+5: ionian sea, tyrrhenian sea, ligurian sea, sea of marmara, sea of azov, white sea, kara sea, laptev sea, east siberian sea, chukchi sea, beaufort sea, greenland sea, weddell sea, ross sea, philippine sea, celebes sea, java sea, banda sea, timor sea, arafura sea, andaman sea, gulf of thailand, gulf of california, gulf of alaska, gulf of guinea, mozambique channel, english channel, celtic sea, wadden sea
+6: alboran sea, balearic sea, sea of crete, libyan sea, levantine sea, cilician sea, sea of the hebrides, bothnian sea, archipelago sea, pechora sea, scotia sea, amundsen sea, bellingshausen sea, davis strait, solomon sea, bismarck sea, molucca sea, flores sea, bali sea, sulu sea, sibuyan sea, seto inland sea, sea of chiloe, argentine sea
+
+! Name a US state capital
+1: sacramento, austin, boston, denver
+2: atlanta, phoenix, honolulu, nashville, salt lake city, albany, tallahassee, richmond
+3: columbus, indianapolis, raleigh, springfield, olympia, juneau, santa fe, oklahoma city, baton rouge, providence, hartford, boise, des moines, lansing, madison, saint paul|st paul
+4: annapolis, harrisburg, trenton, dover, montgomery, jackson, little rock, frankfort, charleston, columbia, jefferson city, topeka, lincoln, cheyenne, helena, bismarck, pierre, carson city, salem, montpelier, concord, augusta

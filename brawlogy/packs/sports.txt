@@ -1,0 +1,92 @@
+name: Sports
+color: #F87171
+icon: trophy
+blurb: Teams, athletes, games and gear.
+
+? Name a sport
+1: soccer, basketball, baseball, tennis, football|american football|gridiron
+2: hockey|ice hockey, golf, volleyball, swimming, boxing
+3: cricket, rugby, badminton, table tennis|ping pong, skiing, wrestling, gymnastics, softball, lacrosse, track|track and field|athletics, surfing, skateboarding, bowling
+4: snowboarding, cycling, running, karate, judo, taekwondo, fencing, archery, rowing, sailing, polo, water polo, handball, field hockey, squash, racquetball, pickleball, dodgeball, kickball, mma|mixed martial arts, figure skating, diving, equestrian|horse riding, rock climbing|climbing, formula 1|f1, nascar, motocross
+5: curling, bobsled, luge, skeleton, biathlon, triathlon, decathlon, pentathlon, rugby league, rugby union, netball, ultimate frisbee|ultimate, disc golf, korfball, sepak takraw, kabaddi, hurling, gaelic football, australian rules football|aussie rules|afl, bandy, floorball, futsal, beach volleyball, kitesurfing, windsurfing, wakeboarding, bmx, parkour, sumo, muay thai, kickboxing, jiu-jitsu|bjj, powerlifting, weightlifting, bodybuilding, crossfit, darts, snooker, billiards|pool, croquet, bocce, petanque
+6: jai alai, pelota, sepak, buzkashi, kho kho, chess boxing, underwater hockey, underwater rugby, octopush, quidditch|quadball, roller derby, shinty, camogie, real tennis, rackets, fives, padel, teqball, footvolley, bossaball, canoe polo, slacklining, sport stacking, competitive eating, wife carrying, cheese rolling, bog snorkelling, toe wrestling, hornussen, schwingen, glima, pesapallo, kin-ball, tchoukball, kabaddi, gaga, spikeball|roundnet, fistball, shuffleboard, skee-ball, horseshoes, cornhole, lawn bowls, skijoring, canicross
+
+? Name an NBA team
+1: lakers|los angeles lakers, celtics|boston celtics, bulls|chicago bulls, warriors|golden state warriors
+2: heat|miami heat, knicks|new york knicks, nets|brooklyn nets, spurs|san antonio spurs, cavaliers|cavs|cleveland cavaliers
+3: clippers|la clippers, mavericks|mavs|dallas mavericks, rockets|houston rockets, suns|phoenix suns, bucks|milwaukee bucks, 76ers|sixers|philadelphia 76ers, raptors|toronto raptors, nuggets|denver nuggets, thunder|oklahoma city thunder|okc
+4: hawks|atlanta hawks, pistons|detroit pistons, pacers|indiana pacers, magic|orlando magic, hornets|charlotte hornets, wizards|washington wizards, timberwolves|wolves|minnesota timberwolves, trail blazers|blazers|portland trail blazers, jazz|utah jazz, kings|sacramento kings, grizzlies|memphis grizzlies, pelicans|new orleans pelicans
+5: supersonics|sonics|seattle supersonics, bobcats|charlotte bobcats, new jersey nets, vancouver grizzlies, new orleans hornets, washington bullets|bullets, buffalo braves, kansas city kings, san diego clippers
+6: minneapolis lakers, syracuse nationals, rochester royals, cincinnati royals, fort wayne pistons, tri-cities blackhawks, philadelphia warriors, san francisco warriors, st louis hawks, baltimore bullets, chicago zephyrs, new orleans jazz, kansas city-omaha kings, anderson packers, sheboygan red skins, waterloo hawks, indianapolis olympians
+
+? Name an NFL team
+1: cowboys|dallas cowboys, patriots|new england patriots, chiefs|kansas city chiefs, packers|green bay packers
+2: eagles|philadelphia eagles, steelers|pittsburgh steelers, 49ers|niners|san francisco 49ers, giants|new york giants, bears|chicago bears, raiders|las vegas raiders, broncos|denver broncos
+3: dolphins|miami dolphins, jets|new york jets, bills|buffalo bills, ravens|baltimore ravens, seahawks|seattle seahawks, rams|los angeles rams, chargers|los angeles chargers, saints|new orleans saints, buccaneers|bucs|tampa bay buccaneers, lions|detroit lions, vikings|minnesota vikings, bengals|cincinnati bengals
+4: browns|cleveland browns, falcons|atlanta falcons, panthers|carolina panthers, cardinals|arizona cardinals, colts|indianapolis colts, titans|tennessee titans, texans|houston texans, jaguars|jags|jacksonville jaguars, commanders|washington commanders
+5: redskins|washington redskins, washington football team, oilers|houston oilers, st louis rams, san diego chargers, oakland raiders, los angeles raiders, baltimore colts, st louis cardinals, phoenix cardinals, tennessee oilers
+6: boston patriots, decatur staleys, chicago cardinals, portsmouth spartans, boston yanks, dallas texans, los angeles dons, cleveland rams, frankford yellow jackets, canton bulldogs, duluth eskimos, pottsville maroons, providence steam roller, card-pitt, phil-pitt steagles|steagles
+
+? Name a soccer club
+1: real madrid, barcelona|fc barcelona|barca, manchester united|man united|man utd, liverpool
+2: manchester city|man city, chelsea, arsenal, bayern munich|bayern, juventus|juve, psg|paris saint-germain|paris saint germain
+3: ac milan|milan, inter milan|inter, tottenham|spurs|tottenham hotspur, borussia dortmund|dortmund|bvb, atletico madrid|atletico, inter miami, la galaxy, ajax, newcastle|newcastle united
+4: everton, aston villa, west ham, leicester city|leicester, napoli, roma|as roma, lazio, benfica, porto, sporting|sporting lisbon|sporting cp, celtic, rangers, galatasaray, fenerbahce, boca juniors, river plate, flamengo, santos, al nassr, al hilal, bayer leverkusen|leverkusen, rb leipzig|leipzig, sevilla, valencia, marseille, lyon, monaco, psv, feyenoord
+5: wolves|wolverhampton, crystal palace, brighton, brentford, fulham, nottingham forest, leeds united|leeds, southampton, sunderland, west brom, burnley, sheffield united, atalanta, fiorentina, torino, sampdoria, genoa, real sociedad, athletic bilbao|athletic club, villarreal, real betis|betis, schalke, werder bremen, hamburg, eintracht frankfurt, stuttgart, monchengladbach|gladbach, lille, nice, lens, anderlecht, club brugge, olympiakos, panathinaikos, besiktas, dinamo zagreb, red star belgrade, shakhtar donetsk, dynamo kyiv, corinthians, palmeiras, sao paulo, independiente, racing club, penarol, nacional, club america, chivas, seattle sounders, atlanta united, lafc
+6: hajduk split, partizan, ferencvaros, slavia prague, sparta prague, viktoria plzen, legia warsaw, steaua bucharest|fcsb, ludogorets, apoel, maccabi tel aviv, salzburg|red bull salzburg, rapid vienna, young boys, basel, fc copenhagen, malmo, rosenborg, bodo/glimt|bodo glimt, hjk helsinki, shamrock rovers, linfield, the new saints, al ahly, zamalek, esperance, raja casablanca, wydad, kaizer chiefs, orlando pirates, mamelodi sundowns, tp mazembe, urawa red diamonds, kashima antlers, jeonbuk motors, guangzhou evergrande, melbourne victory, sydney fc, wellington phoenix, st pauli, union berlin, rayo vallecano, celta vigo, osasuna, getafe, cadiz, cremonese, sassuolo, empoli
+
+? Name a famous athlete
+1: michael jordan, lebron james, cristiano ronaldo|ronaldo, lionel messi|messi
+2: serena williams, usain bolt, tom brady, tiger woods, muhammad ali, kobe bryant, stephen curry|steph curry
+3: michael phelps, roger federer, simone biles, wayne gretzky, babe ruth, pele, david beckham, neymar, kylian mbappe|mbappe, shaquille o'neal|shaq, mike tyson, rafael nadal|nadal, novak djokovic|djokovic, patrick mahomes|mahomes, shohei ohtani|ohtani
+4: kevin durant, giannis antetokounmpo|giannis, magic johnson, larry bird, kareem abdul-jabbar|kareem, derek jeter, jackie robinson, peyton manning, jerry rice, lewis hamilton, michael schumacher, max verstappen, conor mcgregor, ronda rousey, venus williams, maria sharapova, naomi osaka, coco gauff, caitlin clark, erling haaland|haaland, zinedine zidane|zidane, diego maradona|maradona, ronaldinho, lamar jackson, travis kelce, aaron judge, victor wembanyama|wemby, nikola jokic|jokic, luka doncic|luka
+5: jesse owens, carl lewis, florence griffith joyner|flo jo, jackie joyner-kersee, mo farah, eliud kipchoge, katie ledecky, ian thorpe, mark spitz, nadia comaneci, mia hamm, megan rapinoe, alex morgan, billie jean king, martina navratilova, steffi graf, andre agassi, pete sampras, john mcenroe, bjorn borg, jack nicklaus, arnold palmer, mario lemieux, sidney crosby, alex ovechkin, connor mcdavid, bo jackson, deion sanders, walter payton, barry sanders, joe montana, dan marino, hank aaron, willie mays, mickey mantle, ted williams, lou gehrig, ayrton senna, dale earnhardt, tony hawk, shaun white, lindsey vonn, chloe kim, sha'carri richardson, noah lyles, armand duplantis|mondo duplantis
+6: jim thorpe, babe didrikson zaharias, wilma rudolph, bob beamon, edwin moses, sergey bubka, haile gebrselassie, paavo nurmi, emil zatopek, abebe bikila, nadia comaneci, larisa latynina, olga korbut, bart conner, greg louganis, eddie the eagle, ingemar stenmark, jean-claude killy, franz klammer, alberto tomba, bode miller, marit bjorgen, ole einar bjorndalen, bjorn daehlie, eric heiden, sonja henie, katarina witt, yuna kim, yuzuru hanyu, gordie howe, bobby orr, maurice richard, jean beliveau, dominik hasek, jaromir jagr, sachin tendulkar, don bradman, brian lara, shane warne, virat kohli, muttiah muralitharan, jonah lomu, richie mccaw, dan carter, jonny wilkinson
+
+? Name an Olympic sport
+1: swimming, gymnastics, track and field|track|athletics, basketball
+2: soccer|football, volleyball, diving, boxing, wrestling, tennis, skiing, figure skating, snowboarding
+3: fencing, archery, rowing, cycling, weightlifting, judo, taekwondo, equestrian, sailing, hockey|ice hockey|field hockey, handball, water polo, skateboarding, surfing, golf, table tennis, badminton
+4: canoeing|kayaking|canoe, triathlon, modern pentathlon|pentathlon, shooting, rugby sevens|rugby, beach volleyball, sport climbing|climbing, breaking|breakdancing, karate, softball, baseball, bmx, mountain biking, synchronized swimming|artistic swimming, trampoline, rhythmic gymnastics, marathon, decathlon, heptathlon, marathon swimming
+5: curling, bobsled|bobsleigh, luge, skeleton, biathlon, speed skating, short track, ski jumping, nordic combined, cross-country skiing, alpine skiing, freestyle skiing, moguls, halfpipe, slalom, giant slalom, super-g, downhill, aerials, ski cross, snowboard cross, slopestyle, big air, steeplechase, hurdles, pole vault, high jump, long jump, triple jump, shot put, discus, javelin, hammer throw, race walking
+6: tug of war, cricket, lacrosse, polo, rackets, jeu de paume, roque, motorboating, pelota, croquet, golf, rugby union, art competitions, solo synchronized swimming, live pigeon shooting, plunge for distance, standing high jump, standing long jump, rope climbing, club swinging, tumbling, military patrol, skijoring, ski ballet, kiteboarding, flag football, squash, lacrosse sixes
+
+? Name a piece of sports equipment
+1: ball, bat, racket|racquet, helmet
+2: glove|gloves, net, goal, hockey stick|stick, golf club|club, skateboard, skis
+3: puck, shin guards|shin pads, cleats|boots, baseball, basketball, football, soccer ball, tennis ball, mouthguard, goggles, whistle, hoop, frisbee, surfboard, snowboard, bike|bicycle
+4: shuttlecock|birdie, paddle, oar, bow, arrow, javelin, discus, shot put, hurdle, pole, mat, punching bag, boxing gloves, jump rope, dumbbells|dumbbell, barbell, kettlebell, tee|golf tee, golf ball, skates|ice skates, kneepads|knee pads, shoulder pads, chest protector, catcher's mitt, bases, home plate, stopwatch, scoreboard
+5: foil, epee, sabre|saber, mask|fencing mask, sled, luge, bobsled, ski poles, wetsuit, life jacket, kayak, canoe, saddle, bridle, stirrups, horseshoe, dart|darts, dartboard, cue|pool cue, chalk, wickets|stumps, bails, cricket bat, pads, rugby ball, lacrosse stick, crosse, hockey mask, goalie pads, blocker, trapper, balance beam, pommel horse, parallel bars, rings, vault, springboard, trampoline, climbing harness, carabiner, chalk bag
+6: hurley, sliotar, camogie stick, curling stone, curling broom, jai alai cesta|cesta, bandy stick, korfball basket, sepak takraw ball, petanque boule|boule, bocce ball, croquet mallet, croquet hoop, polo mallet, battledore, real tennis racquet, shinty stick, caman, quidditch broom, starting block, toe board, sandpit, pommel, hand grips, chalk box, trapeze, unicycle, belay device, crash pad, quickdraw, ice axe, crampons, sweatband, kinesiology tape
+
+! Name a Winter Olympic sport
+1: skiing, snowboarding, figure skating, ice hockey|hockey
+2: bobsled|bobsleigh, curling, speed skating, luge, ski jumping
+3: skeleton, biathlon, cross-country skiing|cross country skiing, alpine skiing, short track|short track speed skating
+4: nordic combined, freestyle skiing, moguls, halfpipe, slalom, giant slalom, downhill, ice dancing, aerials, slopestyle, big air, snowboard cross, ski cross
+5: super-g|super g, combined, team pursuit, mass start, parallel giant slalom, pairs skating, ski mountaineering, monobob, sprint
+6: military patrol, skijoring, ski ballet, speed skiing, sled dog racing, bandy, winter pentathlon, ice stock sport, skibob
+
+! Name a martial art
+1: karate, kung fu, judo, taekwondo
+2: jiu-jitsu|jujitsu|bjj|brazilian jiu-jitsu, boxing, mma, muay thai, wrestling
+3: kickboxing, aikido, krav maga, capoeira, sumo, tai chi
+4: wing chun, hapkido, kendo, savate, sambo, kenpo, silat|pencak silat, jeet kune do, escrima|eskrima|arnis|kali
+5: shaolin, wushu, sanda|sanshou, systema, kyokushin, shotokan, goju-ryu, aikijutsu, iaido, kyudo, naginatajutsu, ninjutsu, bartitsu, vale tudo, lethwei, bokator, kalaripayattu, gatka, glima, schwingen
+6: baguazhang, xingyiquan, hung gar, choy li fut, praying mantis kung fu, white crane, bajiquan, piguaquan, shuai jiao, chin na, sanshou, bojutsu, jojutsu, kobudo, shorinji kempo, taekkyon, ssireum, kuk sool won, yaw-yan, krabi krabong, musti yuddha, dambe, laamb, istunka, combat sambo, defendo, zipota
+
+! Name a tennis player
+1: serena williams, roger federer, rafael nadal|nadal, novak djokovic|djokovic
+2: venus williams, andy murray, carlos alcaraz|alcaraz, coco gauff, naomi osaka, maria sharapova
+3: jannik sinner|sinner, iga swiatek|swiatek, andre agassi, pete sampras, john mcenroe, bjorn borg, steffi graf, martina navratilova, billie jean king, aryna sabalenka|sabalenka, emma raducanu
+4: daniil medvedev|medvedev, stefanos tsitsipas|tsitsipas, alexander zverev|zverev, nick kyrgios|kyrgios, frances tiafoe|tiafoe, taylor fritz, ben shelton, jessica pegula, elena rybakina, ons jabeur, simona halep, caroline wozniacki, petra kvitova, angelique kerber, stan wawrinka, juan martin del potro, andy roddick, lleyton hewitt, kim clijsters, justine henin, monica seles, chris evert, arthur ashe, jimmy connors, ivan lendl, boris becker, stefan edberg
+5: rod laver, ken rosewall, roy emerson, margaret court, evonne goolagong, althea gibson, bill tilden, fred perry, suzanne lenglen, helen wills moody, maureen connolly, mats wilander, gustavo kuerten, marat safin, yevgeny kafelnikov, carlos moya, goran ivanisevic, patrick rafter, michael chang, jim courier, marcelo rios, li na, amelie mauresmo, jennifer capriati, lindsay davenport, martina hingis, arantxa sanchez vicario, gabriela sabatini, holger rune, casper ruud, hubert hurkacz, grigor dimitrov, gael monfils, dominic thiem, marin cilic, kei nishikori, mirra andreeva, qinwen zheng
+6: ilie nastase, guillermo vilas, manuel orantes, adriano panatta, vitas gerulaitis, henri leconte, yannick noah, miloslav mecir, thomas muster, richard krajicek, michael stich, thomas enqvist, marcelo melo, mark philippoussis, tim henman, greg rusedski, pat cash, hana mandlikova, virginia wade, tracy austin, pam shriver, zina garrison, conchita martinez, jana novotna, mary pierce, anastasia myskina, svetlana kuznetsova, francesca schiavone, sam stosur, marion bartoli, flavia pennetta, jelena ostapenko, barbora krejcikova, marketa vondrousova, sofia kenin, bianca andreescu
+
+! Name an NHL team
+1: maple leafs|leafs|toronto maple leafs, bruins|boston bruins, rangers|new york rangers, canadiens|habs|montreal canadiens
+2: blackhawks|chicago blackhawks, red wings|detroit red wings, penguins|pens|pittsburgh penguins, oilers|edmonton oilers, flyers|philadelphia flyers
+3: lightning|tampa bay lightning, avalanche|avs|colorado avalanche, golden knights|vegas golden knights, capitals|caps|washington capitals, kings|la kings, panthers|florida panthers, islanders|new york islanders, devils|new jersey devils, canucks|vancouver canucks, flames|calgary flames
+4: sabres|buffalo sabres, senators|sens|ottawa senators, jets|winnipeg jets, stars|dallas stars, blues|st louis blues, predators|preds|nashville predators, wild|minnesota wild, hurricanes|canes|carolina hurricanes, blue jackets|columbus blue jackets, ducks|anaheim ducks, sharks|san jose sharks, kraken|seattle kraken, utah hockey club|utah mammoth|mammoth
+5: coyotes|arizona coyotes, nordiques|quebec nordiques, whalers|hartford whalers, north stars|minnesota north stars, atlanta thrashers|thrashers, mighty ducks|mighty ducks of anaheim, phoenix coyotes, colorado rockies, kansas city scouts, atlanta flames
+6: montreal maroons, hamilton tigers, quebec bulldogs, pittsburgh pirates, philadelphia quakers, new york americans, brooklyn americans, montreal wanderers, toronto st patricks, toronto arenas, detroit cougars, detroit falcons, st louis eagles, california golden seals|golden seals, oakland seals, cleveland barons

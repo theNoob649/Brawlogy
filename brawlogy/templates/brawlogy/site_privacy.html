@@ -1,0 +1,20 @@
+{% extends "brawlogy/site_base.html" %}
+{% block title %}Privacy | Brawlogy{% endblock %}
+{% block main %}
+<article class="prose">
+  <h1 class="ribbon">PRIVACY</h1>
+  <div class="panel prose-panel">
+  <p>Short version: there are no accounts, no ads, no analytics and no tracking cookies.</p>
+  <h2>What stays in your browser</h2>
+  <p>Your mage name, avatar, settings, high scores, achievements, an unfinished solo game and your seat in a room are saved in your browser's local storage. They never leave your device unless you play a room (see below). Clearing your browser data deletes them.</p>
+  <h2>What the server sees</h2>
+  <p><b>Answers.</b> Valid answers are counted anonymously (just "this answer was given to this prompt one more time") so rarity can be worked out. The counts aren't linked to you, your name, or your device.</p>
+  <p><b>Rooms.</b> When you create or join a room, the name and avatar you choose, your score and that game's spells are held in the server's memory so the room can work. Other players in the room see your name, avatar, score and your valid spells after each round. Nothing about a room is written to disk, and it's gone a few minutes after everyone leaves.</p>
+  <p><b>Logs.</b> Like any website, the host may keep short-lived request logs (IP address, page, time) for keeping the site running and stopping abuse. Rate limits use IP addresses in memory only.</p>
+  <h2>Names</h2>
+  <p>Room names are filtered for obvious slurs and abuse. Hosts can remove a player from their room.</p>
+  <h2>Children</h2>
+  <p>Brawlogy collects no personal information, so it's fine for all ages. Room names are visible to the other people in the room, so pick a nickname rather than your real name.</p>
+  </div>
+</article>
+{% endblock %}

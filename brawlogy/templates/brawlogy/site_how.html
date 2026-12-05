@@ -1,0 +1,42 @@
+{% extends "brawlogy/site_base.html" %}
+{% block title %}How to play | Brawlogy{% endblock %}
+{% block main %}
+<article class="prose">
+  <h1 class="ribbon">HOW TO PLAY</h1>
+  <div class="panel prose-panel">
+  <ol class="steps">
+    <li>Every answer you type is a <b>spell</b> you cast. Cast as many as you can before time runs out.</li>
+    <li>Rare spells are more powerful: <span class="t0">Cantrip</span> &rarr; <span class="t1">Minor Hex</span> &rarr; <span class="t2">Enchantment</span> &rarr; <span class="t3">Ritual</span> &rarr; <span class="t4">Archmagic</span> &rarr; <span class="t5">One in a Brawlogy</span>. Aim for the weird, specific ones!</li>
+    <li><b>Solo:</b> after each spell you can CAST it or RECAST for something rarer. Recasting costs mana, and you get 3 per round.</li>
+    <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
+    <li>Pick a theme pack, pick a mode, and cast smart.</li>
+  </ol>
+
+  <h2>Scoring</h2>
+  <p>Each answer is scored by how many players gave it when they played that prompt.</p>
+  <div class="tier-table">
+    {% set bands = ['Half of players or more', '25% to 50%', '10% to 25%', '3% to 10%', '0.5% to 3%', 'Under 0.5%'] %}
+    {% for t in tiers %}
+    <div class="card t{{ loop.index0 }}"><canvas data-sprite="sigil" data-tier="{{ loop.index0 }}" width="22" height="22" aria-hidden="true"></canvas><span class="cn">{{ t.name }} <small class="muted">{{ bands[loop.index0] }}</small></span><span class="ct"><b>{{ '{:,}'.format(t.points) }}</b></span></div>
+    {% endfor %}
+  </div>
+  <p>Capitals, punctuation, accents and a leading "the" don't matter, plurals are fine, and small typos (up to two letters in long words) are forgiven when it's clear what you meant.</p>
+
+  <h2>Solo: Cast or Recast</h2>
+  <p>Seven rounds, 25 seconds each. When you enter a valid answer the spell hangs mid-weave for two seconds, glowing with a hint of its power: gray for a likely Cantrip, through green, blue and purple, up to a prismatic blaze for Archmagic or better. The hint is deliberately fuzzy.</p>
+  <p>Press <b>Enter</b> (or wait) to <b>CAST</b> it and bank the points. Press <b>R</b> to <b>RECAST</b>: the spell is dispelled, its points are gone, and you spend one mana orb to try something rarer. You start each round with 3 mana. If your next spell turns out weaker, that's a trade down, and the mana is still spent.</p>
+
+  <h2>Multiplayer rooms</h2>
+  <p>One player presses <b>CREATE ROOM</b> and gets a 4-letter code and a QR code. Everyone else presses <b>JOIN ROOM</b>, types the code, picks a name and one of 24 mages. The host chooses the theme pack, 3/5/7/10 rounds, a 15/25/40 second timer and whether Brawls are on, then starts once at least two mages are in.</p>
+  <p>Everyone gets the same prompt at the same time. Your spells stay sealed until the timer ends, then everybody's spells are revealed with their tiers.</p>
+
+  <h2>The Brawl</h2>
+  <p>If two or more mages cast the same spell, they're summoned to the dueling grounds for 15 seconds with a narrower prompt (shared "Pikachu" on "Name a Pokemon"? Now name Electric-type Pokemon). Whoever casts the most valid spells wins every point the shared spell was worth, from every duelist. Three or more is a free-for-all. A tied duel splits the pot. Everyone else watches the spells fly.</p>
+
+  <h2>Achievements</h2>
+  <p>Sixteen to find, from <b>Apprentice</b> (finish a solo round) to <b>Library of Alexandria</b> (cast 10,000 spells). One is a secret.</p>
+
+  </div>
+  <p class="center"><a class="btn big primary glow" href="/play">PLAY NOW</a></p>
+</article>
+{% endblock %}

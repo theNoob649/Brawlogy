@@ -1,0 +1,8 @@
+Flask>=3.0
+gunicorn>=21.2
+# Live rooms (WebSocket), room QR codes and the answer-rarity database
+# (SQLite by default, Postgres when DATABASE_URL is set)
+simple-websocket>=1.0
+segno>=1.6
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1

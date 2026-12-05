@@ -1,0 +1,7 @@
+# Brawlogy on its own (the repo-root requirements.txt covers both sites)
+Flask>=3.0
+gunicorn>=21.2
+simple-websocket>=1.0
+segno>=1.6
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1

@@ -1,0 +1,541 @@
+"""Multiplayer rooms: codes, lobby, rounds, Brawls and the final leaderboard.
+
+Rooms live in memory (one server process). Every phase has a deadline;
+`Room.tick()` moves the game along and is called by every connected
+client's socket loop or poll, so no background thread is needed.
+
+Phases:
+    lobby -> countdown -> round -> reveal -> [brawl_intro -> brawl -> brawl_end]* -> scores
+          -> countdown (next round) ... -> final -> (host: play again) -> lobby
+
+The Brawl: when 2+ players cast the same spell, they duel on a narrower
+prompt for 15 seconds. The most valid spells wins the whole pot (every
+duelist's share of the shared spells); a tie splits it. Spells shared by the
+same group of players are fought over in one Brawl, and at most
+MAX_BRAWLS happen per round (biggest pots first); any other shared spells
+score normally.
+"""
+
+import random
+import secrets
+import threading
+import time
+from collections import deque
+
+from . import content, moderation, rarity
+
+CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"  # no vowels: codes can't spell words
+MAX_PLAYERS = 20
+MAX_ROOMS = 300
+MAX_BRAWLS = 3
+AVATARS = 24
+ROUND_CHOICES = (3, 5, 7, 10)
+TIMER_CHOICES = (15, 25, 40)
+BRAWL_SECS = 15
+PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
+TITLES = ["Archmage", "Mage", "Apprentice"]
+
+
+def now_ms():
+    return int(time.time() * 1000)
+
+
+class Player:
+    def __init__(self, name, avatar):
+        self.id = secrets.token_hex(4)
+        self.token = secrets.token_urlsafe(18)
+        self.name = name
+        self.avatar = avatar
+        self.joined = time.time()
+        self.seen = time.time()
+        self.conns = 0
+        self.score = 0
+        self.spells = []          # this round: {"key", "name", "ok", "corrected"}
+        self.keys = set()
+        self.gain = 0             # points earned this round (shown at "scores")
+        self.brawl_won = 0
+        self.brawl_lost = 0
+        self.best_tier = -1
+        self.cast_times = deque(maxlen=12)
+
+    def online(self):
+        return self.conns > 0 or time.time() - self.seen < 8
+
+    def public(self):
+        return {"id": self.id, "name": self.name, "avatar": self.avatar, "score": self.score,
+                "online": self.online(), "count": sum(1 for s in self.spells if s["ok"])}
+
+
+class Room:
+    def __init__(self, code):
+        self.code = code
+        self.lock = threading.RLock()
+        self.players = {}
+        self.host = None
+        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True}
+        self.votes = {}  # pid -> pack key the player wants ("random" allowed)
+        self.phase = "lobby"
+        self.ends = 0
+        self.round = 0
+        self.prompt = None
+        self.used = set()
+        self.reveal = None
+        self.brawls = []
+        self.brawl_i = -1
+        self.gains = {}
+        self.mvp = None
+        self.final = None
+        self.games = 0
+        self.version = 1
+        self.created = time.time()
+        self.touched = time.time()
+        self.closed = False
+        self.feed = deque(maxlen=24)
+        self.seq = 0
+        self.rng = random.Random()
+
+    # ---------------- helpers ----------------
+    def bump(self):
+        self.version += 1
+        self.touched = time.time()
+
+    def event(self, kind, **kw):
+        self.seq += 1
+        self.feed.append(dict(kw, n=self.seq, k=kind))
+
+    def online_players(self):
+        return [p for p in self.players.values() if p.online()]
+
+    def set_phase(self, phase, secs=None):
+        self.phase = phase
+        self.ends = now_ms() + int(secs * 1000) if secs else 0
+        self.bump()
+
+    # ---------------- membership ----------------
+    def unique_name(self, name):
+        taken = {p.name.lower() for p in self.players.values()}
+        if name.lower() not in taken:
+            return name
+        for n in range(2, 99):
+            cand = f"{name[:10]}{n}"
+            if cand.lower() not in taken:
+                return cand
+        return name
+
+    def add(self, name, avatar):
+        with self.lock:
+            if len(self.players) >= MAX_PLAYERS:
+                return None, "This room is full (20 mages)."
+            p = Player(self.unique_name(name), avatar % AVATARS)
+            self.players[p.id] = p
+            if not self.host:
+                self.host = p.id
+            self.event("join", pid=p.id, name=p.name)
+            self.bump()
+            return p, None
+
+    def remove(self, pid, kicked=False):
+        with self.lock:
+            p = self.players.pop(pid, None)
+            if not p:
+                return
+            self.event("kick" if kicked else "leave", pid=pid, name=p.name)
+            if self.host == pid:
+                self.pick_host()
+            if self.votes.pop(pid, None) and self.phase == "lobby":
+                self.tally_pack()
+            if self.brawl and pid in self.brawl["duelists"]:
+                pass  # they just stop casting; the duel still resolves
+            if not self.players:
+                self.closed = True
+            elif self.phase not in ("lobby", "final") and len(self.players) < 2:
+                self.finish()
+            self.bump()
+
+    def tally_pack(self):
+        """The room plays the pack with the most votes. The host's vote breaks
+        a tie, then the current pick, then pack order."""
+        counts = {}
+        for pid, key in self.votes.items():
+            if pid in self.players:
+                counts[key] = counts.get(key, 0) + 1
+        if not counts:
+            return
+        top = max(counts.values())
+        tied = [k for k, n in counts.items() if n == top]
+        order = list(content.PACKS) + ["random"]
+        host_vote = self.votes.get(self.host)
+        if host_vote in tied:
+            pick = host_vote
+        elif self.settings["pack"] in tied:
+            pick = self.settings["pack"]
+        else:
+            pick = min(tied, key=lambda k: order.index(k) if k in order else len(order))
+        self.settings["pack"] = pick
+
+    def pick_host(self):
+        cands = sorted(self.online_players(), key=lambda p: p.joined) or sorted(self.players.values(), key=lambda p: p.joined)
+        self.host = cands[0].id if cands else None
+
+    def auth(self, pid, token):
+        p = self.players.get(pid)
+        return p if p and secrets.compare_digest(p.token, token or "") else None
+
+    # ---------------- clock ----------------
+    def tick(self):
+        with self.lock:
+            t = time.time()
+            # Host hand-off and lobby clean-up.
+            host = self.players.get(self.host)
+            if host and not host.online() and t - host.seen > 30:
+                others = [p for p in self.online_players() if p.id != host.id]
+                if others:
+                    self.host = sorted(others, key=lambda p: p.joined)[0].id
+                    self.event("host", pid=self.host)
+                    self.bump()
+            if self.phase == "lobby":
+                gone = [p.id for p in self.players.values() if not p.online() and t - p.seen > 120]
+                for pid in gone:
+                    self.remove(pid)
+            if self.ends and now_ms() >= self.ends:
+                self.advance()
+
+    def advance(self):
+        ph = self.phase
+        if ph == "countdown":
+            self.set_phase("round", self.settings["timer"])
+        elif ph == "round":
+            self.resolve_round()
+            self.set_phase("reveal", PHASE_SECS["reveal"] + min(6, 0.25 * len(self.players)))
+        elif ph == "reveal":
+            self.next_brawl()
+        elif ph == "brawl_intro":
+            self.set_phase("brawl", BRAWL_SECS)
+        elif ph == "brawl":
+            self.resolve_brawl()
+            self.set_phase("brawl_end", PHASE_SECS["brawl_end"])
+        elif ph == "brawl_end":
+            self.next_brawl()
+        elif ph == "scores":
+            if self.round >= self.settings["rounds"]:
+                self.finish()
+            else:
+                self.next_round()
+
+    # ---------------- game flow ----------------
+    def start(self):
+        for p in self.players.values():
+            p.score = 0
+            p.brawl_won = p.brawl_lost = 0
+            p.best_tier = -1
+        self.round = 0
+        self.used = set()
+        self.final = None
+        self.games += 1
+        self.event("start")
+        self.next_round()
+
+    def next_round(self):
+        self.round += 1
+        pack = self.settings["pack"]
+        if pack not in content.PACKS:
+            pack = self.rng.choice(list(content.PACKS))
+        self.prompt = content.pick_prompt(pack, self.used, self.rng)
+        self.used.add(self.prompt.id)
+        self.reveal, self.brawls, self.brawl_i, self.gains, self.mvp = None, [], -1, {}, None
+        for p in self.players.values():
+            p.spells, p.keys, p.gain = [], set(), 0
+        self.set_phase("countdown", PHASE_SECS["countdown"])
+
+    def resolve_round(self):
+        prompt = self.prompt
+        owners = {}
+        tiers = {}
+        for p in self.players.values():
+            keys = [s["key"] for s in p.spells if s["ok"]]
+            for k in keys:
+                owners.setdefault(k, []).append(p.id)
+                if k not in tiers:
+                    a = prompt.by_key[k]
+                    t, pts, share = rarity.spell(prompt, a)
+                    tiers[k] = {"tier": t, "points": pts, "pct": round(share * 100, 1)}
+        # Count this round only after scoring it, once per player.
+        for p in self.players.values():
+            rarity.store.record(prompt, [s["key"] for s in p.spells if s["ok"]])
+
+        disputes = {k: tuple(sorted(v)) for k, v in owners.items() if len(v) >= 2}
+        brawled = set()
+        self.brawls = []
+        if self.settings["brawl"] and disputes:
+            groups = {}
+            for k, pids in disputes.items():
+                groups.setdefault(pids, []).append(k)
+            ranked = sorted(groups.items(), key=lambda kv: -sum(tiers[k]["points"] * len(kv[0]) for k in kv[1]))
+            for pids, keys in ranked[:MAX_BRAWLS]:
+                keys.sort(key=lambda k: -tiers[k]["tier"])
+                pot = sum(tiers[k]["points"] * len(pids) for k in keys)
+                bp = content.brawl_prompt(prompt, keys, self.rng)
+                self.brawls.append({
+                    "id": len(self.brawls) + 1, "duelists": list(pids), "keys": keys,
+                    "spells": [prompt.by_key[k].name for k in keys], "pot": pot, "prompt": bp,
+                    "counts": {pid: 0 for pid in pids}, "cast": {pid: set() for pid in pids},
+                    "mine": {pid: [] for pid in pids}, "winners": None, "share": 0,
+                })
+                brawled.update((k, pid) for k in keys for pid in pids)
+
+        self.reveal = {}
+        for p in self.players.values():
+            out, gain = [], 0
+            for s in p.spells:
+                if not s["ok"]:
+                    out.append({"name": s["text"], "ok": False})
+                    continue
+                info = tiers[s["key"]]
+                dup = ("brawl" if (s["key"], p.id) in brawled else "shared") if s["key"] in disputes else None
+                out.append({"name": s["name"], "ok": True, "tier": info["tier"], "points": info["points"],
+                            "pct": info["pct"], "dup": dup, "corrected": s["corrected"]})
+                if dup != "brawl":
+                    gain += info["points"]
+                p.best_tier = max(p.best_tier, info["tier"])
+            p.gain = gain
+            self.reveal[p.id] = out
+
+    def next_brawl(self):
+        self.brawl_i += 1
+        if self.brawl_i < len(self.brawls):
+            self.set_phase("brawl_intro", PHASE_SECS["brawl_intro"])
+            self.event("brawl", i=self.brawl_i)
+        else:
+            self.scores()
+
+    @property
+    def brawl(self):
+        if 0 <= self.brawl_i < len(self.brawls) and self.phase.startswith("brawl"):
+            return self.brawls[self.brawl_i]
+        return None
+
+    def resolve_brawl(self):
+        b = self.brawl
+        if not b:
+            return
+        duelists = [pid for pid in b["duelists"]]
+        best = max(b["counts"].values()) if b["counts"] else 0
+        winners = [pid for pid in duelists if b["counts"].get(pid, 0) == best] if best > 0 else list(duelists)
+        share = b["pot"] // max(1, len(winners))
+        b["winners"], b["share"] = winners, share
+        for pid in winners:
+            if pid in self.players:
+                self.players[pid].gain += share
+        if len(winners) == 1:
+            for pid in duelists:
+                p = self.players.get(pid)
+                if not p:
+                    continue
+                if pid == winners[0]:
+                    p.brawl_won += 1
+                else:
+                    p.brawl_lost += 1
+        for pid in duelists:
+            rarity.store.record(b["prompt"], b["cast"].get(pid, ()))
+        self.event("brawl-end", i=self.brawl_i, winners=winners)
+
+    def scores(self):
+        self.gains = {p.id: p.gain for p in self.players.values()}
+        for p in self.players.values():
+            p.score += p.gain
+        top = max(self.gains.values()) if self.gains else 0
+        self.mvp = next((pid for pid, g in self.gains.items() if g == top), None) if top > 0 else None
+        self.set_phase("scores", PHASE_SECS["scores"])
+
+    def finish(self):
+        ranked = sorted(self.players.values(), key=lambda p: (-p.score, p.joined))
+        self.final = []
+        for i, p in enumerate(ranked):
+            self.final.append({"id": p.id, "place": i + 1, "score": p.score,
+                               "title": TITLES[i] if i < len(TITLES) else "",
+                               "won": p.brawl_won, "lost": p.brawl_lost})
+        self.set_phase("final")
+        self.event("final")
+
+    def back_to_lobby(self):
+        for p in self.players.values():
+            p.score, p.spells, p.keys, p.gain = 0, [], set(), 0
+        self.round, self.prompt, self.reveal, self.brawls, self.final = 0, None, None, [], None
+        self.set_phase("lobby")
+
+    # ---------------- player actions ----------------
+    def cast(self, p, text):
+        text = str(text or "").strip()[:48]
+        if not text:
+            return {"ok": False, "reason": "empty"}
+        t = time.time()
+        if len(p.cast_times) >= 10 and t - p.cast_times[0] < 2:
+            return {"ok": False, "reason": "slow down"}
+        p.cast_times.append(t)
+        if self.phase == "round":
+            a, corrected = self.prompt.match(text)
+            if not a:
+                p.spells.append({"text": text, "key": None, "name": text, "ok": False, "corrected": False})
+                self.bump()
+                return {"ok": False, "reason": "not-accepted", "text": text}
+            if a.key in p.keys:
+                return {"ok": False, "reason": "already", "name": a.name}
+            p.keys.add(a.key)
+            p.spells.append({"text": text, "key": a.key, "name": a.name, "ok": True, "corrected": corrected})
+            self.bump()
+            return {"ok": True, "name": a.name, "corrected": corrected}
+        b = self.brawl
+        if self.phase == "brawl" and b and p.id in b["duelists"]:
+            a, corrected = b["prompt"].match(text)
+            if not a:
+                return {"ok": False, "reason": "not-accepted", "text": text, "brawl": True}
+            if a.key in b["cast"][p.id]:
+                return {"ok": False, "reason": "already", "name": a.name, "brawl": True}
+            b["cast"][p.id].add(a.key)
+            b["mine"][p.id].append(a.name)
+            b["counts"][p.id] += 1
+            self.event("duel", pid=p.id, name=a.name)
+            self.bump()
+            return {"ok": True, "name": a.name, "corrected": corrected, "brawl": True}
+        return {"ok": False, "reason": "closed"}
+
+    def handle(self, p, msg):
+        """Apply one client message. Returns a reply dict or None."""
+        t = msg.get("t")
+        with self.lock:
+            self.tick()
+            is_host = p.id == self.host
+            if t == "cast":
+                r = self.cast(p, msg.get("text"))
+                r.update(t="cast", id=msg.get("id"))
+                return r
+            if t == "vote" and self.phase == "lobby":
+                if msg.get("pack") in content.PACKS or msg.get("pack") == "random":
+                    self.votes[p.id] = msg["pack"]
+                    self.tally_pack()
+                    self.bump()
+                return None
+            if t == "settings" and is_host and self.phase == "lobby":
+                s = self.settings
+                if msg.get("pack") in content.PACKS or msg.get("pack") == "random":
+                    self.votes[p.id] = msg["pack"]  # the host's pick is the host's vote
+                    self.tally_pack()
+                if msg.get("rounds") in ROUND_CHOICES:
+                    s["rounds"] = msg["rounds"]
+                if msg.get("timer") in TIMER_CHOICES:
+                    s["timer"] = msg["timer"]
+                if isinstance(msg.get("brawl"), bool):
+                    s["brawl"] = msg["brawl"]
+                self.bump()
+                return None
+            if t == "start" and is_host and self.phase == "lobby":
+                if len(self.online_players()) < 2:
+                    return {"t": "error", "error": "You need at least 2 mages to start."}
+                self.start()
+                return None
+            if t == "skip" and is_host and self.phase in ("countdown", "reveal", "brawl_intro", "brawl_end", "scores"):
+                self.advance()
+                return None
+            if t == "again" and is_host and self.phase == "final":
+                self.back_to_lobby()
+                return None
+            if t == "end" and is_host and self.phase not in ("lobby", "final"):
+                self.finish()
+                return None
+            if t == "kick" and is_host and msg.get("pid") in self.players and msg.get("pid") != p.id:
+                self.remove(msg["pid"], kicked=True)
+                return None
+            if t == "avatar" and isinstance(msg.get("avatar"), int):
+                p.avatar = msg["avatar"] % AVATARS
+                self.bump()
+                return None
+            if t == "leave":
+                self.remove(p.id)
+                return {"t": "left"}
+            if t == "ping":
+                return {"t": "pong", "now": now_ms(), "id": msg.get("id")}
+        return None
+
+    # ---------------- what each player sees ----------------
+    def state_for(self, pid):
+        with self.lock:
+            s = {
+                "t": "state", "v": self.version, "now": now_ms(), "code": self.code, "you": pid,
+                "host": self.host, "phase": self.phase, "ends": self.ends, "round": self.round,
+                "settings": dict(self.settings), "games": self.games,
+                "votes": {who: k for who, k in self.votes.items() if who in self.players},
+                "players": [p.public() for p in sorted(self.players.values(), key=lambda p: p.joined)],
+                "feed": list(self.feed)[-12:],
+            }
+            me = self.players.get(pid)
+            if self.prompt and self.phase != "lobby":
+                pack = content.PACKS.get(self.prompt.pack)
+                s["prompt"] = {"text": self.prompt.text, "pack": self.prompt.pack,
+                               "packName": pack.name if pack else "", "color": pack.color if pack else ""}
+            if me and self.phase in ("countdown", "round"):
+                s["mine"] = [{"name": x["name"], "ok": x["ok"], "corrected": x["corrected"]} for x in me.spells]
+            if self.reveal is not None and self.phase in ("reveal", "brawl_intro", "brawl", "brawl_end", "scores"):
+                s["reveal"] = [{"id": who, "spells": [x for x in spells if x["ok"] or who == pid]}
+                               for who, spells in self.reveal.items() if who in self.players]
+                s["brawlCount"] = len(self.brawls)
+            b = self.brawl
+            if b:
+                s["brawl"] = {
+                    "i": self.brawl_i, "of": len(self.brawls), "duelists": b["duelists"],
+                    "spells": b["spells"], "pot": b["pot"], "prompt": b["prompt"].text,
+                    "counts": b["counts"], "winners": b["winners"], "share": b["share"],
+                    "mine": b["mine"].get(pid, []) if pid in b["duelists"] else None,
+                }
+            if self.phase == "scores":
+                s["gains"], s["mvp"] = self.gains, self.mvp
+            if self.phase == "final":
+                s["final"] = self.final
+            if me:
+                s["me"] = {"bestTier": me.best_tier, "won": me.brawl_won, "lost": me.brawl_lost}
+            return s
+
+
+class Rooms:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.rooms = {}
+        self.swept = time.time()
+
+    def sweep(self, force=False):
+        t = time.time()
+        if not force and t - self.swept < 30:
+            return
+        self.swept = t
+        with self.lock:
+            for code, r in list(self.rooms.items()):
+                idle = t - r.touched
+                nobody = not any(p.online() for p in r.players.values())
+                if r.closed or (nobody and idle > 600) or idle > 3 * 3600:
+                    r.closed = True
+                    del self.rooms[code]
+
+    def create(self, name, avatar):
+        self.sweep()
+        with self.lock:
+            if len(self.rooms) >= MAX_ROOMS:
+                return None, None, "The server is full of rooms right now. Try again in a few minutes."
+            for _ in range(200):
+                code = "".join(random.choice(CODE_LETTERS) for _ in range(4))
+                if code not in self.rooms:
+                    break
+            room = Room(code)
+            self.rooms[code] = room
+        p, err = room.add(name, avatar)
+        return room, p, err
+
+    def get(self, code):
+        self.sweep()
+        r = self.rooms.get(str(code or "").upper())
+        return r if r and not r.closed else None
+
+
+rooms = Rooms()
+
+
+def check_name(name):
+    return moderation.clean_name(name)

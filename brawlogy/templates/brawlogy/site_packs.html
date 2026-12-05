@@ -1,0 +1,21 @@
+{% extends "brawlogy/site_base.html" %}
+{% block title %}Theme packs | Brawlogy{% endblock %}
+{% block main %}
+<article class="prose wide">
+  <h1 class="ribbon">THEME PACKS</h1>
+  <p class="center hint">Pick one for solo, or the host picks one for the room. "Random" mixes them all.</p>
+  {% for p in packs %}
+  <section class="pack-detail panel reveal-on-scroll" id="{{ p.key }}" style="--c: {{ p.color }}">
+    <header>
+      <canvas data-sprite="pack" data-icon="{{ p.icon }}" data-color="{{ p.color }}" width="36" height="36" aria-hidden="true"></canvas>
+      <div><h2>{{ p.name }}</h2><p>{{ p.blurb }}</p></div>
+    </header>
+    <ul class="prompt-list">
+      {% for q in p.prompts %}<li>{{ q.text }} <small>{{ q.answers|length }} answers</small></li>{% endfor %}
+    </ul>
+    {% if p.narrow %}<p class="muted">Plus {{ p.narrow|length }} narrower prompts that only appear in Brawls.</p>{% endif %}
+  </section>
+  {% endfor %}
+  <p class="center"><a class="btn big primary glow" href="/play">PLAY NOW</a></p>
+</article>
+{% endblock %}

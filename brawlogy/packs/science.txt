@@ -1,0 +1,129 @@
+name: Science
+color: #60A5FA
+icon: flask
+blurb: Elements, planets, organs, dinosaurs and scientists.
+
+? Name a chemical element
+1: oxygen, hydrogen, carbon, gold
+2: helium, iron, nitrogen, silver, copper, sodium, calcium
+3: neon, lithium, potassium, magnesium, aluminum|aluminium, zinc, lead, mercury, uranium, chlorine, sulfur|sulphur, platinum, titanium, tin, silicon, fluorine, phosphorus
+4: argon, krypton, xenon, radon, plutonium, nickel, cobalt, chromium, iodine, boron, beryllium, bromine, manganese, tungsten, arsenic, radium, cesium|caesium, barium, strontium, polonium, francium, einsteinium, californium
+5: scandium, vanadium, gallium, germanium, selenium, rubidium, yttrium, zirconium, niobium, molybdenum, technetium, ruthenium, rhodium, palladium, cadmium, indium, antimony, tellurium, lanthanum, cerium, neodymium, promethium, europium, gadolinium, hafnium, tantalum, rhenium, osmium, iridium, thallium, bismuth, astatine, actinium, thorium, protactinium, neptunium, americium, curium, berkelium, fermium, mendelevium, nobelium, lawrencium, oganesson, tennessine, nihonium, moscovium, livermorium, flerovium, copernicium
+6: praseodymium, samarium, terbium, dysprosium, holmium, erbium, thulium, ytterbium, lutetium, rutherfordium, dubnium, seaborgium, bohrium, hassium, meitnerium, darmstadtium, roentgenium
+
+? Name something in the solar system
+1: sun, earth, moon, mars, jupiter
+2: saturn, venus, mercury, neptune, uranus, pluto
+3: asteroid belt, asteroids|asteroid, comet|comets, ceres, halley's comet|halleys comet, kuiper belt, meteor
+4: europa, titan, io, ganymede, callisto, phobos, deimos, enceladus, triton, charon, eris, haumea, makemake, oort cloud, rings of saturn|saturn's rings, great red spot, olympus mons, solar wind, satellites, space station|iss|international space station, voyager
+5: mimas, tethys, dione, rhea, iapetus, hyperion, phoebe, miranda, ariel, umbriel, titania, oberon, nereid, proteus, vesta, pallas, hygiea, juno, sedna, quaoar, gonggong, orcus, varuna, heliosphere, heliopause, asteroid belt, trojan asteroids, hale-bopp|comet hale-bopp, shoemaker-levy 9, valles marineris, sunspots, solar flare, corona, van allen belts
+6: amalthea, himalia, thebe, metis, adrastea, elara, pasiphae, sinope, carme, ananke, leda, lysithea, pan, daphnis, atlas, prometheus, pandora, epimetheus, janus, calypso, telesto, helene, polydeuces, cordelia, ophelia, bianca, cressida, desdemona, juliet, portia, rosalind, belinda, puck, perdita, mab, cupid, larissa, galatea, despina, thalassa, naiad, halimede, nix, hydra, kerberos, styx, dysnomia, arrokoth, oumuamua, borisov, apophis, bennu, ryugu, itokawa, psyche, eros, ida, dactyl, gaspra, mathilde
+
+? Name an organ in the human body
+1: heart, brain, lungs|lung, liver, stomach
+2: kidneys|kidney, skin, intestines|intestine, eyes|eye
+3: pancreas, bladder, spleen, gallbladder, appendix, large intestine|colon, small intestine, esophagus, thyroid, tongue
+4: uterus, ovaries|ovary, prostate, testes, adrenal glands|adrenal gland, pituitary gland, thymus, larynx|voice box, trachea|windpipe, diaphragm, rectum, duodenum, ears|ear, nose, bones, muscles, blood vessels, spinal cord
+5: pineal gland, hypothalamus, parathyroid, salivary glands, tonsils, adenoids, lymph nodes, bone marrow, placenta, cecum, ileum, jejunum, pharynx, epiglottis, bronchi, alveoli, ureter, urethra, cerebellum, cerebrum, brainstem|brain stem, medulla, retina, cornea, cochlea
+6: mesentery, interstitium, islets of langerhans, appendices epiploicae, falciform ligament, omentum, pericardium, pleura, peritoneum, nephron, glomerulus, hippocampus, amygdala, thalamus, corpus callosum, pons, vermiform appendix, sigmoid colon, vomeronasal organ, lacrimal gland, conjunctiva, vas deferens, epididymis, seminal vesicles, fallopian tubes, cervix, bartholin's glands, mammary glands
+
+? Name a famous scientist
+1: albert einstein|einstein, isaac newton|newton, marie curie|curie, charles darwin|darwin
+2: nikola tesla|tesla, galileo|galileo galilei, stephen hawking|hawking, thomas edison|edison
+3: louis pasteur|pasteur, gregor mendel|mendel, alexander fleming|fleming, neil degrasse tyson, bill nye, carl sagan, jane goodall, aristotle, archimedes, pythagoras, leonardo da vinci|da vinci, benjamin franklin|ben franklin, copernicus|nicolaus copernicus
+4: johannes kepler|kepler, michael faraday|faraday, james clerk maxwell|maxwell, niels bohr|bohr, richard feynman|feynman, max planck|planck, erwin schrodinger|schrodinger, werner heisenberg|heisenberg, ernest rutherford|rutherford, dmitri mendeleev|mendeleev, rosalind franklin, alan turing|turing, ada lovelace, robert oppenheimer|oppenheimer, enrico fermi|fermi, edwin hubble|hubble, rachel carson, george washington carver, katherine johnson, tycho brahe, robert hooke, antoine lavoisier|lavoisier, alexander graham bell, wright brothers, james watson, francis crick, watson and crick
+5: paul dirac|dirac, wolfgang pauli|pauli, max born, lise meitner, emmy noether, otto hahn, hans bethe, edward teller, john von neumann|von neumann, kurt godel|godel, carl friedrich gauss|gauss, leonhard euler|euler, rene descartes|descartes, blaise pascal|pascal, robert boyle|boyle, john dalton|dalton, amedeo avogadro|avogadro, alessandro volta|volta, andre-marie ampere|ampere, georg ohm|ohm, heinrich hertz|hertz, james watt, joseph priestley, henry cavendish, humphry davy, joseph lister, edward jenner, robert koch, florence nightingale, ignaz semmelweis, ivan pavlov|pavlov, sigmund freud|freud, alfred wegener, carl linnaeus|linnaeus, alexander von humboldt|humboldt, alfred russel wallace, louis leakey, mary anning, barbara mcclintock, dorothy hodgkin, chien-shiung wu, vera rubin, jocelyn bell burnell, tim berners-lee, grace hopper, claude shannon, jennifer doudna, tu youyou, srinivasa ramanujan|ramanujan, cv raman, abdus salam, peter higgs, kip thorne, roger penrose
+6: ibn al-haytham|alhazen, al-khwarizmi, ibn sina|avicenna, al-biruni, jabir ibn hayyan, hypatia, eratosthenes, euclid, ptolemy, hippocrates, galen, democritus, thales, zhang heng, shen kuo, aryabhata, brahmagupta, emilie du chatelet, caroline herschel, william herschel, henrietta leavitt, annie jump cannon, cecilia payne-gaposchkin, maria goeppert mayer, rita levi-montalcini, gertrude elion, irene joliot-curie, frederic joliot-curie, chandrasekhar|subrahmanyan chandrasekhar, satyendra nath bose, meghnad saha, hideki yukawa, sin-itiro tomonaga, lev landau, andrei sakharov, pyotr kapitsa, nikolai lobachevsky, sofia kovalevskaya, ludwig boltzmann, ernst mach, hermann von helmholtz, rudolf clausius, sadi carnot, joseph fourier, pierre-simon laplace, joseph-louis lagrange, augustin-louis cauchy, evariste galois, bernhard riemann, david hilbert, georg cantor
+
+? Name a dinosaur
+1: tyrannosaurus rex|t rex|t-rex|tyrannosaurus, triceratops, velociraptor|raptor, stegosaurus
+2: brachiosaurus, pterodactyl|pteranodon, spinosaurus, diplodocus, ankylosaurus, brontosaurus|apatosaurus
+3: allosaurus, parasaurolophus, dilophosaurus, iguanodon, pachycephalosaurus, carnotaurus, giganotosaurus, megalosaurus, compsognathus, gallimimus, archaeopteryx, plesiosaur|plesiosaurus, mosasaurus|mosasaur, indominus rex
+4: baryonyx, therizinosaurus, utahraptor, deinonychus, oviraptor, troodon, maiasaura, hadrosaurus, edmontosaurus, corythosaurus, styracosaurus, protoceratops, argentinosaurus, apatosaurus, camarasaurus, ceratosaurus, coelophysis, microraptor, quetzalcoatlus, dimetrodon, ichthyosaurus, elasmosaurus, sauropod, kentrosaurus, dreadnoughtus, acrocanthosaurus, albertosaurus, gorgosaurus, daspletosaurus
+5: amargasaurus, nigersaurus, sinosauropteryx, yutyrannus, guanlong, dilong, herrerasaurus, eoraptor, plateosaurus, mamenchisaurus, shunosaurus, dracorex, stygimoloch, pachyrhinosaurus, chasmosaurus, centrosaurus, einiosaurus, nodosaurus, euoplocephalus, scelidosaurus, lambeosaurus, saurolophus, shantungosaurus, tenontosaurus, ouranosaurus, suchomimus, irritator, majungasaurus, abelisaurus, rajasaurus, tarbosaurus, alioramus, struthiomimus, ornithomimus, dromaeosaurus, velociraptor mongoliensis, sinornithosaurus, citipati, gigantoraptor, segnosaurus, alvarezsaurus, mononykus, patagotitan, titanosaurus, supersaurus, sauroposeidon
+6: mapusaurus, carcharodontosaurus, tyrannotitan, concavenator, torvosaurus, eustreptospondylus, monolophosaurus, cryolophosaurus, sinraptor, yangchuanosaurus, piatnitzkysaurus, masiakasaurus, noasaurus, elaphrosaurus, limusaurus, halszkaraptor, anchiornis, xiaotingia, aurornis, epidexipteryx, yi qi, ambopteryx, scansoriopteryx, balaur, pyroraptor, austroraptor, buitreraptor, rahonavis, unenlagia, zuul, borealopelta, gastonia, minmi, kunbarrasaurus, isisaurus, rapetosaurus, saltasaurus, ampelosaurus, magyarosaurus, europasaurus, brachytrachelopan, bajadasaurus, leinkupal, dicraeosaurus, spinophorosaurus, vulcanodon, barapasaurus, tazoudasaurus
+
+? Name a constellation
+1: orion, big dipper|ursa major, little dipper|ursa minor
+2: cassiopeia, scorpius|scorpio, leo, gemini, taurus, cancer, aries, virgo, libra, sagittarius, capricornus|capricorn, aquarius, pisces
+3: draco, cygnus, pegasus, andromeda, perseus, lyra, aquila, canis major, southern cross|crux, hercules, cepheus, centaurus, ophiuchus, pleiades
+4: canis minor, auriga, bootes, corona borealis, hydra, cetus, eridanus, lepus, monoceros, carina, vela, puppis, delphinus, sagitta, vulpecula, lacerta, camelopardalis, lynx, leo minor, coma berenices, corvus, crater, triangulum, phoenix, grus, tucana, pavo, ara, lupus
+5: antlia, apus, caelum, chamaeleon, circinus, columba, corona australis, dorado, equuleus, fornax, horologium, hydrus, indus, mensa, microscopium, musca, norma, octans, pictor, piscis austrinus, pyxis, reticulum, sculptor, scutum, serpens, sextans, telescopium, triangulum australe, volans, canes venatici
+6: argo navis, quadrans muralis, antinous, felis, noctua, rangifer, sceptrum brandenburgicum, taurus poniatovii, turdus solitarius, machina electrica, officina typographica, globus aerostaticus, telescopium herschelii, psalterium georgii, cerberus, gallus, apis, robur carolinum
+
+? Name a gas
+1: oxygen, carbon dioxide|co2, hydrogen, nitrogen
+2: helium, methane, carbon monoxide, neon, steam|water vapor|water vapour
+3: argon, ozone, chlorine, propane, natural gas, ammonia, fluorine, butane, laughing gas|nitrous oxide
+4: xenon, krypton, radon, hydrogen sulfide, sulfur dioxide, nitrogen dioxide, nitric oxide, acetylene, ethylene, ethane, tear gas, mustard gas, sarin, freon|cfc, hydrogen cyanide, phosphine, arsine, chloroform
+5: hydrogen chloride, hydrogen fluoride, nitrogen trifluoride, sulfur hexafluoride, silane, diborane, germane, stibine, phosgene, chlorine trifluoride, ozone, dimethyl ether, formaldehyde, propylene, butadiene, isobutane, neopentane, cyclopropane, deuterium, tritium, hexafluoroethane, tetrafluoromethane, carbonyl sulfide
+6: nitrogen trichloride, dinitrogen tetroxide, nitrosyl chloride, oxygen difluoride, chlorine dioxide, bromine pentafluoride, tungsten hexafluoride, uranium hexafluoride, selenium hexafluoride, tellurium hexafluoride, hydrogen selenide, hydrogen telluride, ketene, diazomethane, cyanogen, tabun, soman, vx, lewisite, chloropicrin, zyklon b
+
+? Name a branch of science
+1: biology, chemistry, physics
+2: astronomy, geology, medicine, psychology, earth science
+3: zoology, botany, ecology, genetics, anatomy, neuroscience, microbiology, meteorology, oceanography, paleontology, computer science, mathematics|math|maths, engineering
+4: biochemistry, astrophysics, quantum physics|quantum mechanics, marine biology, forensic science|forensics, archaeology, anthropology, sociology, economics, entomology, ornithology, herpetology, ichthyology, mycology, virology, immunology, pharmacology, physiology, cosmology, seismology, volcanology, climatology, nuclear physics, thermodynamics, organic chemistry, inorganic chemistry
+5: biophysics, geophysics, geochemistry, astrobiology, cytology, histology, embryology, endocrinology, epidemiology, toxicology, pathology, oncology, cardiology, dermatology, neurology, radiology, paleobotany, palynology, dendrology, primatology, mammalogy, malacology, lichenology, phycology, limnology, hydrology, glaciology, speleology, mineralogy, petrology, crystallography, sedimentology, stratigraphy, optics, acoustics, electromagnetism, particle physics, fluid dynamics, materials science, nanotechnology, robotics, linguistics, statistics
+6: arachnology, myrmecology, lepidopterology, coleopterology, nematology, parasitology, protistology, bryology, pteridology, agrostology, pomology, oenology, dendrochronology, palaeoclimatology, tribology, rheology, cryogenics, metrology, selenology, areology, heliology, astrochemistry, cosmochemistry, petrography, gemology, pedology, edaphology, ethology, chronobiology, ethnobotany, phenology, teratology, nosology, chronometry, horology, uranography, cartography, geodesy
+
+? Name a rock or mineral
+1: granite, diamond, quartz, marble
+2: limestone, sandstone, obsidian, basalt, coal, gold
+3: slate, pumice, shale, graphite, talc, gypsum, salt|halite, iron, mica, jade, amethyst, ruby, emerald, sapphire, crystal
+4: chalk, flint, feldspar, calcite, pyrite|fool's gold, hematite, magnetite, fluorite, malachite, turquoise, opal, topaz, garnet, agate, onyx, jasper, tourmaline, gneiss, schist, quartzite, conglomerate, breccia, tuff, andesite, diorite, gabbro, rhyolite, clay, lapis lazuli, geode, meteorite
+5: dolomite, bauxite, galena, cinnabar, azurite, rhodochrosite, labradorite, moonstone, sunstone, tiger's eye, bloodstone, carnelian, chalcedony, chrysocolla, peridot, olivine, beryl, aquamarine, zircon, spinel, corundum, kyanite, staurolite, apatite, orthoclase, plagioclase, hornblende, augite, serpentine, asbestos, soapstone, alabaster, travertine, tufa, coquina, chert, phyllite, migmatite, eclogite, peridotite, komatiite, kimberlite, scoria, lava rock, sulfur
+6: tanzanite, alexandrite, benitoite, painite, taaffeite, grandidierite, jeremejevite, musgravite, red beryl, poudretteite, kammererite, larimar, charoite, sugilite, seraphinite, ammolite, moldavite, tektite, fulgurite, cryolite, wulfenite, vanadinite, crocoite, smithsonite, hemimorphite, dioptase, prehnite, stilbite, apophyllite, zeolite, celestine, barite, anhydrite, borax, ulexite, colemanite, kernite, trona, sylvite, carnallite, cassiterite, wolframite, scheelite, molybdenite, chalcopyrite, bornite, covellite, chalcocite, cuprite, sphalerite, arsenopyrite, realgar, orpiment, stibnite
+
+? Name a unit of measurement
+1: meter|metre, inch, foot|feet, mile, kilogram|kilo
+2: centimeter|centimetre, kilometer|kilometre, pound, gram, liter|litre, yard, second, minute, hour
+3: millimeter|millimetre, ounce, gallon, ton|tonne, cup, milliliter|millilitre, degree|degrees, celsius, fahrenheit, kelvin, volt, watt, acre
+4: newton, joule, ampere|amp, ohm, hertz, pascal, mole, candela, calorie, byte, bit, megabyte, gigabyte, light year, astronomical unit, parsec, knot, nautical mile, hectare, pint, quart, teaspoon, tablespoon, fluid ounce, stone, decibel, horsepower, mph|miles per hour, carat
+5: coulomb, farad, henry, weber, tesla, siemens, becquerel, gray, sievert, lumen, lux, katal, radian, steradian, electronvolt, angstrom, micron|micrometer, nanometer, picometer, femtometer, furlong, chain, rod, fathom, league, cubit, hand, span, grain, dram, hundredweight, bushel, peck, barrel, cord, gill, minim, therm, btu|british thermal unit, kilowatt hour, erg, dyne, bar, atmosphere, torr, mmhg, psi, rpm, baud
+6: smoot, barn, shed, jiffy, planck length, planck time, sverdrup, darcy, poise, stokes, gauss, maxwell, oersted, gilbert, rad, rem, roentgen, curie, rutherford, debye, dalton, slug, poundal, mil, thou, link, perch, pole, rood, hide, oxgang, scruple, pennyweight, firkin, hogshead, butt, tun, kilderkin, puncheon, jansky, mho, statcoulomb, abampere, nit, stilb, phot, lambert, sone, phon, mel, bark
+
+! Name a noble gas
+1: helium, neon, argon
+2: krypton, xenon, radon
+3: oganesson
+
+! Name a metal
+1: gold, silver, iron, copper
+2: aluminum|aluminium, steel, bronze, platinum, zinc, tin, lead, titanium, nickel, brass
+3: mercury, tungsten, chromium, cobalt, magnesium, lithium, sodium, potassium, calcium, uranium, plutonium
+4: palladium, rhodium, iridium, osmium, manganese, vanadium, molybdenum, cadmium, bismuth, antimony, gallium, indium, beryllium, barium, strontium, cesium|caesium, rubidium, francium, radium, zirconium, niobium, tantalum, hafnium, rhenium, ruthenium, thorium, pewter, solder, stainless steel, cast iron, wrought iron
+5: scandium, yttrium, lanthanum, cerium, neodymium, samarium, europium, gadolinium, terbium, dysprosium, holmium, erbium, thulium, ytterbium, lutetium, praseodymium, promethium, thallium, technetium, polonium, actinium, protactinium, neptunium, americium, curium, germanium, electrum, nichrome, invar, alnico, mu-metal|mumetal, white gold, rose gold, sterling silver, gunmetal, babbitt metal, wood's metal, galinstan, nitinol
+6: berkelium, californium, einsteinium, fermium, mendelevium, nobelium, lawrencium, rutherfordium, dubnium, seaborgium, bohrium, hassium, meitnerium, darmstadtium, roentgenium, copernicium, nihonium, flerovium, moscovium, livermorium, orichalcum, shakudo, shibuichi, tumbaga, damascus steel, wootz steel, billon, potin, britannium, constantan, manganin, kovar, hastelloy, inconel, monel, stellite
+
+! Name a planet
+1: earth, mars, jupiter, saturn
+2: venus, mercury, neptune, uranus
+3: pluto
+4: ceres, eris, haumea, makemake
+5: planet nine, proxima b|proxima centauri b, kepler-22b, trappist-1e, 51 pegasi b, hd 209458 b|osiris, gliese 581g, kepler-452b
+6: vulcan, theia, phaeton, sedna, quaoar, gonggong, orcus, salacia, varuna, ixion, 55 cancri e, wasp-12b, hd 189733b, kepler-16b, gliese 1214 b, trappist-1d, trappist-1f, lhs 1140 b, toi-700 d, k2-18b, psr b1257+12 b
+
+! Name a moon in the solar system
+1: the moon|moon|luna, europa, titan
+2: io, ganymede, callisto, phobos, deimos
+3: enceladus, triton, charon, mimas
+4: tethys, dione, rhea, iapetus, hyperion, phoebe, miranda, ariel, umbriel, titania, oberon, nereid, proteus
+5: amalthea, himalia, thebe, metis, adrastea, pan, daphnis, atlas, prometheus, pandora, epimetheus, janus, nix, hydra, kerberos, styx, dysnomia, dactyl
+6: elara, pasiphae, sinope, carme, ananke, leda, lysithea, calypso, telesto, helene, polydeuces, cordelia, ophelia, bianca, cressida, desdemona, juliet, portia, rosalind, belinda, puck, perdita, mab, cupid, larissa, galatea, despina, thalassa, naiad, halimede, sao, laomedeia, psamathe, neso, hippocamp, ymir, paaliaq, kiviuq, ijiraq, siarnaq, tarvos, mundilfari, suttungr, thrymr, skathi, erriapus, albiorix, bestla, fornjot, narvi, aegaeon, methone, anthe, pallene, valetudo, ersa, pandia, dia, carpo, themisto
+
+! Name a gemstone
+1: diamond, ruby, emerald, sapphire
+2: amethyst, pearl, opal, topaz, jade
+3: garnet, turquoise, aquamarine, peridot, onyx, quartz, citrine, tanzanite
+4: moonstone, lapis lazuli|lapis, agate, jasper, tourmaline, zircon, spinel, alexandrite, morganite, tiger's eye, malachite, amber, coral, obsidian, rose quartz, bloodstone, carnelian
+5: kunzite, iolite, chrysoberyl, cat's eye, sunstone, labradorite, chrysoprase, chalcedony, rhodolite, tsavorite, demantoid, heliodor, goshenite, beryl, smoky quartz, ametrine, prasiolite, larimar, sugilite, charoite, chrysocolla, rhodochrosite, sodalite, howlite, hematite, pyrite, jet, ammolite, moldavite
+6: painite, taaffeite, grandidierite, benitoite, jeremejevite, musgravite, red beryl|bixbite, poudretteite, serendibite, kyawthuite, padparadscha, paraiba tourmaline, hiddenite, euclase, sphene|titanite, andalusite, kornerupine, sinhalite, hauyne, clinohumite, ekanite, pezzottaite, bastnasite, scapolite, danburite, phenakite
+
+! Name a type of cloud
+1: cumulus, cirrus, stratus, nimbus
+2: cumulonimbus, nimbostratus, cirrostratus, cirrocumulus
+3: altocumulus, altostratus, stratocumulus, fog, contrail|contrails
+4: mammatus, lenticular, shelf cloud, wall cloud, funnel cloud, mushroom cloud, anvil cloud, rain cloud|storm cloud
+5: noctilucent, nacreous|polar stratospheric, pileus, arcus, roll cloud, asperitas, kelvin-helmholtz|fluctus, pyrocumulus, fractus, castellanus, floccus, undulatus, velum, virga, morning glory cloud
+6: cavum|fallstreak hole|hole punch cloud, murus, tuba, incus, praecipitatio, pannus, flumen, cauda, cataractagenitus, silvagenitus, homogenitus, homomutatus, flammagenitus, mother of pearl, banner cloud, cap cloud, actinoform, cloud street, ship tracks
