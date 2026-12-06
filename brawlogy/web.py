@@ -146,10 +146,12 @@ def solo_round():
     if limited("solo-round", 60, 600):
         return err("Too many rounds at once. Take a breather.", 429)
     exclude = b.get("exclude") if isinstance(b.get("exclude"), list) else []
-    prompt = content.pick_prompt(b.get("pack"), exclude[-300:])
+    decks = b.get("decks") if isinstance(b.get("decks"), dict) else {}
+    decks = {k: v for k, v in decks.items() if k in content.PACKS or k == content.RANDOM_DECK}
+    prompt = content.deal(b.get("pack"), decks, exclude[-300:])
     pack = content.PACKS[prompt.pack]
     token = _signer().dumps({"p": prompt.id, "n": secrets.token_hex(4)})
-    return ok(token=token, prompt=prompt.public(), pack=pack.public())
+    return ok(token=token, prompt=prompt.public(), pack=pack.public(), decks=decks)
 
 
 def _hint(token, key, tier):

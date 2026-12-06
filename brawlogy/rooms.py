@@ -130,6 +130,7 @@ class Room:
         self.round = 0
         self.prompt = None
         self.used = []            # prompts played in this room, oldest first (kept across games)
+        self.decks = {}           # shuffled prompts still to come, per pack (see content.deal)
         self.reveal = None
         self.brawls = []
         self.brawl_i = -1
@@ -328,10 +329,7 @@ class Room:
 
     def next_round(self):
         self.round += 1
-        pack = self.settings["pack"]
-        if pack not in content.PACKS:
-            pack = self.rng.choice(list(content.PACKS))
-        self.prompt = content.pick_prompt(pack, self.used, self.rng)
+        self.prompt = content.deal(self.settings["pack"], self.decks, self.used, self.rng)
         self.used.append(self.prompt.id)
         del self.used[:-300]
         self.reveal, self.brawls, self.brawl_i, self.gains, self.mvp = None, [], -1, {}, None

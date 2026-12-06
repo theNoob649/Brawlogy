@@ -438,13 +438,15 @@
     // Prompts seen in earlier games too (oldest first), so they come round in
     // turn instead of repeating every few games.
     const seen = store.get("brawlogy:seen", []).filter((id) => solo.used.indexOf(id) < 0);
-    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300) });
+    // Each pack is a shuffled deck: every prompt comes up once before any repeats.
+    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300), decks: store.get("brawlogy:decks", {}) });
     if (!r.ok) {
       toast("Can't start the round", r.error || "Try again in a moment.", true);
       renderMenu();
       show("s-menu");
       return;
     }
+    if (r.decks && typeof r.decks === "object") store.set("brawlogy:decks", r.decks);
     solo.round += 1;
     solo.used.push(r.prompt.id);
     store.set("brawlogy:seen", store.get("brawlogy:seen", []).filter((id) => id !== r.prompt.id).concat(r.prompt.id).slice(-300));

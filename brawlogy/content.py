@@ -434,20 +434,61 @@ def load():
                     ANSWER_PROMPTS.setdefault(k, []).append(p.id)
 
 
-def pick_prompt(pack_key, exclude=(), rng=random):
-    """A prompt from the pack, avoiding `exclude` (recently played prompt ids,
-    oldest first). Once every prompt has been played, the oldest are let
-    back in first, so prompts come round in turn instead of at random."""
+RANDOM_DECK = "*"  # decks key for the Random pack's order of packs
+
+
+def _fresh_deck(ids, recent, rng):
+    """A newly shuffled deck of prompt ids. Ones never played come first;
+    the third played most recently go to the back, so a new shuffle never
+    opens with a prompt from the end of the last one."""
+    ids = list(ids)
+    last = [x for x in reversed(recent) if x in ids]
+    last = list(dict.fromkeys(last))
+    newest = set(last[:max(1, len(ids) // 3)]) if last else set()
+    seen = set(last)
+    parts = [[x for x in ids if x not in seen],
+             [x for x in ids if x in seen and x not in newest],
+             [x for x in ids if x in newest]]
+    for part in parts:
+        rng.shuffle(part)
+    return parts[0] + parts[1] + parts[2]
+
+
+def deal(pack_key, decks=None, recent=(), rng=random):
+    """The next prompt from a shuffled deck, like dealing cards: every prompt
+    in the pack comes up once, in random order, before any comes up again;
+    then the pack is shuffled again. `decks` maps pack key -> prompt ids
+    still to come; it is updated in place (send it back next time). For the
+    Random pack ("random" or any unknown key) the packs are dealt the same
+    way, so each pack comes up once before any repeats. `recent` = prompt
+    ids played lately, oldest first: it is only used to order a new shuffle."""
+    decks = decks if isinstance(decks, dict) else {}
+    recent = [x for x in (recent or ()) if isinstance(x, str)]
     if pack_key not in PACKS:
-        pack_key = rng.choice(list(PACKS))
-    prompts = PACKS[pack_key].prompts
-    recent = [x for x in exclude if isinstance(x, str)]
-    while True:
-        skip = set(recent)
-        pool = [p for p in prompts if p.id not in skip]
-        if pool or not recent:
-            return rng.choice(pool or prompts)
-        recent = recent[len(recent) // 2 + 1:]
+        order = [k for k in _ids(decks.get(RANDOM_DECK)) if k in PACKS]
+        if not order:
+            order = list(PACKS)
+            rng.shuffle(order)
+            last = PROMPTS[recent[-1]].pack if recent and recent[-1] in PROMPTS else None
+            if len(order) > 1 and order[0] == last:
+                order.append(order.pop(0))
+        pack_key = order.pop(0)
+        decks[RANDOM_DECK] = order
+    ids = [p.id for p in PACKS[pack_key].prompts]
+    known = set(ids)
+    deck = [x for x in _ids(decks.get(pack_key)) if x in known]
+    if not deck:
+        deck = _fresh_deck(ids, recent, rng)
+    pid = deck.pop(0)
+    decks[pack_key] = deck
+    return PROMPTS[pid]
+
+
+def _ids(v):
+    """A client-sent list of ids, cleaned: strings only, no repeats."""
+    if not isinstance(v, list):
+        return []
+    return list(dict.fromkeys(x for x in v[:400] if isinstance(x, str)))
 
 
 def brawl_prompt(prompt, keys, rng=random):
