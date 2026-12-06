@@ -21,6 +21,17 @@ python -m brawlogy
 
 Then open http://localhost:5001. To test a room on one machine, open `/play` in two browser windows.
 
+## Tests
+
+Browser tests drive Microsoft Edge with Playwright for Python and play each mode for real: solo, a Classic room with a Brawl (and the answers shown after it), Council, Combat, and the site's pages at desktop and phone width.
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+They take about two minutes. The server runs inside the test process with a throwaway database and a fake AI judge, so they never touch real answer counts or call the API. The fake judge accepts answers starting with "ok " and rejects the rest. Set `BRAWLOGY_TEST_BROWSER=chromium` to use Playwright's own Chromium instead of Edge (run `python -m playwright install chromium` once), and `BRAWLOGY_TEST_HEADED=1` to watch.
+
 ## Deploy on Render
 
 Use the Blueprint (`render.yaml`), or make a **Web Service** by hand:

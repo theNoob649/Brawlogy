@@ -1,0 +1,5 @@
+# Browser tests (python -m pytest). They drive Microsoft Edge by default;
+# with BRAWLOGY_TEST_BROWSER=chromium, run "python -m playwright install chromium" once.
+-r requirements.txt
+pytest>=8
+playwright>=1.45
