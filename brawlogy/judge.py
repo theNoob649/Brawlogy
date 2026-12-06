@@ -19,11 +19,16 @@ Settings (environment):
     ANTHROPIC_API_KEY          turns the check on
     BRAWLOGY_JUDGE_MODEL       default claude-haiku-5-5
     BRAWLOGY_JUDGE_PER_HOUR    most checks per hour, default 1500
-    BRAWLOGY_JUDGE_TIMEOUT     seconds one request to the API may take before
-                               it counts as failed, default 60 (it is tried
-                               twice). A slow check is never failed for being
-                               slow: the cast waits for the verdict however
-                               long it takes, and the player keeps casting
+    BRAWLOGY_JUDGE_TIMEOUT     seconds one try may wait for the API's reply,
+                               default 15 (a reply normally takes 1 to 3 s).
+                               A try that hangs is cut off and tried again, up
+                               to 4 tries. The cast waits for the verdict
+                               however long the tries take, and the player
+                               keeps casting
+    BRAWLOGY_JUDGE_IPV4        "off" to let the check connect over IPv6 too.
+                               By default it uses IPv4 only: a host without
+                               working IPv6 otherwise hangs on every new
+                               connection until it gives up on IPv6
     BRAWLOGY_JUDGE             set to "off" to turn the check off
 """
 
@@ -39,22 +44,27 @@ log = logging.getLogger(__name__)
 
 MODEL = os.environ.get("BRAWLOGY_JUDGE_MODEL", "").strip() or "claude-haiku-5-5"
 PER_HOUR = int(os.environ.get("BRAWLOGY_JUDGE_PER_HOUR", "1500") or 1500)
-TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "60") or 60)
-RETRIES = 1
+TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "15") or 15)
+CONNECT = 5   # seconds to open a connection; the API answers that in well under 1
+RETRIES = 3
+IPV4 = os.environ.get("BRAWLOGY_JUDGE_IPV4", "").strip().lower() not in ("off", "0", "false", "no")
 # The longest one check can run (every try timing out, plus the SDK's pause
 # between tries). Casts wait for their verdict; this only stops a broken
 # connection from holding a round forever.
-LIMIT = TIMEOUT * (RETRIES + 1) + 10
+LIMIT = (TIMEOUT + CONNECT) * (RETRIES + 1) + 15
 
 # Why a check failed: the player is told, since it's no verdict on the answer.
-FAIL_TIMEOUT = "The AI check timed out, so this couldn't count. Cast it again!"
+FAIL_TIMEOUT = "Couldn't reach the AI check in time. That's not a wrong answer: cast it again!"
 FAIL_ERROR = "The AI check failed, so this couldn't count. Cast it again!"
 FAIL_UNCLEAR = "The AI check gave no clear answer, so this couldn't count. Cast it again!"
 FAIL_LIMIT = "The AI check is at its hourly limit, so this couldn't be checked."
 FAIL_BUSY = "Too many AI checks from you just now. Wait a little, then cast it again."
 # Keep the connection to the API open between checks. The default lets it
 # go after 5 idle seconds, and a fresh TLS handshake is slow on a small server.
+# TCP keep-alive probes every 15 idle seconds keep a firewall from silently
+# dropping it, and find a dead one before a check gets stuck on it.
 KEEPALIVE = 300
+TCP_IDLE = 15
 
 # An answer the list didn't have starts as rare (the middle of tier line 5);
 # real counts take over as people play.
@@ -88,6 +98,7 @@ _failed = {}     # (prompt id, typed key) -> (when the check last failed, why)
 _add_lock = threading.Lock()
 _client = None
 _budget = [0.0, 0]  # hour start, checks this hour
+_recent = []        # (when, seconds, outcome) of the last checks, for status()
 _table = None
 
 
@@ -101,15 +112,54 @@ def _get_client():
     global _client
     if _client is None:
         import anthropic
-        http = None
+        http, timeout = None, TIMEOUT
         try:
             import httpx2  # what the SDK itself is built on
-            http = anthropic.DefaultHttpxClient(limits=httpx2.Limits(
-                max_connections=50, max_keepalive_connections=10, keepalive_expiry=KEEPALIVE))
+            timeout = httpx2.Timeout(TIMEOUT, connect=CONNECT)
+            transport = httpx2.HTTPTransport(
+                limits=httpx2.Limits(max_connections=50, max_keepalive_connections=10,
+                                     keepalive_expiry=KEEPALIVE),
+                local_address="0.0.0.0" if IPV4 else None,
+                socket_options=_socket_options())
+            http = anthropic.DefaultHttpxClient(transport=transport, timeout=timeout)
         except Exception as e:  # noqa: BLE001 - fall back to the SDK's own client
-            log.info("Brawlogy judge: default HTTP client (%s)", e)
-        _client = anthropic.Anthropic(timeout=TIMEOUT, max_retries=RETRIES, http_client=http)
+            log.warning("Brawlogy judge: default HTTP client (%s)", e)
+        _client = anthropic.Anthropic(timeout=timeout, max_retries=RETRIES, http_client=http)
     return _client
+
+
+def _socket_options():
+    import socket
+    opts = [(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)]
+    for name, value in (("TCP_KEEPIDLE", TCP_IDLE), ("TCP_KEEPINTVL", TCP_IDLE), ("TCP_KEEPCNT", 3)):
+        if hasattr(socket, name):
+            opts.append((socket.IPPROTO_TCP, getattr(socket, name), value))
+    return opts
+
+
+def _note(t, outcome):
+    """Keep how one check went, for status() and the log."""
+    secs = time.time() - t
+    with _lock:
+        _recent.append((time.time(), round(secs, 2), outcome))
+        del _recent[:-50]
+    if outcome != "ok" or secs > 5:
+        log.warning("Brawlogy judge: check took %.1fs (%s)", secs, outcome)
+
+
+def status():
+    """How the AI check is doing: on or off, and the last checks' times and
+    outcomes. Served at /api/judge, so a slow server can be looked into."""
+    with _lock:
+        recent = list(_recent)
+    times = sorted(r[1] for r in recent)
+    return {
+        "enabled": enabled(), "model": MODEL, "ipv4": IPV4, "timeout": TIMEOUT, "tries": RETRIES + 1,
+        "limit": LIMIT, "checks": len(recent),
+        "failed": sum(1 for r in recent if r[2] != "ok"),
+        "median": times[len(times) // 2] if times else None, "slowest": times[-1] if times else None,
+        "last": [{"ago": round(time.time() - w), "secs": s, "outcome": o} for w, s, o in recent[-10:]],
+    }
 
 
 def _spend():
@@ -144,6 +194,7 @@ def ask(prompt, text):
     user = (f"Prompt: {prompt.text}\n"
             f"Some answers already on the game's list, to show what counts: {_examples(prompt)}\n"
             f"Player's answer: <answer>{text}</answer>")
+    t = time.time()
     try:
         r = _get_client().messages.create(
             model=MODEL,
@@ -154,9 +205,11 @@ def ask(prompt, text):
             messages=[{"role": "user", "content": user}],
         )
     except Exception as e:  # noqa: BLE001 - any failure means "couldn't check"
-        log.warning("Brawlogy judge: request failed: %s", e)
         import anthropic
-        raise CheckFailed(FAIL_TIMEOUT if isinstance(e, anthropic.APITimeoutError) else FAIL_ERROR) from e
+        timed_out = isinstance(e, anthropic.APITimeoutError)
+        _note(t, "timeout" if timed_out else f"error: {type(e).__name__}: {str(e)[:120]}")
+        raise CheckFailed(FAIL_TIMEOUT if timed_out else FAIL_ERROR) from e
+    _note(t, "ok" if r.stop_reason in ("end_turn", "refusal") else f"stopped: {r.stop_reason}")
     if r.stop_reason == "refusal":
         return (False, "", "")
     if r.stop_reason != "end_turn":
@@ -322,22 +375,24 @@ def reason(prompt, text):
     key = content.normalize(text)
     if len(key) < 2:
         return "Too short to be a spell."
+    with _lock:
+        v = _verdicts.get((prompt.id, key))
+        slow = (prompt.id, key) in _inflight
+        when, failed = _failed.get((prompt.id, key), (0, ""))
+    # No verdict because the check failed or is still going: say so first,
+    # so it never reads as "wrong" (it may well be right).
+    if not v and slow:
+        return "Still checking that one. Cast it again in a moment!"
+    if not v and failed and time.time() - when < 120:
+        return failed
     # Worded a bit wrong: name the answer. It can be cast as normal, since
     # the player already all but had it (like a typo, which just counts).
     a = near(prompt, text)
     if a:
         return f"Not quite. Did you mean {a.name}?"
     what = _what(prompt)
-    with _lock:
-        v = _verdicts.get((prompt.id, key))
-        slow = (prompt.id, key) in _inflight
-        when, failed = _failed.get((prompt.id, key), (0, ""))
     if v and not v[0] and v[2]:
         return v[2]
-    if slow:
-        return "Still checking that one. Cast it again in a moment!"
-    if failed and time.time() - when < 120:
-        return failed  # the check failed: no verdict, and the player is told why
     # A real answer to another prompt: say what it is instead.
     best = None
     for k in content.variants(key):

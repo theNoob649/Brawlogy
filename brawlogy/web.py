@@ -162,6 +162,12 @@ def _hint(token, key, tier):
     return max(0, min(4, tier))
 
 
+@bp.get("/api/judge")
+def judge_status():
+    """How the AI answer check is doing (times and outcomes, no answers)."""
+    return ok(**judge.status())
+
+
 @bp.post("/api/solo/check")
 def solo_check():
     b = body()

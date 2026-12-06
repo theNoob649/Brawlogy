@@ -94,3 +94,35 @@ def test_room_holds_the_round_for_a_slow_check(monkeypatch):
 def test_grace_covers_the_longest_check():
     assert R.CHECK_GRACE_MS >= judge.LIMIT * 1000
     assert judge.LIMIT >= judge.TIMEOUT * (judge.RETRIES + 1)
+
+
+def test_status_reports_recent_checks(base_url):
+    import json
+    import urllib.request
+    t = time.time() - 1.5
+    judge._note(t, "ok")
+    judge._note(t, "timeout")
+    with urllib.request.urlopen(base_url + "/api/judge") as r:
+        s = json.load(r)
+    assert s["ok"] and s["enabled"] and s["ipv4"]
+    assert s["tries"] == judge.RETRIES + 1 and s["limit"] == judge.LIMIT
+    assert [x["outcome"] for x in s["last"][-2:]] == ["ok", "timeout"]
+    assert s["failed"] >= 1 and s["slowest"] >= 1.4
+
+
+def test_client_settings():
+    judge._client = None
+    c = judge._get_client()
+    assert c.max_retries == judge.RETRIES
+    judge._client = None
+
+
+def test_failed_check_never_reads_as_a_near_miss(monkeypatch):
+    # A failed check must say it failed, even when the answer looks like a
+    # slip for a listed one (it may be a real, unlisted answer).
+    p = next(x for x in content.PROMPTS.values() if x.text == "Name a Minecraft block")
+    text = "Waxed Exposed Cut Copper Stairs"
+    assert judge.near(p, text)
+    monkeypatch.setattr(judge, "ask", failing_ask(judge.FAIL_TIMEOUT))
+    assert judge.check(p, text) == (None, False)
+    assert judge.reason(p, text) == judge.FAIL_TIMEOUT
