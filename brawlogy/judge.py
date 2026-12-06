@@ -12,7 +12,8 @@ pack never ask: their list is the whole answer.
 
 reason() gives the player one short line on why an answer fizzled: the AI's
 own reason when it was asked, otherwise one worked out from the lists
-("Charizard is a Pokemon, but not a Pokemon starter").
+("Charizard is a Pokemon, but not a Pokemon starter"). An answer worded a
+bit wrong gets the listed one named ("Did you mean Chase the Skies?").
 
 Settings (environment):
     ANTHROPIC_API_KEY          turns the check on
@@ -61,7 +62,7 @@ SYSTEM = """You judge answers in Brawlogy, a trivia game. Players see a prompt s
 Reply with JSON:
 - "valid": true or false.
 - "name": the thing's usual name, correctly spelled and capitalized ("" when not valid).
-- "reason": when not valid, one short, friendly sentence (under 12 words) telling the player why, such as "Breaking Bad is a drama, not a sitcom." or "Lynx are wild cats, not big cats." or "No Pokemon game by that name." Never repeat rude or offensive text; just say it isn't an answer. "" when valid."""
+- "reason": when not valid, one short, friendly sentence (under 12 words) telling the player why, such as "Breaking Bad is a drama, not a sitcom." or "Lynx are wild cats, not big cats." or "No Pokemon game by that name." When it is clearly a slip for one real answer (a wrong or missing word in a title), name it: "Did you mean Chase the Skies?" Never repeat rude or offensive text; just say it isn't an answer. "" when valid."""
 
 SCHEMA = {
     "type": "object",
@@ -243,6 +244,50 @@ def _what(prompt):
     return t[5:] if t.lower().startswith("name ") else t
 
 
+def _content_words(text):
+    """The words of a name that say which thing it is: "Take to the Skies"
+    -> ["take", "skies"]."""
+    return [w for w in content.words(text) if w not in content.GENERIC and w not in content._SMALL]
+
+
+def _same_word(a, b):
+    if a == b or set(content.variants(a)) & set(content.variants(b)):
+        return True  # same word, or its plural ("skys", "skies")
+    cap = content.typo_allowance(min(len(a), len(b)))
+    return bool(cap) and content.osa(a, b, cap) <= cap
+
+
+def near(prompt, text):
+    """The listed answer `text` is a near miss of, worded a bit wrong rather
+    than misspelled: "Take to the Skies" for Chase the Skies. Only names of
+    two or more words count, and what was typed must be two or more words
+    sharing at least half of its words and half of the answer's (typos in
+    a word allowed), so a single word or a random guess never digs one up.
+    None when nothing is that close, or two answers are equally close."""
+    tw = _content_words(text)
+    if len(tw) < 2:
+        return None
+    best, best_n, tie = None, 0, False
+    for a in prompt.answers:
+        for name in a.names:
+            aw = _content_words(name)
+            if len(aw) < 2 or abs(len(aw) - len(tw)) > 1:
+                continue
+            left, n = list(aw), 0
+            for w in tw:
+                hit = next((x for x in left if len(w) >= 3 and _same_word(w, x)), None)
+                if hit is not None:
+                    left.remove(hit)
+                    n += 1
+            if not n or n * 2 < len(aw) or n * 2 < len(tw):
+                continue
+            if n > best_n:
+                best, best_n, tie = a, n, False
+            elif n == best_n and a is not best:
+                tie = True
+    return None if tie else best
+
+
 def reason(prompt, text):
     """One short line on why `text` isn't an answer to `prompt`. Call it
     after a failed match (and AI check); it never asks the AI itself."""
@@ -250,6 +295,11 @@ def reason(prompt, text):
     key = content.normalize(text)
     if len(key) < 2:
         return "Too short to be a spell."
+    # Worded a bit wrong: name the answer. It can be cast as normal, since
+    # the player already all but had it (like a typo, which just counts).
+    a = near(prompt, text)
+    if a:
+        return f"Not quite. Did you mean {a.name}?"
     what = _what(prompt)
     with _lock:
         v = _verdicts.get((prompt.id, key))
