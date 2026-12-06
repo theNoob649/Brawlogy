@@ -20,7 +20,7 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 | `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
 | `judge.py` | The AI check for answers that aren't on a list (see below). |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
-| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, Council turns and votes, Combat waves, scores, final podium. |
+| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls (with everyone's answers and up to `BRAWL_MISSED` unsaid ones shown at `brawl_end`), Council turns and votes, Combat waves, scores, final podium. |
 | `moderation.py` | Room name filter. |
 | `web.py` | The blueprint: the game page, solo API, room API, WebSocket, QR codes. |
 | `site.py` | The standalone website around the game: landing page, how to play, packs, privacy, favicon and web manifest. |

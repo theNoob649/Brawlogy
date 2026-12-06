@@ -35,12 +35,13 @@ AVATARS = 24
 ROUND_CHOICES = (3, 5, 7, 10)
 TIMER_CHOICES = (15, 25, 40)
 BRAWL_SECS = 15
+BRAWL_MISSED = 8  # right answers nobody said, shown after a brawl
 # A round or Brawl waits up to this long past its end for AI checks of
 # answers that were cast in time.
 # Answers cast in time still count: the round waits this long past its end
 # for their checks (each check itself may take up to judge.WAIT).
 CHECK_GRACE_MS = int((min(judge.WAIT, 7.5) + 0.5) * 1000)
-PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
+PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 8, "scores": 6.5}
 # Phases where answers are being cast (and may wait on an AI check).
 CASTING = ("round", "brawl", "c_cast", "fight")
 
@@ -887,6 +888,12 @@ class Room:
                     "counts": b["counts"], "winners": b["winners"], "share": b["share"],
                     "mine": b["mine"].get(pid, []) if pid in b["duelists"] else None,
                 }
+                if self.phase == "brawl_end":
+                    # Everyone's answers, and some right ones nobody said.
+                    said = set().union(*b["cast"].values()) if b["cast"] else set()
+                    s["brawl"]["answers"] = {d: b["mine"].get(d, []) for d in b["duelists"]}
+                    s["brawl"]["missed"] = [a.name for a in sorted(b["prompt"].answers, key=lambda a: a.line)
+                                            if a.key not in said][:BRAWL_MISSED]
             c = self.council
             if c and self.phase in ("countdown", "c_cast", "c_vote", "c_result", "scores"):
                 cs = {"order": c["order"], "turn": c["i"], "caster": c["caster"], "done": c["done"],

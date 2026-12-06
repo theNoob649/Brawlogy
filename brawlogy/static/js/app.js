@@ -1162,6 +1162,7 @@
     $("#rv-skip").hidden = !isHost;
     $("#cn-skip").hidden = !isHost || s.phase !== "c_result";
     $("#sc-skip").hidden = !isHost;
+    $("#br-skip").hidden = !isHost || s.phase !== "brawl_end";
     $("#fn-again").hidden = !isHost;
     $("#fn-hint").textContent = isHost ? "Play again keeps everyone in this room. You can change the pack first." : "Waiting for the host to start another game...";
     $("#room-pill").textContent = `ROOM ${s.code}` + (isHost ? " (HOST)" : "");
@@ -1978,6 +1979,8 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $("#br-controls").hidden = true;
     $("#br-watch").hidden = duelist;
     $("#br-mine").innerHTML = "";
+    $("#br-answers").hidden = true;
+    $("#br-answers").innerHTML = "";
     $("#br-input").value = "";
     msg("br", "");
   }
@@ -2081,11 +2084,45 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       $("#br-title").textContent = best > 0 ? "A DRAW!" : "BOTH FIZZLED!";
       $("#br-sub").textContent = `The pot is split: ${fmt(b.share)} points each.`;
     }
+    showBrawlAnswers(s);
     const duelist = b.duelists.indexOf(s.you) >= 0;
     if (duelist && single) Sfx.play(winners[0] === s.you ? "brawlWin" : "brawlLose");
     else if (single) Sfx.play("brawlWin");
     else Sfx.play("tradeUp");
     recordBrawl(s);
+  }
+  // After a brawl: what every duelist cast, and some right answers nobody said.
+  function showBrawlAnswers(s) {
+    const b = s.brawl;
+    const box = $("#br-answers");
+    $("#br-watch").hidden = true;
+    if (!b.answers) { box.hidden = true; return; }
+    box.innerHTML = "";
+    const winners = b.winners || [];
+    const ordered = b.duelists.slice().sort((x, y) => ((b.counts || {})[y] || 0) - ((b.counts || {})[x] || 0));
+    ordered.forEach((pid, i) => {
+      const p = player(s, pid);
+      const list = b.answers[pid] || [];
+      const row = el("div", "bra-row" + (winners.length === 1 && winners[0] === pid ? " win" : "") + (pid === s.you ? " me" : ""));
+      row.style.animationDelay = (0.15 + i * 0.12).toFixed(2) + "s";
+      row.appendChild(avatarCanvas(p.avatar, 32));
+      row.appendChild(el("span", "bra-name", esc(p.name) + `<b>${list.length}</b>`));
+      const chips = el("span", "bra-chips");
+      if (list.length) list.forEach((n) => chips.appendChild(el("span", "bra-chip", esc(n))));
+      else chips.appendChild(el("span", "bra-none", "No spells"));
+      row.appendChild(chips);
+      box.appendChild(row);
+    });
+    if (b.missed && b.missed.length) {
+      const row = el("div", "bra-row missed");
+      row.style.animationDelay = (0.15 + ordered.length * 0.12).toFixed(2) + "s";
+      row.appendChild(el("span", "bra-name", "NOBODY SAID"));
+      const chips = el("span", "bra-chips");
+      b.missed.forEach((n) => chips.appendChild(el("span", "bra-chip", esc(n))));
+      row.appendChild(chips);
+      box.appendChild(row);
+    }
+    box.hidden = false;
   }
   function recordBrawl(s) {
     const b = s.brawl;
@@ -2107,6 +2144,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     persist();
     checkAch();
   }
+  $("#br-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
   $("#br-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const inp = $("#br-input");
