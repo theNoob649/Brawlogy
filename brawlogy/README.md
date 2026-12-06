@@ -20,7 +20,7 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 | `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
 | `judge.py` | The AI check for answers that aren't on a list (see below). |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
-| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, scores, final podium. |
+| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, Council turns and votes, scores, final podium. |
 | `moderation.py` | Room name filter. |
 | `web.py` | The blueprint: the game page, solo API, room API, WebSocket, QR codes. |
 | `site.py` | The standalone website around the game: landing page, how to play, packs, privacy, favicon and web manifest. |
@@ -48,6 +48,16 @@ blurb: Mammals, birds, reptiles and breeds.
 The tier lines only seed rarity. Prompts need at least 5 answers. If an answer is listed twice, the first listing wins (its extra spellings are still accepted), so a prompt's own tier lines beat anything it includes.
 
 A typo is only forgiven when it is close to exactly one answer and isn't itself an answer to some other prompt, so "Charizard" can't slip through as "Charmander". Every answer on a list counts as right, so keep the lists strict: putting evolved forms under "Name a Pokemon starter" would make all of them pass.
+
+## Council mode
+
+A room setting (`mode: "council"`, 3+ mages, no Brawls). Each round every mage takes one turn on the round's prompt, in an order that rotates each round:
+
+1. `c_cast` (the room's timer): only the caster can cast; their first valid answer locks in. An answer already cast this round is refused.
+2. `c_vote` (12 s, or until every voter has voted): the others vote "I know it" or "never heard of it". One vote each, no changes.
+3. `c_result` (6 s, the host can skip): the share who had never heard of it sets the tier (`council_tier` in `rooms.py`: 0 -> Cantrip, up to 25% -> Minor Hex, 50% -> Enchantment, 75% -> Ritual, under 100% -> Archmagic, 100% -> One in a Brawlogy). Nobody voted -> the usual rarity. Votes are shown to everyone.
+
+After the last turn come the usual round scores. A caster who is offline when their turn comes is skipped; one who leaves mid-turn loses the turn.
 
 ## AI answer check
 

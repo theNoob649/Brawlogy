@@ -175,9 +175,11 @@
           <p class="hint">Everyone gets one vote. Most votes wins; the host breaks ties.</p>
         </div>
         <div class="settings panel dim" id="lb-settings">
+          <div class="set mode"><span class="lbl">MODE</span><div class="seg" id="set-mode"><button type="button" data-v="classic">CLASSIC</button><button type="button" data-v="council">COUNCIL</button></div></div>
           <div class="set"><span class="lbl">ROUNDS</span><div class="seg" id="set-rounds"></div></div>
           <div class="set"><span class="lbl">TIMER</span><div class="seg" id="set-timer"></div></div>
-          <label class="set check"><input type="checkbox" id="set-brawl" checked> <span>BRAWLS ON</span></label>
+          <label class="set check" id="set-brawl-row"><input type="checkbox" id="set-brawl" checked> <span>BRAWLS ON</span></label>
+          <p class="mode-note" id="mode-note"></p>
           <p class="set-lock" id="set-lock" hidden>&#128274; Only the host can change these.</p>
         </div>
       </div>
@@ -217,6 +219,42 @@
       </div>
     </div>
     <div class="overlay" id="mp-ready" hidden><div class="ready-box"><div class="ready-k" id="mp-ready-k">ROUND 1</div><div class="ready-p" id="mp-ready-p"></div><div class="ready-n" id="mp-ready-n">3</div></div></div>
+  </section>
+
+  <!-- ============ COUNCIL (one mage casts, the rest vote) ============ -->
+  <section class="screen play" id="s-council" hidden>
+    <div class="hud">
+      <div class="hud-l plaque"><span class="round-label" id="cn-round">ROUND 1 / 5</span><span class="pack-label" id="cn-pack"></span></div>
+      <div class="prompt-card" id="cn-prompt"><span class="prompt-text"></span></div>
+      <div class="hud-r plaque"><canvas class="hourglass" id="cn-glass" width="40" height="56" aria-hidden="true"></canvas><span class="time" id="cn-time">25</span></div>
+    </div>
+    <div class="arena council">
+      <aside class="sidebar panel dim" aria-label="The council"><div class="side-head"><span>THE COUNCIL</span><span id="cn-turn">TURN 1</span></div><ul class="mages compact cn-order" id="cn-order"></ul></aside>
+      <div class="cn-stage panel hot" id="cn-stage">
+        <div class="cn-spot">
+          <canvas class="cn-mage" id="cn-mage" width="128" height="128" aria-hidden="true"></canvas>
+          <div class="cn-who" id="cn-who"></div>
+          <div class="cn-status" id="cn-status" aria-live="polite"></div>
+        </div>
+        <form class="circle" id="cn-form" autocomplete="off" hidden>
+          <div class="runes" aria-hidden="true"></div>
+          <input class="cast-input" id="cn-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="cast ONE spell, press Enter" aria-label="Your answer">
+        </form>
+        <div class="cast-msg" id="cn-msg" aria-live="polite"></div>
+        <div class="cn-spell" id="cn-spell" hidden></div>
+        <div class="cn-vote" id="cn-vote" hidden>
+          <p class="cn-q">Have you heard of this one?</p>
+          <div class="row">
+            <button class="btn primary" type="button" id="cn-know">I KNOW IT</button>
+            <button class="btn pink" type="button" id="cn-dunno">NEVER HEARD OF IT</button>
+          </div>
+        </div>
+        <div class="cn-tally" id="cn-tally" hidden></div>
+        <div class="cn-result" id="cn-result" hidden></div>
+        <button class="btn small" type="button" id="cn-skip" hidden>NEXT &#9654;</button>
+      </div>
+    </div>
+    <div class="overlay" id="cn-ready" hidden><div class="ready-box"><div class="ready-k" id="cn-ready-k">ROUND 1</div><div class="ready-p" id="cn-ready-p"></div><p class="cn-ready-sub">Each mage casts one spell. The council votes: have they heard of it? The fewer who have, the rarer it is.</p><div class="ready-n" id="cn-ready-n">3</div></div></div>
   </section>
 
   <!-- ============ REVEAL ============ -->
@@ -276,6 +314,7 @@
         <li>Rare spells are more powerful: <span class="t0">Cantrip</span> &rarr; <span class="t1">Minor Hex</span> &rarr; <span class="t2">Enchantment</span> &rarr; <span class="t3">Ritual</span> &rarr; <span class="t4">Archmagic</span> &rarr; <span class="t5">One in a Brawlogy</span>. Aim for the weird, specific ones!</li>
         <li><b>Solo:</b> after each spell you can CAST it or RECAST for something rarer. Recasting costs mana, and you get 3 per round.</li>
         <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
+        <li><b>Council mode</b> (3+ mages): mages take turns casting one spell, and everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is. Nobody knows it? One in a Brawlogy.</li>
         <li>Pick a theme pack, pick a mode, and cast smart.</li>
       </ol>
       <div class="tier-table" id="tier-table"></div>

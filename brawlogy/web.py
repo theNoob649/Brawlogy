@@ -104,6 +104,7 @@ def client_config(room=None, action=None):
         "room": room, "action": action, "tiers": rarity.TIERS, "avatars": R.AVATARS,
         "packs": [p.public() for p in content.PACKS.values()],
         "rounds": list(R.ROUND_CHOICES), "timers": list(R.TIMER_CHOICES), "maxPlayers": R.MAX_PLAYERS,
+        "councilMin": R.COUNCIL_MIN,
     }
 
 

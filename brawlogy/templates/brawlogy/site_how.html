@@ -9,6 +9,7 @@
     <li>Rare spells are more powerful: <span class="t0">Cantrip</span> &rarr; <span class="t1">Minor Hex</span> &rarr; <span class="t2">Enchantment</span> &rarr; <span class="t3">Ritual</span> &rarr; <span class="t4">Archmagic</span> &rarr; <span class="t5">One in a Brawlogy</span>. Aim for the weird, specific ones!</li>
     <li><b>Solo:</b> after each spell you can CAST it or RECAST for something rarer. Recasting costs mana, and you get 3 per round.</li>
     <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
+    <li><b>Council mode</b> (3+ mages): take turns casting one spell while everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is.</li>
     <li>Pick a theme pack, pick a mode, and cast smart.</li>
   </ol>
 
@@ -27,11 +28,23 @@
   <p>Press <b>Enter</b> (or wait) to <b>CAST</b> it and bank the points. Press <b>R</b> to <b>RECAST</b>: the spell is dispelled, its points are gone, and you spend one mana orb to try something rarer. You start each round with 3 mana. If your next spell turns out weaker, that's a trade down, and the mana is still spent.</p>
 
   <h2>Multiplayer rooms</h2>
-  <p>One player presses <b>CREATE ROOM</b> and gets a 4-letter code and a QR code. Everyone else presses <b>JOIN ROOM</b>, types the code, picks a name and one of 24 mages. The host chooses the theme pack, 3/5/7/10 rounds, a 15/25/40 second timer and whether Brawls are on, then starts once at least two mages are in.</p>
+  <p>One player presses <b>CREATE ROOM</b> and gets a 4-letter code and a QR code. Everyone else presses <b>JOIN ROOM</b>, types the code, picks a name and one of 24 mages. Everyone votes for a theme pack. The host chooses the mode (Classic or Council), 3/5/7/10 rounds, a 15/25/40 second timer and whether Brawls are on, then starts once at least two mages are in (three for Council).</p>
   <p>Everyone gets the same prompt at the same time. Your spells stay sealed until the timer ends, then everybody's spells are revealed with their tiers.</p>
 
   <h2>The Brawl</h2>
   <p>If two or more mages cast the same spell, they're summoned to the dueling grounds for 15 seconds with a narrower prompt (shared "Pikachu" on "Name a Pokemon"? Now name Electric-type Pokemon). Whoever casts the most valid spells wins every point the shared spell was worth, from every duelist. Three or more is a free-for-all. A tied duel splits the pot. Everyone else watches the spells fly.</p>
+
+  <h2>Council mode</h2>
+  <p>For three or more mages. Each round, mages take turns casting <b>one</b> spell on the round's prompt, within the timer. A spell someone already cast this round doesn't count. Everyone else then votes: <b>I KNOW IT</b> or <b>NEVER HEARD OF IT</b>. The share who had never heard of it decides the tier:</p>
+  <ul class="steps">
+    <li>Everyone knew it: <span class="t0">Cantrip</span></li>
+    <li>Up to a quarter had never heard of it: <span class="t1">Minor Hex</span></li>
+    <li>Up to half: <span class="t2">Enchantment</span></li>
+    <li>Up to three quarters: <span class="t3">Ritual</span></li>
+    <li>More than that: <span class="t4">Archmagic</span></li>
+    <li>Nobody had heard of it: <span class="t5">One in a Brawlogy</span></li>
+  </ul>
+  <p>Votes are shown after each turn, so everyone can see who claimed to know what. If nobody votes, the spellbook's usual rarity decides. There are no Brawls in Council mode.</p>
 
   <h2>Achievements</h2>
   <p>Sixteen to find, from <b>Apprentice</b> (finish a solo round) to <b>Library of Alexandria</b> (cast 10,000 spells). One is a secret.</p>

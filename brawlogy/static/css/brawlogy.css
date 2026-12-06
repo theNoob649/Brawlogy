@@ -724,3 +724,48 @@ a.pack { color: var(--text); text-decoration: none; }
 .lost { display: grid; justify-items: center; gap: 22px; padding: 30px 0; min-height: 60vh; align-content: center; text-align: center; }
 .lost-box { display: grid; gap: 14px; justify-items: center; }
 .lost-box p { margin: 0; color: var(--dim); }
+
+/* ---------- Council mode ---------- */
+.set.mode { grid-column: 1 / -1; }
+.mode-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--dim); }
+.arena.council { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); }
+.cn-stage { display: grid; gap: 14px; justify-items: center; align-content: center; min-height: 360px; padding: 22px 18px; text-align: center; }
+.cn-spot { display: grid; justify-items: center; gap: 4px; }
+.cn-mage { width: clamp(80px, 12vw, 128px); height: clamp(80px, 12vw, 128px); image-rendering: pixelated; }
+.cn-who { font-family: var(--pixel); font-size: 14px; color: var(--pink); text-shadow: 0 2px 6px #000; }
+.cn-status { color: var(--dim); font-size: 14px; min-height: 18px; }
+.cn-spell { font-family: var(--pixel); font-size: clamp(16px, 3vw, 26px); line-height: 1.3; padding: 14px 22px; max-width: 100%; overflow-wrap: anywhere; border: 3px solid #e0b0ff; border-radius: 6px; background: rgba(14, 8, 22, .92); box-shadow: 0 0 26px rgba(178, 60, 255, .5); animation: pop .45s ease-out; }
+.cn-vote { display: grid; gap: 10px; justify-items: center; }
+.cn-vote .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.cn-vote .btn[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 2px; }
+.cn-vote .btn:disabled:not([aria-pressed="true"]) { opacity: .4; }
+.cn-q { margin: 0; font-weight: 700; }
+.cn-tally { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+.cn-tally canvas { width: 26px; height: 26px; image-rendering: pixelated; animation: pop .3s ease-out; }
+.cn-result { display: grid; gap: 8px; justify-items: center; }
+.cn-tier { font-family: var(--pixel); font-size: clamp(20px, 4vw, 34px); animation: pop .5s ease-out; text-shadow: 0 0 18px currentColor; }
+.cn-tier.t5 { text-shadow: none; }
+.cn-pts { font-family: var(--pixel); font-size: 16px; color: var(--good); animation: pop .5s ease-out .15s backwards; }
+.cn-why { margin: 0; color: var(--dim); }
+.cn-none { margin: 0; color: var(--faint); font-family: var(--pixel); font-size: 12px; }
+.cn-votes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; list-style: none; padding: 0; margin: 4px 0 0; }
+.cn-votes li { display: grid; justify-items: center; gap: 2px; animation: slide-in .35s ease-out backwards; }
+.cn-votes canvas { width: 40px; height: 40px; image-rendering: pixelated; }
+.cn-votes .vn { font-size: 12px; font-weight: 700; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-votes .vv { font-family: var(--pixel); font-size: 8px; }
+.cn-votes li.knew .vv { color: var(--dim); }
+.cn-votes li.new .vv { color: var(--pink); }
+.cn-order .mage { grid-template-columns: 30px minmax(0, 1fr) auto; animation: none; }
+.cn-order .mage.now { border-color: var(--pink); box-shadow: 0 0 12px rgba(255, 62, 181, .5); }
+.cn-order .res { display: grid; justify-items: end; gap: 2px; font-family: var(--pixel); font-size: 7px; text-align: right; }
+.cn-order .res b { font-size: 8px; color: var(--good); font-weight: 400; }
+.cn-order .res .faint { color: var(--faint); }
+.cn-order .res .pink { color: var(--pink); animation: blink 1s steps(2) infinite; }
+.cn-ready-sub { margin: 0; color: var(--dim); max-width: 520px; justify-self: center; }
+@media (max-width: 960px) {
+  .arena.council { grid-template-columns: 1fr; }
+  .cn-stage { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .cn-order .res span:not(.pink) { display: none; }  /* points only; the tier is on the stage */
+}

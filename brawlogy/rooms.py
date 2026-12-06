@@ -39,6 +39,27 @@ BRAWL_SECS = 15
 # answers that were cast in time.
 CHECK_GRACE_MS = int((judge.WAIT + 0.5) * 1000)
 PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
+# Phases where answers are being cast (and may wait on an AI check).
+CASTING = ("round", "brawl", "c_cast")
+
+# Council mode: one mage casts, the others vote on whether they know it.
+MODES = ("classic", "council")
+COUNCIL_MIN = 3
+COUNCIL_VOTE_SECS = 12
+COUNCIL_RESULT_SECS = 6
+
+
+def council_tier(unknown, voters):
+    """Tier from the share of voters who had never heard of the spell:
+    nobody -> Cantrip, up to 25% -> Minor Hex, up to 50% -> Enchantment,
+    up to 75% -> Ritual, more -> Archmagic, everyone -> One in a Brawlogy."""
+    share = unknown / voters
+    if share >= 1:
+        return 5
+    for tier, cap in ((0, 0), (1, .25), (2, .5), (3, .75)):
+        if share <= cap:
+            return tier
+    return 4
 TITLES = ["Archmage", "Mage", "Apprentice"]
 
 
@@ -78,7 +99,7 @@ class Room:
         self.lock = threading.RLock()
         self.players = {}
         self.host = None
-        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True}
+        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True, "mode": "classic"}
         self.votes = {}  # pid -> pack key the player wants ("random" allowed)
         self.phase = "lobby"
         self.ends = 0
@@ -89,6 +110,7 @@ class Room:
         self.reveal = None
         self.brawls = []
         self.brawl_i = -1
+        self.council = None       # Council mode: this round's turns (see next_turn)
         self.gains = {}
         self.mvp = None
         self.final = None
@@ -157,6 +179,10 @@ class Room:
                 self.closed = True
             elif self.phase not in ("lobby", "final") and len(self.players) < 2:
                 self.finish()
+            elif self.phase == "c_cast" and self.council["caster"] == pid:
+                self.end_cast()  # the caster left: their turn is over
+            elif self.phase == "c_vote":
+                self.votes_in()
             self.bump()
 
     def tally_pack(self):
@@ -205,14 +231,23 @@ class Room:
                 for pid in gone:
                     self.remove(pid)
             if self.ends and now_ms() >= self.ends:
-                if self.checking and self.phase in ("round", "brawl") and now_ms() < self.ends + CHECK_GRACE_MS:
+                if self.checking and self.phase in CASTING and now_ms() < self.ends + CHECK_GRACE_MS:
                     return  # answers cast in time are still being checked
                 self.advance()
 
     def advance(self):
         ph = self.phase
         if ph == "countdown":
-            self.set_phase("round", self.settings["timer"])
+            if self.council:
+                self.next_turn()
+            else:
+                self.set_phase("round", self.settings["timer"])
+        elif ph == "c_cast":
+            self.end_cast()  # time ran out with nothing cast
+        elif ph == "c_vote":
+            self.resolve_vote()
+        elif ph == "c_result":
+            self.next_turn()
         elif ph == "round":
             self.resolve_round()
             self.set_phase("reveal", PHASE_SECS["reveal"] + min(6, 0.25 * len(self.players)))
@@ -254,7 +289,95 @@ class Room:
         self.reveal, self.brawls, self.brawl_i, self.gains, self.mvp = None, [], -1, {}, None
         for p in self.players.values():
             p.spells, p.keys, p.gain = [], set(), 0
+        self.council = None
+        if self.settings["mode"] == "council":
+            # Everyone casts once per round; who goes first rotates.
+            order = [p.id for p in sorted(self.players.values(), key=lambda p: p.joined)]
+            k = (self.round - 1) % len(order)
+            self.council = {"order": order[k:] + order[:k], "i": -1, "caster": None, "spell": None,
+                            "voters": [], "votes": {}, "result": None, "done": [], "used": {}}
         self.set_phase("countdown", PHASE_SECS["countdown"])
+
+    # ---------------- Council mode ----------------
+    def next_turn(self):
+        """The next mage in the order casts; after the last one, scores."""
+        c = self.council
+        while True:
+            c["i"] += 1
+            if c["i"] >= len(c["order"]):
+                self.scores()
+                return
+            p = self.players.get(c["order"][c["i"]])
+            if p and p.online():
+                break
+        c.update(caster=p.id, spell=None, voters=[], votes={}, result=None)
+        self.set_phase("c_cast", self.settings["timer"])
+        self.event("turn", pid=p.id)
+
+    def end_cast(self):
+        """The caster's time ran out (or they left) without a spell."""
+        c = self.council
+        c["result"] = {"caster": c["caster"], "spell": None, "tier": None, "points": 0,
+                       "votes": [], "unknown": 0, "voted": 0, "how": "none"}
+        c["done"].append(c["result"])
+        self.set_phase("c_result", COUNCIL_RESULT_SECS)
+
+    def votes_in(self):
+        """Once every voter still here has voted, close the vote right away
+        (after a beat, so the last vote shows)."""
+        c = self.council
+        waiting = [pid for pid in c["voters"] if pid in self.players and self.players[pid].online()
+                   and pid not in c["votes"]]
+        if not waiting and self.phase == "c_vote":
+            self.ends = min(self.ends, now_ms() + 700)
+            self.bump()
+
+    def resolve_vote(self):
+        c = self.council
+        spell = c["spell"]
+        votes = dict(c["votes"])
+        unknown = sum(1 for knew in votes.values() if not knew)
+        a = self.prompt.by_key.get(spell["key"])
+        if votes:
+            tier, how = council_tier(unknown, len(votes)), "council"
+        else:  # nobody voted: the spellbook's rarity decides
+            tier, how = (rarity.spell(self.prompt, a)[0] if a else 0), "spellbook"
+        points = rarity.TIERS[tier]["points"]
+        caster = self.players.get(c["caster"])
+        if caster:
+            caster.gain += points
+            caster.best_tier = max(caster.best_tier, tier)
+        if a:
+            rarity.store.record(self.prompt, [a.key])
+        c["result"] = {"caster": c["caster"], "spell": spell["name"], "tier": tier, "points": points,
+                       "votes": [[pid, knew] for pid, knew in votes.items()], "unknown": unknown,
+                       "voted": len(votes), "how": how}
+        c["done"].append(c["result"])
+        self.set_phase("c_result", COUNCIL_RESULT_SECS)
+        self.event("verdict", pid=c["caster"], tier=tier)
+
+    def council_cast(self, p, text):
+        c = self.council
+        if p.id != c["caster"] or c["spell"]:
+            return {"ok": False, "reason": "closed", "council": True}
+        a, corrected = self.prompt.match(text)
+        if not a:
+            return {"ok": False, "reason": "not-accepted", "text": text, "council": True,
+                    "why": judge.reason(self.prompt, text)}
+        if a.key in c["used"]:
+            who = self.players.get(c["used"][a.key])
+            return {"ok": False, "reason": "already", "name": a.name, "council": True,
+                    "by": who.name if who else "a mage who left"}
+        c["used"][a.key] = p.id
+        c["spell"] = {"key": a.key, "name": a.name}
+        c["voters"] = [q.id for q in self.online_players() if q.id != p.id]
+        c["votes"] = {}
+        self.event("ccast", pid=p.id, name=a.name)
+        if c["voters"]:
+            self.set_phase("c_vote", COUNCIL_VOTE_SECS)
+        else:
+            self.resolve_vote()
+        return {"ok": True, "name": a.name, "corrected": corrected, "council": True}
 
     def resolve_round(self):
         prompt = self.prompt
@@ -370,6 +493,7 @@ class Room:
         for p in self.players.values():
             p.score, p.spells, p.keys, p.gain = 0, [], set(), 0
         self.round, self.prompt, self.reveal, self.brawls, self.final = 0, None, None, [], None
+        self.council = None
         self.set_phase("lobby")
 
     # ---------------- player actions ----------------
@@ -379,12 +503,15 @@ class Room:
         text = str(text or "").strip()[:48]
         if not text:
             return {"ok": False, "reason": "empty"}
-        if at and self.ends and at > self.ends and self.phase in ("round", "brawl"):
-            return {"ok": False, "reason": "closed", "brawl": self.phase == "brawl"}
+        if at and self.ends and at > self.ends and self.phase in CASTING:
+            return {"ok": False, "reason": "closed", "brawl": self.phase == "brawl",
+                    "council": self.phase == "c_cast"}
         t = time.time()
         if len(p.cast_times) >= 10 and t - p.cast_times[0] < 2:
             return {"ok": False, "reason": "slow down"}
         p.cast_times.append(t)
+        if self.phase == "c_cast":
+            return self.council_cast(p, text)
         if self.phase == "round":
             a, corrected = self.prompt.match(text)
             if not a:
@@ -421,7 +548,9 @@ class Room:
             return None
         text = str(msg.get("text") or "").strip()[:48]
         b = self.brawl
-        prompt = (self.prompt if self.phase == "round"
+        c = self.council
+        mine = self.phase == "c_cast" and c and c["caster"] == p.id and not c["spell"]
+        prompt = (self.prompt if self.phase == "round" or mine
                   else b["prompt"] if self.phase == "brawl" and b and p.id in b["duelists"] else None)
         spam = len(p.cast_times) >= 10 and time.time() - p.cast_times[0] < 2
         if not prompt or not text or spam or prompt.match(text)[0] or not judge.would_ask(prompt, text):
@@ -441,7 +570,7 @@ class Room:
             prompt = self.check_prompt(p, msg)
             if prompt:
                 with self.lock:
-                    counted = bool(self.phase in ("round", "brawl") and self.ends and at < self.ends)
+                    counted = bool(self.phase in CASTING and self.ends and at < self.ends)
                     self.checking += counted
                 try:
                     judge.check(prompt, str(msg.get("text") or "").strip()[:48])
@@ -479,14 +608,26 @@ class Room:
                     s["timer"] = msg["timer"]
                 if isinstance(msg.get("brawl"), bool):
                     s["brawl"] = msg["brawl"]
+                if msg.get("mode") in MODES:
+                    s["mode"] = msg["mode"]
                 self.bump()
                 return None
             if t == "start" and is_host and self.phase == "lobby":
                 if len(self.online_players()) < 2:
                     return {"t": "error", "error": "You need at least 2 mages to start."}
+                if self.settings["mode"] == "council" and len(self.online_players()) < COUNCIL_MIN:
+                    return {"t": "error", "error": f"The Council needs at least {COUNCIL_MIN} mages."}
                 self.start()
                 return None
-            if t == "skip" and is_host and self.phase in ("countdown", "reveal", "brawl_intro", "brawl_end", "scores"):
+            if t == "cvote" and self.phase == "c_vote":
+                c = self.council
+                if p.id in c["voters"] and p.id not in c["votes"]:
+                    c["votes"][p.id] = bool(msg.get("know"))
+                    self.bump()
+                    self.votes_in()
+                return None
+            if t == "skip" and is_host and self.phase in ("countdown", "reveal", "brawl_intro", "brawl_end",
+                                                          "scores", "c_result"):
                 self.advance()
                 return None
             if t == "again" and is_host and self.phase == "final":
@@ -539,6 +680,20 @@ class Room:
                     "counts": b["counts"], "winners": b["winners"], "share": b["share"],
                     "mine": b["mine"].get(pid, []) if pid in b["duelists"] else None,
                 }
+            c = self.council
+            if c and self.phase in ("countdown", "c_cast", "c_vote", "c_result", "scores"):
+                cs = {"order": c["order"], "turn": c["i"], "caster": c["caster"], "done": c["done"],
+                      "secs": {"c_cast": self.settings["timer"], "c_vote": COUNCIL_VOTE_SECS,
+                               "c_result": COUNCIL_RESULT_SECS}.get(self.phase, 0)}
+                if c["spell"] and self.phase in ("c_vote", "c_result"):
+                    cs["spell"] = c["spell"]["name"]
+                if self.phase == "c_vote":
+                    cs["voters"] = c["voters"]
+                    cs["voted"] = list(c["votes"])
+                    cs["myVote"] = c["votes"].get(pid)
+                if self.phase == "c_result":
+                    cs["result"] = c["result"]
+                s["council"] = cs
             if self.phase == "scores":
                 s["gains"], s["mvp"] = self.gains, self.mvp
             if self.phase == "final":

@@ -61,7 +61,7 @@
   // ------------------------------------------------------------------
   const prefs = Object.assign({
     music: true, sound: true, mana: 3, pack: "classics", name: "", avatar: (Math.random() * Sprites.COUNT) | 0, tutorial: false,
-    room: { pack: "classics", rounds: 5, timer: 25, brawl: true },
+    room: { pack: "classics", rounds: 5, timer: 25, brawl: true, mode: "classic" },
   }, store.get("brawlogy:prefs", {}));
   function savePrefs() { store.set("brawlogy:prefs", prefs); }
   if (!prefs.name) {
@@ -172,7 +172,7 @@
   // ------------------------------------------------------------------
   // Screens + music
   // ------------------------------------------------------------------
-  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-reveal", "s-brawl", "s-scores", "s-final"];
+  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-council", "s-reveal", "s-brawl", "s-scores", "s-final"];
   let screen = "s-menu";
   let acted = false;
   function show(id) {
@@ -212,7 +212,7 @@
     Scene.mood(id === "s-brawl" ? "storm" : id === "s-final" ? "gold" : "calm");
     let tint = "#B23CFF";
     if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
-    else if ((id === "s-mp" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
+    else if ((id === "s-mp" || id === "s-council" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
     else if (id === "s-brawl") tint = "#FF3EB5";
     else if (id === "s-final") tint = "#FFD447";
     Scene.tint(tint);
@@ -955,13 +955,15 @@
   function castSent(text) {
     const id = ++mp.castId;
     send({ t: "cast", text, id });
-    const px = mp.st && mp.st.phase === "brawl" ? "br" : "mp";
+    const px = !mp.st ? "mp" : mp.st.phase === "brawl" ? "br" : mp.st.phase === "c_cast" ? "cn" : "mp";
     clearTimeout(mp.slowCast);
     mp.slowCast = setTimeout(() => { if (mp.castId === id) msg(px, `Checking "${text}" in the spellbook...`, ""); }, 350);
   }
   function onCastReply(m) {
     clearTimeout(mp.slowCast);
-    const px = m.brawl ? "br" : "mp";
+    const px = m.brawl ? "br" : m.council ? "cn" : "mp";
+    if (m.council && m.ok) { msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good"); Sfx.play("cast", 2); return; }
+    if (m.council && m.reason === "already") { msg(px, `${m.by || "Someone"} already cast ${m.name} this round.`, "bad"); Sfx.play("already"); return; }
     if (m.ok) {
       msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good");
       if (m.brawl) {
@@ -983,7 +985,7 @@
     const feed = s.feed || [];
     if (mp.feedN < 0) mp.feedN = feed.length ? feed[feed.length - 1].n : 0;
     else feed.forEach((ev) => { if (ev.n > mp.feedN) { mp.feedN = ev.n; onEvent(ev, s); } });
-    const key = [s.games, s.phase, s.round, s.brawl ? s.brawl.i : ""].join(":");
+    const key = [s.games, s.phase, s.round, s.brawl ? s.brawl.i : "", s.council ? s.council.turn : ""].join(":");
     if (key !== mp.phaseKey) {
       mp.phaseKey = key;
       enterPhase(s, prev);
@@ -1010,10 +1012,22 @@
         if (isHost && mp.created === s.code && !mp.applied) {
           mp.applied = true;
           const r = prefs.room;
-          send({ t: "settings", pack: r.pack, rounds: r.rounds, timer: r.timer, brawl: r.brawl });
+          send({ t: "settings", pack: r.pack, rounds: r.rounds, timer: r.timer, brawl: r.brawl, mode: r.mode || "classic" });
         }
         break;
       case "countdown":
+        if (s.council) {
+          setupCouncil(s);
+          show("s-council");
+          $("#cn-ready").hidden = false;
+          $("#cn-ready-k").textContent = `ROUND ${s.round} OF ${s.settings.rounds}`;
+          $("#cn-ready-p").textContent = s.prompt ? s.prompt.text : "";
+          $("#cn-ready-n").textContent = "";
+          mp.lastSec = null;
+          Sfx.play(s.round === 1 ? "start" : "reveal");
+          if (s.round === 1) onGameStart(s);
+          break;
+        }
         setupRound(s);
         show("s-mp");
         $("#mp-ready").hidden = false;
@@ -1032,6 +1046,15 @@
         $("#mp-input").disabled = false;
         $("#mp-input").focus({ preventScroll: true });
         mp.lastSec = null;
+        break;
+      case "c_cast":
+      case "c_vote":
+      case "c_result":
+        if (screen !== "s-council") setupCouncil(s);
+        show("s-council");
+        $("#cn-ready").hidden = true;
+        mp.lastSec = null;
+        enterCouncilPhase(s);
         break;
       case "reveal":
         $("#mp-input").disabled = true;
@@ -1076,7 +1099,9 @@
       renderMine(s);
     }
     if (s.phase.indexOf("brawl") === 0 && s.brawl) renderBrawl(s);
+    if (s.council && screen === "s-council") renderCouncil(s);
     $("#rv-skip").hidden = !isHost;
+    $("#cn-skip").hidden = !isHost || s.phase !== "c_result";
     $("#sc-skip").hidden = !isHost;
     $("#fn-again").hidden = !isHost;
     $("#fn-hint").textContent = isHost ? "Play again keeps everyone in this room. You can change the pack first." : "Waiting for the host to start another game...";
@@ -1107,7 +1132,15 @@
     seg($("#set-rounds"), CFG.rounds || [3, 5, 7, 10], "rounds", "");
     seg($("#set-timer"), CFG.timers || [15, 25, 40], "timer", "s");
     $("#set-brawl").addEventListener("change", (e) => pushSettings({ brawl: e.target.checked }));
+    $("#set-mode").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b) pushSettings({ mode: b.dataset.v });
+    });
   }
+  const MODE_NOTES = {
+    classic: "Classic: everyone casts at once. Rarity comes from every mage who ever played.",
+    council: "Council: mages take turns casting one spell, and the rest vote on whether they know it. The fewer who know it, the rarer it is.",
+  };
   function pushSettings(change) {
     Object.assign(prefs.room, change);
     savePrefs();
@@ -1187,15 +1220,20 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $$("#set-rounds button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.rounds)));
     $$("#set-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.timer)));
     $("#set-brawl").checked = !!s.settings.brawl;
+    const council = s.settings.mode === "council";
+    $$("#set-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === (s.settings.mode || "classic"))));
+    $("#set-brawl-row").hidden = council;
+    $("#mode-note").textContent = MODE_NOTES[council ? "council" : "classic"];
     paintVotes(s);
     renderPlayers(s, $("#lb-players"), false);
     const online = s.players.filter((p) => p.online).length;
     $("#lb-count").textContent = `${s.players.length} / ${CFG.maxPlayers || 20}`;
     const start = $("#lb-start");
     start.hidden = !isHost;
-    start.disabled = online < 2;
+    const need = council ? (CFG.councilMin || 3) : 2;
+    start.disabled = online < need;
     $("#lb-hint").textContent = isHost
-      ? (online < 2 ? "Share the code. You need at least 2 mages to start." : `${online} mages ready. Start when you like!`)
+      ? (online < need ? `Share the code. ${council ? "The Council needs" : "You need"} at least ${need} mages to start.` : `${online} mages ready. Start when you like!`)
       : "The host starts the game.";
   }
   function renderPlayers(s, ul, compact) {
@@ -1267,6 +1305,180 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     if (/^jinxed$/i.test(text)) unlock("secret");
     castSent(text);
   });
+
+  // ---------------- council: one mage casts, the rest vote ----------------
+  function setupCouncil(s) {
+    $("#s-council").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
+    $("#cn-round").textContent = `ROUND ${s.round} / ${s.settings.rounds}`;
+    $("#cn-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $(".prompt-text", $("#cn-prompt")).textContent = s.prompt ? s.prompt.text : "";
+    $("#cn-order").dataset.sig = "";
+    msg("cn", "");
+  }
+  function enterCouncilPhase(s) {
+    const c = s.council;
+    const me = c.caster === s.you;
+    const inp = $("#cn-input");
+    $("#cn-form").hidden = !(s.phase === "c_cast" && me);
+    inp.disabled = !(s.phase === "c_cast" && me);
+    $("#cn-vote").hidden = true;
+    $("#cn-spell").hidden = s.phase === "c_cast";
+    $("#cn-result").hidden = s.phase !== "c_result";
+    $("#cn-tally").hidden = s.phase !== "c_vote";
+    mp.cnVoted = null;
+    if (s.phase === "c_cast") {
+      msg("cn", "");
+      inp.value = "";
+      if (me) { inp.focus({ preventScroll: true }); Sfx.play("countdown", 0); toastTurn(); }
+      else Sfx.play("weave");
+    } else if (s.phase === "c_vote") {
+      msg("cn", "");
+      const sp = $("#cn-spell");
+      sp.textContent = c.spell || "";
+      sp.style.animation = "none"; void sp.offsetWidth; sp.style.animation = "";
+      Sfx.play("weave");
+    } else if (s.phase === "c_result") {
+      showVerdict(s);
+    }
+  }
+  function toastTurn() {
+    const f = $("#cn-stage");
+    FX.burst(FX.center(f).x, FX.center(f).y - 60, ["#B23CFF", "#FF3EB5", "#fff"], 18, { speed: 160 });
+  }
+  function councilStatus(s) {
+    const c = s.council;
+    const me = c.caster === s.you;
+    if (s.phase === "c_cast") return me ? "YOUR TURN! Cast ONE spell. Make it one they won't know." : "is casting a spell...";
+    if (s.phase === "c_vote") {
+      if (me) return "The council is voting on your spell...";
+      if ((c.voters || []).indexOf(s.you) < 0) return `cast this. You're watching this vote.`;
+      return "cast this spell.";
+    }
+    if (s.phase === "c_result") {
+      const r = c.result || {};
+      if (!r.spell) return c.caster ? `didn't cast a spell in time.` : "";
+      return "cast";
+    }
+    return "";
+  }
+  function renderCouncil(s) {
+    const c = s.council;
+    if (!c) return;
+    const caster = player(s, c.caster);
+    $("#cn-who").textContent = c.caster ? (c.caster === s.you ? "YOU" : caster.name.toUpperCase()) : "";
+    $("#cn-status").textContent = councilStatus(s);
+    $("#cn-turn").textContent = c.turn >= 0 ? `TURN ${Math.min(c.turn + 1, c.order.length)} / ${c.order.length}` : "";
+    // the turn order, with what each mage has scored this round
+    const done = {};
+    (c.done || []).forEach((r) => { done[r.caster] = r; });
+    const ul = $("#cn-order");
+    const sig = JSON.stringify([c.order, c.caster, s.phase, (c.done || []).length, s.players.map((p) => [p.id, p.online, p.avatar])]);
+    if (ul.dataset.sig !== sig) {
+      ul.dataset.sig = sig;
+      ul.innerHTML = "";
+      c.order.forEach((pid) => {
+        const p = player(s, pid);
+        const r = done[pid];
+        const now = pid === c.caster && s.phase !== "c_result";
+        const li = el("li", "mage" + (pid === s.you ? " me" : "") + (now ? " now" : "") + (r ? " done" : "") + (p.online === false ? " off" : ""));
+        li.appendChild(avatarCanvas(p.avatar, 64));
+        li.appendChild(el("span", "nm", esc(p.name)));
+        let right = "";
+        if (r && r.spell) right = `<span class="t${r.tier}">${esc(tierName(r.tier).toUpperCase())}</span><b>+${fmt(r.points)}</b>`;
+        else if (r) right = `<span class="faint">NO SPELL</span>`;
+        else if (now) right = `<span class="pink">${s.phase === "c_vote" ? "VOTING" : "CASTING"}</span>`;
+        li.appendChild(el("span", "res", right));
+        if (r && r.spell) li.title = `${p.name}: ${r.spell}`;
+        ul.appendChild(li);
+      });
+    }
+    if (s.phase === "c_vote") {
+      const voters = c.voters || [];
+      const iVote = voters.indexOf(s.you) >= 0;
+      const mine = c.myVote != null ? c.myVote : mp.cnVoted;
+      $("#cn-vote").hidden = !iVote;
+      $("#cn-know").setAttribute("aria-pressed", String(mine === true));
+      $("#cn-dunno").setAttribute("aria-pressed", String(mine === false));
+      $("#cn-know").disabled = $("#cn-dunno").disabled = mine != null;
+      const tally = $("#cn-tally");
+      const voted = c.voted || [];
+      const tsig = voted.join(",") + "/" + voters.length;
+      if (tally.dataset.sig !== tsig) {
+        tally.dataset.sig = tsig;
+        tally.innerHTML = "";
+        tally.appendChild(el("span", null, `${voted.length} of ${voters.length} voted`));
+        voted.forEach((pid) => tally.appendChild(avatarCanvas(player(s, pid).avatar, 32)));
+      }
+    }
+  }
+  function showVerdict(s) {
+    const r = s.council.result || {};
+    const box = $("#cn-result");
+    box.innerHTML = "";
+    const sp = $("#cn-spell");
+    sp.hidden = !r.spell;
+    sp.textContent = r.spell || "";
+    if (!r.spell) {
+      box.appendChild(el("p", "cn-none", "No spell this turn."));
+      Sfx.play("fizzle");
+      return;
+    }
+    const tier = el("div", "cn-tier t" + r.tier, esc(tierName(r.tier).toUpperCase()));
+    box.appendChild(tier);
+    box.appendChild(el("div", "cn-pts", "+" + fmt(r.points)));
+    let why;
+    if (r.how === "spellbook") why = "Nobody voted, so the spellbook decided.";
+    else if (!r.unknown) why = `Everyone on the council knew it (${r.voted} of ${r.voted}).`;
+    else if (r.unknown === r.voted) why = `Nobody on the council had heard of it (${r.voted} of ${r.voted})!`;
+    else why = `${r.unknown} of ${r.voted} had never heard of it.`;
+    box.appendChild(el("p", "cn-why", esc(why)));
+    const ul = el("ul", "cn-votes");
+    (r.votes || []).forEach(([pid, knew]) => {
+      const li = el("li", knew ? "knew" : "new");
+      li.appendChild(avatarCanvas(player(s, pid).avatar, 64));
+      li.appendChild(el("span", "vn", esc(player(s, pid).name)));
+      li.appendChild(el("span", "vv", knew ? "KNEW IT" : "NEVER HEARD"));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    setTimeout(() => {
+      const c = FX.center(tier);
+      FX.burst(c.x, c.y, r.tier >= 5 ? Sprites.PRISM : [tierColor(r.tier), "#fff"], 10 + r.tier * 8, { speed: 170 + r.tier * 40 });
+      if (r.tier >= 4) FX.shake();
+      if (r.tier >= 5) FX.confetti(90, Sprites.PRISM);
+    }, 120);
+    Sfx.play("cast", r.tier);
+    flip = { at: performance.now(), color: tierColor(r.tier) };
+    recordCouncilSpell(s, r);
+  }
+  function recordCouncilSpell(s, r) {
+    if (r.caster !== s.you || !r.spell || !once(`${s.code}:${s.games}:${s.round}:${s.council.turn}:cn`)) return;
+    save.spells += 1;
+    save.topTier = Math.max(save.topTier, r.tier);
+    if (r.tier >= 5) save.ones += 1;
+    if (s.prompt) save.plays[s.prompt.pack] = (save.plays[s.prompt.pack] || 0) + 1;
+    persist();
+    checkAch();
+  }
+  $("#cn-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = $("#cn-input");
+    const text = inp.value.trim();
+    if (!text || !mp.st || mp.st.phase !== "c_cast" || !mp.st.council || mp.st.council.caster !== mp.st.you) return;
+    inp.value = "";
+    if (/^jinxed$/i.test(text)) unlock("secret");
+    castSent(text);
+  });
+  function councilVote(know) {
+    if (!mp.st || mp.st.phase !== "c_vote" || mp.cnVoted != null) return;
+    mp.cnVoted = know;
+    Sfx.play("click");
+    send({ t: "cvote", know });
+    renderCouncil(mp.st);
+  }
+  $("#cn-know").addEventListener("click", () => councilVote(true));
+  $("#cn-dunno").addEventListener("click", () => councilVote(false));
+  $("#cn-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
 
   // ---------------- reveal ----------------
   function renderReveal(s) {
@@ -1608,7 +1820,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   });
   $("#so-cast").addEventListener("click", () => castWeave());
   $("#so-recast").addEventListener("click", () => recastWeave());
-  ["#so-input", "#mp-input", "#br-input"].forEach((sel) => {
+  ["#so-input", "#mp-input", "#br-input", "#cn-input"].forEach((sel) => {
     const inp = $(sel);
     inp.addEventListener("input", () => {
       Sfx.play("type");
@@ -1696,6 +1908,30 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       const [fk, fc] = grimoireFlip(t);
       if (fc) restColor = fc;
       Sprites.grimoire($("#mp-grimoire"), t, fk, fc || restColor);
+    }
+    if (screen === "s-council" && s.council) {
+      if (s.phase === "countdown") {
+        const n = Math.ceil(left / 1000);
+        if (n !== mp.lastSec && n > 0 && n <= 3) { mp.lastSec = n; const ne = $("#cn-ready-n"); ne.textContent = n; ne.style.animation = "none"; void ne.offsetWidth; ne.style.animation = ""; Sfx.play("countdown", n); }
+      } else {
+        const total = (s.council.secs || 1) * 1000;
+        const secs = s.phase === "c_result" ? 0 : Math.ceil(left / 1000);
+        if (secs !== mp.lastSec) {
+          mp.lastSec = secs;
+          const te = $("#cn-time");
+          te.textContent = s.phase === "c_result" ? "-" : secs;
+          te.classList.toggle("low", s.phase !== "c_result" && secs <= 5);
+          if (s.phase !== "c_result" && secs > 0 && secs <= 5) Sfx.play("tick", true);
+        }
+        Sprites.hourglass($("#cn-glass"), s.phase === "c_result" ? 0 : left / total, t, s.prompt && s.prompt.color);
+      }
+      const caster = s.council.caster ? player(s, s.council.caster) : null;
+      const mc = $("#cn-mage");
+      if (caster) {
+        const pose = s.phase === "c_result" && s.council.result && s.council.result.tier >= 3 ? 2 : s.phase === "c_cast" ? 1 : 0;
+        Sprites.animatedAvatar(mc, caster.avatar, pose, t);
+      }
+      mc.style.visibility = caster ? "visible" : "hidden";
     }
     if (screen === "s-brawl" && s.brawl) {
       const bar = $("#br-bar");
