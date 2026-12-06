@@ -173,7 +173,7 @@ def solo_check():
     if not a and not limited("solo-judge", 80, 600):
         a, corrected = judge.check(prompt, text)
     if not a:
-        return ok(valid=False, text=text)
+        return ok(valid=False, text=text, why=judge.reason(prompt, text))
     t, _pts, _share = rarity.spell(prompt, a)
     return ok(valid=True, key=a.key, name=a.name, corrected=corrected, hint=_hint(b.get("token"), a.key, t))
 

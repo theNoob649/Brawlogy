@@ -153,8 +153,8 @@
     void c.offsetWidth;
     c.classList.add("shake");
   }
-  function fizzle(px, text) {
-    msg(px, `"${text}" fizzled. Not accepted.`, "bad");
+  function fizzle(px, text, why) {
+    msg(px, why ? `Fizzled: ${why}` : `"${text}" fizzled. Not accepted.`, "bad");
     shakeCircle(px);
     Sfx.play("fizzle");
   }
@@ -513,6 +513,7 @@
     }
     d.appendChild(el("span", "ct", right));
     if (c.pct != null && !c.fizzle) d.title = `${c.name}: ${c.pct}% of mages cast this`;
+    if (c.fizzle && c.why) d.title = c.why;
     return d;
   }
   function countCards(wrap) {
@@ -552,8 +553,8 @@
     if (round !== cur || round.ended) return;
     if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
     if (!r.valid) {
-      fizzle("so", text);
-      const c = { name: text, fizzle: true };
+      fizzle("so", text, r.why);
+      const c = { name: text, fizzle: true, why: r.why };
       round.cards.push(c);
       addCard($("#so-cards"), c);
       return;
@@ -958,7 +959,7 @@
         Sfx.play("cast", 1);
         flip = { at: performance.now(), color: "#B23CFF" };
       }
-    } else if (m.reason === "not-accepted") fizzle(px, m.text || "That");
+    } else if (m.reason === "not-accepted") fizzle(px, m.text || "That", m.why);
     else if (m.reason === "already") { msg(px, `You already cast ${m.name}.`, "bad"); Sfx.play("already"); }
     else if (m.reason === "slow down") msg(px, "Whoa, slow down a little!", "bad");
   }

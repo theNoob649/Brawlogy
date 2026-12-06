@@ -53,6 +53,7 @@ A typo is only forgiven when it is close to exactly one answer and isn't itself 
 
 The lists can't hold every right answer, so an answer that matches nothing is sent to Claude (`claude-haiku-5-5`, low effort, structured output) to judge whether it fits the prompt. An accepted answer joins the prompt's list at tier line 5 (rare) and is scored like any other; once players start giving it, real counts take over. Every verdict, yes or no, is cached in memory and in the `bl_judged` table, so each answer is judged once per prompt.
 
+- When an answer fizzles, the player gets one short line on why: the AI's own reason ("Breaking Bad is a drama, not a sitcom."), or, without it, one worked out from the lists ("Texas is a US state, but not a country.", "So close! Check the spelling."). Only the player who cast it sees it.
 - Off unless `ANTHROPIC_API_KEY` is set (or when `BRAWLOGY_JUDGE=off`). Without it, unlisted answers are simply wrong, as before.
 - Not used on prompts marked `= complete` (countries, US states, Pokemon starters, and so on), or for answers shorter than 2 characters.
 - Limits: `BRAWLOGY_JUDGE_PER_HOUR` checks per hour for the whole server (default 1500), 80 per 10 minutes per player in solo, and none for a player spamming casts in a room. Past a limit an unlisted answer is just wrong.

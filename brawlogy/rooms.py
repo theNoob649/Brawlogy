@@ -377,7 +377,7 @@ class Room:
             if not a:
                 p.spells.append({"text": text, "key": None, "name": text, "ok": False, "corrected": False})
                 self.bump()
-                return {"ok": False, "reason": "not-accepted", "text": text}
+                return {"ok": False, "reason": "not-accepted", "text": text, "why": judge.reason(self.prompt, text)}
             if a.key in p.keys:
                 return {"ok": False, "reason": "already", "name": a.name}
             p.keys.add(a.key)
@@ -388,7 +388,8 @@ class Room:
         if self.phase == "brawl" and b and p.id in b["duelists"]:
             a, corrected = b["prompt"].match(text)
             if not a:
-                return {"ok": False, "reason": "not-accepted", "text": text, "brawl": True}
+                return {"ok": False, "reason": "not-accepted", "text": text, "brawl": True,
+                        "why": judge.reason(b["prompt"], text)}
             if a.key in b["cast"][p.id]:
                 return {"ok": False, "reason": "already", "name": a.name, "brawl": True}
             b["cast"][p.id].add(a.key)
