@@ -11,6 +11,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 5: scandium, vanadium, gallium, germanium, selenium, rubidium, yttrium, zirconium, niobium, molybdenum, technetium, ruthenium, rhodium, palladium, cadmium, indium, antimony, tellurium, lanthanum, cerium, neodymium, promethium, europium, gadolinium, hafnium, tantalum, rhenium, osmium, iridium, thallium, bismuth, astatine, actinium, thorium, protactinium, neptunium, americium, curium, berkelium, fermium, mendelevium, nobelium, lawrencium, oganesson, tennessine, nihonium, moscovium, livermorium, flerovium, copernicium
 6: praseodymium, samarium, terbium, dysprosium, holmium, erbium, thulium, ytterbium, lutetium, rutherfordium, dubnium, seaborgium, bohrium, hassium, meitnerium, darmstadtium, roentgenium
 + Name a noble gas
+= complete
 
 ? Name something in the solar system
 1: sun, earth, moon, mars, jupiter
@@ -52,6 +53,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 4: canis minor, auriga, bootes, corona borealis, hydra, cetus, eridanus, lepus, monoceros, carina, vela, puppis, delphinus, sagitta, vulpecula, lacerta, camelopardalis, lynx, leo minor, coma berenices, corvus, crater, triangulum, phoenix, grus, tucana, pavo, ara, lupus
 5: antlia, apus, caelum, chamaeleon, circinus, columba, corona australis, dorado, equuleus, fornax, horologium, hydrus, indus, mensa, microscopium, musca, norma, octans, pictor, piscis austrinus, pyxis, reticulum, sculptor, scutum, serpens, sextans, telescopium, triangulum australe, volans, canes venatici
 6: argo navis, quadrans muralis, antinous, felis, noctua, rangifer, sceptrum brandenburgicum, taurus poniatovii, turdus solitarius, machina electrica, officina typographica, globus aerostaticus, telescopium herschelii, psalterium georgii, cerberus, gallus, apis, robur carolinum
+= complete
 
 ? Name a gas
 1: oxygen, carbon dioxide|co2, hydrogen, nitrogen
@@ -90,6 +92,7 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 1: helium, neon, argon
 2: krypton, xenon, radon
 3: oganesson
+= complete
 
 ! Name a metal
 1: gold, silver, iron, copper
@@ -130,3 +133,55 @@ blurb: Elements, planets, organs, dinosaurs and scientists.
 4: mammatus, lenticular, shelf cloud, wall cloud, funnel cloud, mushroom cloud, anvil cloud, rain cloud|storm cloud
 5: noctilucent, nacreous|polar stratospheric, pileus, arcus, roll cloud, asperitas, kelvin-helmholtz|fluctus, pyrocumulus, fractus, castellanus, floccus, undulatus, velum, virga, morning glory cloud
 6: cavum|fallstreak hole|hole punch cloud, murus, tuba, incus, praecipitatio, pannus, flumen, cauda, cataractagenitus, silvagenitus, homogenitus, homomutatus, flammagenitus, mother of pearl, banner cloud, cap cloud, actinoform, cloud street, ship tracks
+
+? Name an invention
+1: the wheel|wheel, light bulb|lightbulb, telephone|phone, internet
+2: computer, airplane|aeroplane, car|automobile, printing press, television|tv, radio
+3: steam engine, smartphone|iphone, camera, microscope, telescope, vaccine, penicillin, x-ray, refrigerator|fridge, microwave, washing machine, dishwasher, air conditioning, calculator, typewriter, sewing machine, bicycle, train|locomotive, rocket, satellite, gps, the clock|clock, compass, gunpowder, paper, the plow|plough, eyeglasses|glasses, battery, electric motor, generator, transistor, microchip|integrated circuit, laser, solar panel, nuclear reactor, atomic bomb, dynamite, phonograph, gramophone, record player, motion picture camera|film camera, video game, email, the world wide web|world wide web, social media, artificial intelligence|ai, robot, 3d printer, drone, velcro, zipper, post-it notes|sticky notes, band-aid, toilet, toothbrush, matches, lighter, umbrella, stethoscope, pacemaker, mri, ultrasound, anesthesia, contact lenses, hearing aid, wheelchair, elevator, escalator, concrete, steel, plastic, nylon, teflon, kevlar, glass, mirror, lens, abacus, slide rule, barcode, credit card, atm, vending machine, traffic light, parking meter, seatbelt, airbag, windshield wiper, cruise control, jet engine, helicopter, hot air balloon, parachute, submarine, hovercraft, segway, skateboard, frisbee, rubik's cube, slinky, lego, teddy bear, chocolate chip cookie, potato chips, popsicle, ice cream cone, sliced bread, canned food, pasteurization, refrigeration, writing, the alphabet, zero, calendar, sundial, hourglass, mechanical clock, pendulum clock, thermometer, barometer, seismograph, periscope, sonar, radar, morse code, telegraph, fax machine, pager, walkie-talkie, cell phone, laptop, tablet, mouse|computer mouse, keyboard, touchscreen, usb, wifi, bluetooth, flash drive, cd, dvd, blu-ray, mp3 player, ipod, headphones, microphone, loudspeaker, synthesizer, electric guitar, cotton gin, spinning jenny, assembly line, the aqueduct|aqueduct, the arch|arch, the lever|lever, pulley, screw, water wheel, windmill, catapult
+
+? Name a disease or illness
+1: cancer, flu|influenza, covid|covid-19|coronavirus, the common cold|cold
+2: diabetes, chickenpox|chicken pox, measles, malaria, pneumonia, asthma, hiv|aids
+3: heart disease, stroke, alzheimer's|alzheimers, parkinson's|parkinsons, tuberculosis|tb, polio, smallpox, mumps, rubella, whooping cough|pertussis, tetanus, rabies, ebola, cholera, typhoid, the plague|bubonic plague|black death, leprosy, hepatitis, strep throat, bronchitis, mono|mononucleosis, lyme disease, dengue fever|dengue, yellow fever, zika, sars, mers, monkeypox|mpox, norovirus, food poisoning, salmonella, e. coli, meningitis, encephalitis, sepsis, arthritis, osteoporosis, epilepsy, migraine, multiple sclerosis|ms, als|lou gehrig's disease, cystic fibrosis, sickle cell anemia|sickle cell, hemophilia, anemia, leukemia, lymphoma, melanoma, celiac disease, crohn's disease, ibs, ulcer, appendicitis, gout, lupus, psoriasis, eczema, acne, shingles, herpes, hpv, syphilis, gonorrhea, chlamydia, scurvy, rickets, beriberi, pellagra, kwashiorkor, goiter, hypothyroidism, hyperthyroidism, glaucoma, cataracts, pink eye|conjunctivitis, ear infection, tonsillitis, sinusitis, laryngitis, croup, rsv, hand foot and mouth disease, scarlet fever, rheumatic fever, kawasaki disease, depression, anxiety, ptsd, ocd, bipolar disorder, schizophrenia, dementia, insomnia, narcolepsy, sleep apnea, high blood pressure|hypertension, high cholesterol, obesity, kidney stones, kidney disease, liver disease|cirrhosis, gallstones, pancreatitis, emphysema, copd, cystitis|uti, endometriosis, pcos, heat stroke, hypothermia, frostbite, altitude sickness, motion sickness, mad cow disease, foot-and-mouth disease, bird flu|avian flu, swine flu, spanish flu, west nile virus, hantavirus, legionnaires' disease, toxoplasmosis, giardia, tapeworm, ringworm, athlete's foot, scabies, impetigo, sleeping sickness, chagas disease, leishmaniasis, schistosomiasis, river blindness, elephantiasis, trachoma, guinea worm disease, huntington's disease, tay-sachs, down syndrome, progeria, marfan syndrome, ehlers-danlos syndrome, fibromyalgia, chronic fatigue syndrome, long covid, tourette syndrome, bell's palsy, vertigo, tinnitus, gingivitis, scoliosis, carpal tunnel syndrome, tendonitis, bursitis, sciatica, hernia
+
+? Name a part of a cell
+1: nucleus, cell membrane|membrane, mitochondria|mitochondrion, cytoplasm
+2: cell wall, chloroplast, ribosome|ribosomes, vacuole, dna
+3: golgi apparatus|golgi body|golgi, endoplasmic reticulum|er, rough er|rough endoplasmic reticulum, smooth er|smooth endoplasmic reticulum, lysosome, nucleolus, nuclear membrane|nuclear envelope, cytoskeleton, centriole, centrosome, vesicle, chromosome|chromosomes, flagellum|flagella, cilia|cilium, peroxisome, plasma membrane, rna, chromatin, nuclear pore, cytosol
+4: microtubules, microfilaments, intermediate filaments, plastid, chromoplast, leucoplast, amyloplast, central vacuole, tonoplast, plasmodesmata, glyoxysome, thylakoid, stroma, grana, cristae, mitochondrial matrix, nucleoid, plasmid, pili|pilus, capsule, mesosome, endosome, phagosome, proteasome, spliceosome, kinetochore, centromere, telomere, histone, nucleosome, basal body, contractile vacuole, food vacuole, eyespot, pellicle, glycocalyx, tight junction, gap junction, desmosome, microvilli, pseudopod|pseudopodia
+
+? Name a famous astronaut
+1: neil armstrong|armstrong, buzz aldrin|aldrin, yuri gagarin|gagarin, sally ride
+2: john glenn, alan shepard, chris hadfield, scott kelly, mae jemison
+3: michael collins, valentina tereshkova|tereshkova, jim lovell, gene cernan|eugene cernan, alexei leonov|leonov, gus grissom, ed white, roger chaffee, christa mcauliffe, judith resnik, ellison onizuka, ronald mcnair, kalpana chawla, ilan ramon, peggy whitson, suni williams|sunita williams, butch wilmore, tim peake, samantha cristoforetti, thomas pesquet, andre kuipers, alexander gerst, koichi wakata, soichi noguchi, yang liwei, wang yaping, jessica meir, christina koch, jessica watkins, frank rubio, bob behnken, doug hurley, kathy sullivan, eileen collins, john young, charles duke, pete conrad, alan bean, dave scott, james irwin, edgar mitchell, stuart roosa, harrison schmitt, ron evans, jack swigert, fred haise, frank borman, bill anders, tom stafford, wally schirra, deke slayton, scott carpenter, gordon cooper, rusty schweickart, james mcdivitt, guion bluford, franklin chang-diaz, ellen ochoa, mark kelly, rakesh sharma, ulf merbold, jean-loup chretien, helen sharman, marcos pontes, sultan al neyadi, rayyanah barnawi, jared isaacman, sarah gillis, anna menon, victor glover, jeremy hansen, reid wiseman, shubhanshu shukla
+
+? Name a type of energy
+1: solar energy|solar, wind energy|wind, electricity|electrical energy, nuclear energy|nuclear
+2: kinetic energy|kinetic, potential energy|potential, heat|thermal energy|thermal, light energy|light, chemical energy|chemical, hydroelectric|hydro|hydropower
+3: geothermal, sound energy|sound, mechanical energy|mechanical, gravitational potential energy|gravitational, elastic potential energy|elastic, magnetic energy, electromagnetic energy|electromagnetic, radiant energy|radiant, nuclear fission|fission, nuclear fusion|fusion, tidal energy|tidal, wave energy, biomass, biofuel, fossil fuels, coal, oil|petroleum, natural gas, renewable energy, non-renewable energy, green energy, clean energy, hydrogen, steam power, static electricity, ionization energy, activation energy, dark energy, rest energy|mass energy, zero-point energy, vacuum energy, internal energy, free energy|gibbs free energy, binding energy, ocean thermal energy, osmotic energy|blue energy, human power|muscle power, food energy|calories, atp
+
+? Name a piece of lab equipment
+1: microscope, test tube, beaker, bunsen burner
+2: goggles|safety goggles, flask|conical flask|erlenmeyer flask, pipette, petri dish, graduated cylinder|measuring cylinder, thermometer, lab coat
+3: funnel, test tube rack, test tube holder, tongs|crucible tongs, crucible, tripod, gauze|wire gauze, clamp, retort stand|ring stand, burette|buret, volumetric flask, round-bottom flask, condenser, distillation apparatus, evaporating dish, watch glass, mortar and pestle, spatula, stirring rod|glass rod, wash bottle, dropper, balance|scale|analytical balance, centrifuge, fume hood, hot plate, magnetic stirrer, incubator, autoclave, spectrophotometer, ph meter, litmus paper, filter paper, desiccator, thermocycler|pcr machine, gel electrophoresis, micropipette, slide|microscope slide, cover slip, gloves, oscilloscope, multimeter, voltmeter, ammeter, galvanometer, power supply, prism, lens, magnifying glass, stopwatch, timer, ruler, meter stick, calipers|vernier calipers, micrometer, newton meter|spring scale, eyewash station, fire blanket, fire extinguisher, safety shower, sharps container, biohazard bag, kipp's apparatus, soxhlet extractor, rotary evaporator|rotovap, schlenk line, glovebox, chromatography column, tlc plate, mass spectrometer, nmr machine|nmr, x-ray diffractometer, electron microscope, flow cytometer, bioreactor, laminar flow hood, cryostat, dewar flask, bell jar, vacuum pump, separatory funnel, buchner funnel, hirsch funnel, dropping funnel, thistle funnel, boiling chips, clay triangle, pipeclay triangle, test tube brush, beaker tongs
+
+? Name a muscle in the body
+1: biceps|bicep, triceps|tricep, abs|abdominals, heart
+2: quadriceps|quads, hamstrings|hamstring, calves|calf, glutes|gluteus maximus, pecs|pectorals|pectoralis major, deltoids|delts, lats|latissimus dorsi
+3: diaphragm, trapezius|traps, obliques, rectus abdominis, gastrocnemius, soleus, tongue, hip flexors, rotator cuff, adductors, abductors, forearms, biceps femoris, sartorius, masseter, gluteus medius, gluteus minimus, erector spinae, rhomboids, serratus anterior, transverse abdominis, iliopsoas|psoas, tibialis anterior, pectoralis minor, teres major, teres minor, infraspinatus, supraspinatus, subscapularis, brachialis, brachioradialis, sternocleidomastoid, orbicularis oculi, orbicularis oris, frontalis, temporalis, buccinator, zygomaticus, platysma, vastus lateralis, vastus medialis, vastus intermedius, rectus femoris, semitendinosus, semimembranosus, gracilis, piriformis, tensor fasciae latae, peroneus|fibularis, flexor digitorum, extensor digitorum, pronator teres, supinator, levator scapulae, splenius capitis, scalenes, intercostals, pelvic floor, cardiac muscle, smooth muscle, skeletal muscle, sphincter, stapedius
+
+! Name a vitamin
+1: vitamin c|c, vitamin d|d, vitamin a|a, vitamin b12|b12
+2: vitamin e|e, vitamin k|k, vitamin b6|b6, vitamin b|b|b complex
+3: thiamine|b1|vitamin b1, riboflavin|b2|vitamin b2, niacin|b3|vitamin b3, pantothenic acid|b5|vitamin b5, biotin|b7|vitamin b7, folate|folic acid|b9|vitamin b9, cobalamin, ascorbic acid, retinol, calciferol, tocopherol, phylloquinone|vitamin k1|k1, menaquinone|vitamin k2|k2, vitamin d2|d2, vitamin d3|d3, cholecalciferol, ergocalciferol, pyridoxine
+= complete
+
+! Name a simple machine
+1: lever, pulley, wheel and axle, inclined plane|ramp
+2: wedge, screw
+= complete
+
+! Name a state of matter
+1: solid, liquid, gas, plasma
+3: bose-einstein condensate|bec
+4: supercritical fluid, superfluid, fermionic condensate, degenerate matter, quark-gluon plasma, liquid crystal, time crystal, supersolid, neutron-degenerate matter|neutronium, strange matter, glass|amorphous solid

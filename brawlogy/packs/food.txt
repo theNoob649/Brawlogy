@@ -115,3 +115,87 @@ blurb: Dishes, ingredients, snacks and sips.
 4: takoyaki, okonomiyaki, sukiyaki, shabu shabu, tamagoyaki, donburi, katsu curry|japanese curry, nigiri, maki, california roll, wagyu, kobe beef, dango, dorayaki, taiyaki, natto, unagi, karaage, yakisoba
 5: oden, nikujaga, chawanmushi, gyudon, oyakodon, katsudon, tendon, hiyashi chuka, zaru soba, tsukemen, kitsune udon, inari|inarizushi, chirashi, temaki, uramaki, okonomiyaki, monjayaki, kushikatsu, tsukune, nabe, sukiyaki, mentaiko, ikura, uni
 6: natto, umeboshi, tsukemono, takuan, kombu, katsuobushi, furikake, ochazuke, zosui, omurice, hambagu|hamburg steak, korokke, menchi katsu, yudofu, agedashi tofu, nanbanzuke, kakuni, buta no kakuni, saba shioyaki, fugu, basashi, imagawayaki, warabi mochi, yokan, monaka, anmitsu, kakigori
+
+? Name a sandwich
+1: blt, grilled cheese, peanut butter and jelly|pb&j|pbj, club sandwich|club
+2: ham and cheese, sub|submarine|hoagie|hero, philly cheesesteak|cheesesteak, reuben, tuna melt, egg salad, panini
+3: cuban|cubano, french dip, sloppy joe, banh mi, po' boy|po boy, monte cristo, croque monsieur, meatball sub, chicken salad sandwich, turkey sandwich, ham sandwich, cheese sandwich, egg sandwich, bacon sandwich|bacon butty, chip butty, fish finger sandwich, gyro, hamburger|burger, hot dog, wrap
+4: muffuletta, patty melt, pastrami on rye|pastrami, italian beef, beef on weck, cucumber sandwich, tea sandwich, open sandwich|smorrebrod, katsu sando, egg mayo, coronation chicken, prawn mayo, ploughman's, bacon egg and cheese, breakfast sandwich, fluffernutter, elvis sandwich, caprese, chicken parm sandwich, lobster roll, crab roll, torta, cemita, chivito, choripan, bauru, francesinha, tramezzino, pan bagnat, jambon-beurre, doner kebab|doner, shawarma, vada pav, bunny chow
+5: hot brown, dagwood, horseshoe sandwich, pimento cheese, spiedie, primanti, st paul sandwich, gatsby, chacarero, barros luco, mitraillette, pambazo, sabich, tuna salad, crisp sandwich, jam sandwich, sugar sandwich, bologna sandwich, liverwurst, toast sandwich
+
+? Name a soup
+1: chicken noodle, tomato soup|tomato, vegetable soup, clam chowder|chowder
+2: minestrone, french onion|onion soup, ramen, pho, chili, broccoli cheddar
+3: miso soup|miso, beef stew|stew, lentil soup, split pea|pea soup, potato soup|potato leek, mushroom soup|cream of mushroom, chicken tortilla soup|tortilla soup, gazpacho, borscht, gumbo, matzo ball soup|matzo ball, wonton soup|wonton, egg drop soup|egg drop, hot and sour soup, butternut squash soup, pumpkin soup, bean soup, chicken soup, corn chowder
+4: bouillabaisse, lobster bisque|bisque, vichyssoise, mulligatawny, tom yum, tom kha, laksa, pozole, menudo, avgolemono, ribollita, pasta e fagioli, wedding soup|italian wedding soup, scotch broth, cock-a-leekie, cullen skink, goulash, solyanka, shchi, harira, caldo verde, sopa de lima, caldo de pollo, sinigang, tinola, bun bo hue, udon, oxtail soup, bone broth, consomme, cioppino, she-crab soup, pepper pot, callaloo, egusi soup, peanut soup
+5: ajiaco, sancocho, cazuela, chupe, avgolemono, zurek, kapusniak, rassolnik, okroshka, ukha, fasolada, magiritsa, yayla, mercimek, tarator, pho bo, soto, sayur asem, samgyetang, doenjang jjigae, kimchi jjigae, budae jjigae, tonjiru, oden, birds nest soup, shark fin soup, turtle soup, snert, erwtensoep, waterzooi, garbure, pistou, potage, velouté
+
+? Name a fast food chain
+1: mcdonald's|mcdonalds, burger king, kfc|kentucky fried chicken, subway
+2: taco bell, wendy's|wendys, chick-fil-a|chick fil a, domino's|dominos, pizza hut, starbucks, popeyes
+3: five guys, in-n-out|in n out, chipotle, sonic, arby's|arbys, dairy queen|dq, jack in the box, carl's jr|carls jr, hardee's, white castle, panda express, dunkin'|dunkin donuts|dunkin, little caesars, papa john's, wingstop, shake shack, whataburger, jollibee, raising cane's|canes, culver's, krispy kreme, tim hortons, greggs, nando's|nandos
+4: panera bread|panera, jimmy john's, jersey mike's, firehouse subs, qdoba, del taco, el pollo loco, church's chicken, bojangles, zaxby's, checkers|rally's, steak 'n shake, a&w, long john silvers, captain d's, quiznos, potbelly, blaze pizza, mod pizza, papa murphy's, sbarro, cinnabon, auntie anne's, baskin-robbins, cold stone, tropical smoothie, smoothie king, jamba juice|jamba, pret a manger|pret, leon, itsu, wagamama, harvey's, a&w canada, mary brown's, hungry jack's, red rooster, oporto, lotteria, mos burger, yoshinoya, sukiya, coco ichibanya, pollo campero, bob's, max burgers
+5: wienerschnitzel, krystal, runza, freddy's, cook out, bojangles', dick's drive-in, burgerville, the habit, smashburger, fatburger, johnny rockets, back yard burgers, rax, burger chef, roy rogers, carrows, nathan's famous, wahlburgers, portillo's, skyline chili, gold star chili, taco john's, taco cabana, taco bueno, moe's, baja fresh, rubio's, el pollo campero, golden chick, lee's famous recipe
+
+? Name a type of bread
+1: white bread, sourdough, bagel, croissant
+2: baguette, brioche, rye|rye bread, whole wheat|wholemeal, pita|pitta, naan, cornbread
+3: ciabatta, focaccia, tortilla, english muffin, multigrain, pumpernickel, challah, soda bread, garlic bread, banana bread, flatbread, roll|bread roll, bun, biscuit, dinner roll, hot dog bun, hamburger bun, pretzel, toast
+4: chapati, roti, paratha, puri, bao|bao bun, matzo, injera, lavash, arepa, pupusa, bialy, kaiser roll, hoagie roll, potato bread, milk bread|shokupan, rye sourdough, spelt, seeded bread, olive bread, raisin bread, cinnamon raisin, monkey bread, zucchini bread, pan de muerto, stollen, panettone, pandoro, babka, kolache, crumpet, muffin, scone, bannock, damper, cob loaf, bloomer, farmhouse loaf, tiger bread|dutch crunch, ezekiel bread
+5: pain de mie, fougasse, pain au levain, boule, batard, epi, pain de campagne, pane carasau, piadina, grissini|breadsticks, taralli, pane di altamura, pan de sal, pan de bono, pao de queijo, bolillo, telera, concha, sangak, barbari, taftoon, simit, pide, khachapuri, lepinja, pogaca, kalach, borodinsky, knackebrod|crispbread, limpa, vollkornbrot, zopf, pretzel roll, laugenbrot, bammy, coco bread, roti canai, appam, kulcha, bhatura, luchi, mantou, youtiao, melonpan
+
+? Name a breakfast cereal
+1: cheerios, frosted flakes, corn flakes|cornflakes, froot loops
+2: lucky charms, cinnamon toast crunch, cocoa puffs, rice krispies, special k, raisin bran, honey nut cheerios
+3: cap'n crunch|captain crunch, cocoa pebbles, fruity pebbles, apple jacks, trix, golden grahams, honey bunches of oats, frosted mini-wheats|mini wheats, chex, kix, life, reese's puffs, cookie crisp, corn pops, honey smacks|smacks, weetabix, shreddies, coco pops, crunchy nut, granola, muesli, oatmeal|porridge, all-bran, shredded wheat, grape-nuts
+4: count chocula, franken berry, boo berry, cracklin' oat bran, wheaties, total, product 19, fiber one, kashi, basic 4, crispix, krave, golden crisp, oreo o's, waffle crisp, french toast crunch, cinnamon chex, cocoa krispies, rice chex, corn chex, wheat chex, honeycomb, alpha-bits, post toasties, frosted cheerios, multigrain cheerios, peanut butter crunch, crunch berries, honey loops, cheerios oat crunch, special k red berries, malt-o-meal, cream of wheat, grits
+5: mr t cereal, ghostbusters cereal, e.t. cereal, nintendo cereal system, pac-man cereal, smurf-berry crunch, c-3po's, freakies, quisp, quake, kaboom, oatmeal crisp, sugar bear, sugar crisp, sir grapefellow, punch crunch, start, cheerios protein, magic spoon, three wishes, catalina crunch, coco rocks, frosties, sugar puffs|honey monster puffs, ready brek, cheerios multigrain, cinnamon grahams, curiously cinnamon
+
+? Name a condiment or sauce
+1: ketchup, mustard, mayonnaise|mayo, ranch
+2: hot sauce, bbq sauce|barbecue sauce, soy sauce, salsa, relish, sriracha
+3: gravy, honey mustard, buffalo sauce, tartar sauce, cocktail sauce, aioli, pesto, hummus, guacamole, salad dressing, vinegar, worcestershire sauce, teriyaki sauce, hoisin sauce, sweet chili sauce, tabasco, mint sauce, cranberry sauce, chutney, horseradish, marinara, alfredo, garlic sauce
+4: tzatziki, chimichurri, harissa, sambal, gochujang, fish sauce, oyster sauce, ponzu, tahini, thousand island, blue cheese dressing, caesar dressing, italian dressing, vinaigrette, balsamic glaze|balsamic, brown sauce|hp sauce, piccalilli, branston pickle, salad cream, curry sauce, peri-peri|piri piri, nacho cheese|cheese sauce, queso, sour cream, applesauce, maple syrup, honey, jam, nutella, peanut butter, marmite, vegemite, fry sauce, comeback sauce, mumbo sauce, remoulade, hollandaise, bearnaise, bechamel, veloute, espagnole, romesco, salsa verde, mole, enchilada sauce, pico de gallo, kewpie mayo|kewpie, tonkatsu sauce, eel sauce|unagi sauce, yum yum sauce, duck sauce|plum sauce, sweet and sour sauce, chili oil|chili crisp, xo sauce, black bean sauce
+5: nam jim, nuoc cham, sweet soy|kecap manis, ssamjang, doenjang, ketjap, adobo sauce, chamoy, tajin, valentina, cholula, el yucateco, frank's redhot, louisiana hot sauce, mojo, aji amarillo|aji, zhug, toum, muhammara, baba ganoush, skordalia, gremolata, persillade, rouille, pistou, ravigote, gribiche, sauce verte, beurre blanc, mornay, soubise, demi-glace, jus, au jus, red-eye gravy, sawmill gravy, white gravy, giblet gravy
+
+? Name a snack food
+1: chips|crisps|potato chips, popcorn, pretzels, cookies
+2: crackers, doritos, cheetos, goldfish, nuts, trail mix, granola bar
+3: pringles, fritos, tortilla chips, nachos, cheez-its|cheez it, ritz, oreos, beef jerky|jerky, fruit snacks, gummy bears, rice cakes, peanuts, almonds, cashews, sunflower seeds, pita chips, veggie straws, string cheese, apple slices, carrot sticks, yogurt, pudding cup, popsicle, ice cream, granola, protein bar, cracker jack, takis, funyuns, ruffles, lays|lay's, kettle chips, sun chips|sunchips
+4: chex mix, gardetto's, bugles, combos, smartfood, pirate's booty, pork rinds|chicharrones, sausage roll, scotch egg, pork pie, monster munch, quavers, wotsits, hula hoops, skips, twiglets, mini cheddars, walkers, wheat thins, triscuit, graham crackers, animal crackers, teddy grahams, nutter butter, fig newtons, pop-tarts, uncrustables, lunchables, hummus and pita, edamame, seaweed snacks|nori, pocky, hello panda, shrimp chips|prawn crackers, rice crackers|senbei, mochi, dried mango, raisins, banana chips, apple chips, kale chips, fruit leather|fruit roll-ups, gushers, dunkaroos, bagel bites, pizza rolls, mozzarella sticks, onion rings, chicken nuggets, pretzel bites, soft pretzel, churros
+5: bhujia, chakli, murukku, samosa, pakora, bhel puri, khakra, mixture|bombay mix, chevda, kaki no tane, umaibo, jagabee, calbee, karamucho, baby star ramen, honey butter chips, turon, chicharon, takoyaki, onigiri, spam musubi, poke, plantain chips|tostones, cassava chips, yuca fries, papas fritas, elote, esquites, tamarind candy, dried squid, fish skin, lotus chips, pork floss
+
+? Name a type of cake
+1: chocolate cake, cheesecake, birthday cake, carrot cake
+2: red velvet, vanilla cake, cupcake, pound cake, angel food cake, wedding cake, ice cream cake
+3: black forest|black forest cake, tiramisu, sponge cake, victoria sponge, lemon drizzle, coffee cake, bundt cake, tres leches, funfetti, german chocolate cake, lava cake|molten chocolate cake, pineapple upside-down cake|upside-down cake, fruitcake, banana cake, marble cake, strawberry shortcake, boston cream pie, swiss roll|jelly roll, cake pop
+4: battenberg, madeira cake, devil's food cake, opera cake, sachertorte|sacher torte, chiffon cake, genoise, dobos torte, linzer torte, baked alaska, yule log|buche de noel, christmas cake, simnel cake, dundee cake, eccles cake, lamington, pavlova, mille-feuille, croquembouche, king cake, hummingbird cake, italian cream cake, coconut cake, spice cake, gingerbread, zucchini cake, olive oil cake, almond cake, flourless chocolate cake, mud cake, texas sheet cake, tunnel of fudge, dump cake, poke cake, icebox cake, mug cake, rainbow cake, drip cake, naked cake, mochi cake, castella, mooncake, basque cheesecake, japanese cheesecake
+5: princess cake|prinsesstarta, kladdkaka, kransekake, esterhazy torte, prinzregententorte, frankfurter kranz, bienenstich, streuselkuchen, baumkuchen, gugelhupf, torta caprese, cassata, torta della nonna, zuppa inglese, bolo de rolo, bolo de cenoura, brigadeiro cake, sans rival, ube cake, pandan cake, kek lapis, bika ambon, honey cake|medovik, napoleon cake, ptichye moloko, smith island cake, doberge cake, wacky cake, hot milk cake, lazy daisy cake, burnt sugar cake
+
+! Name a nut
+1: peanut, almond, cashew, walnut
+2: pecan, pistachio, hazelnut, macadamia
+3: brazil nut, chestnut, pine nut, coconut, acorn
+4: hickory nut, butternut, beechnut, kola nut, betel nut, candlenut, tiger nut, chufa, kukui nut
+5: pili nut, baru nut, sacha inchi, ginkgo nut, mongongo, marula, shea nut, heartnut, monkey puzzle nut, bunya nut, gevuina
+
+! Name a citrus fruit
+1: orange, lemon, lime, grapefruit
+2: tangerine, clementine, mandarin, blood orange
+3: satsuma, kumquat, pomelo, key lime, yuzu, citron, tangelo, navel orange, seville orange|bitter orange
+4: bergamot, kaffir lime|makrut lime, finger lime, calamansi|calamondin, ugli fruit|ugli, minneola, meyer lemon, sudachi, kabosu, dekopon|sumo citrus|sumo, cara cara, valencia orange, buddha's hand
+5: rangpur, citrange, limequat, mandarinquat, ponkan, shikuwasa, jabara, iyokan, hassaku, natsumikan, amanatsu, oroblanco, chinotto, etrog, desert lime, australian round lime
+
+! Name a Chinese dish
+1: fried rice, kung pao chicken, sweet and sour chicken|sweet and sour pork, orange chicken
+2: dumplings, chow mein, lo mein, spring rolls|egg rolls, general tso's chicken|general tso, peking duck, dim sum
+3: wonton soup|wontons, hot pot, mapo tofu, char siu|bbq pork, bao|baozi, xiaolongbao|soup dumplings, egg fried rice, chop suey, beef and broccoli, sesame chicken, egg foo young, crab rangoon, hot and sour soup, dan dan noodles, congee|jook, siu mai|shumai, har gow, char siu bao
+4: twice-cooked pork, gong bao, lemon chicken, salt and pepper squid, honey walnut shrimp, mongolian beef, cashew chicken, moo shu pork, scallion pancakes, zhajiangmian, lanzhou noodles, biang biang noodles, chow fun|ho fun, beef chow fun, cheung fun|rice noodle rolls, turnip cake, egg tart, sticky rice in lotus leaf|lo mai gai, zongzi, mooncake, tea eggs, hainanese chicken rice, white cut chicken, drunken chicken, beggar's chicken, dongpo pork, red braised pork|hong shao rou, fish fragrant eggplant|yuxiang eggplant, dry-fried green beans, steamed fish, sweet and sour fish, squirrel fish, lion's head meatballs, stinky tofu, jianbing, roujiamo, youtiao
+5: buddha jumps over the wall, mao xue wang, shui zhu yu, la zi ji, chongqing chicken, liangpi, yangzhou fried rice, luosifen, guilin rice noodles, crossing the bridge noodles, cold noodles, shengjian bao, guotie, jiaozi, tangyuan, nian gao, bird's nest soup, shark fin soup, century egg, salted egg yolk shrimp
+
+! Name an Indian dish
+1: butter chicken, chicken tikka masala|tikka masala, biryani, naan
+2: samosa, curry, tandoori chicken, dal|daal|dhal, paneer tikka, korma, vindaloo
+3: palak paneer|saag paneer, chana masala|chole, aloo gobi, rogan josh, masala dosa|dosa, idli, vada, pakora|bhaji|onion bhaji, raita, jalfrezi, madras, tikka, pani puri|golgappa, chaat, gulab jamun, lassi, kheer, paratha, roti, dal makhani, malai kofta, bhuna
+4: pav bhaji, vada pav, rajma, kadhi, baingan bharta, aloo paratha, chicken 65, keema, nihari, haleem, kebab|seekh kebab, tandoori fish, fish curry, prawn curry, goan fish curry, xacuti, sorpotel, uttapam, upma, poha, khichdi, pongal, sambar, rasam, appam, puttu, avial, thoran, bisi bele bath, pulao, jeera rice, matar paneer, kadai paneer, shahi paneer, paneer butter masala, methi malai, dhokla, khandvi, thepla, undhiyu, bhel puri, dahi puri, sev puri, aloo tikki, jalebi, rasgulla, barfi, ladoo, halwa, kulfi, ras malai, mishti doi
+5: dum aloo, kosha mangsho, shorshe ilish, macher jhol, litti chokha, sattu, chhole bhature|chole bhature, kachori, dal baati churma, gatte ki sabzi, laal maas, ker sangri, misal pav, puran poli, modak, sabudana khichdi, thalipeeth, kolhapuri chicken, chettinad chicken, kozhi curry, meen moilee, kerala parotta, neer dosa, pesarattu, gongura, hyderabadi biryani, mirchi ka salan, double ka meetha, qubani ka meetha, shrikhand, basundi, payasam, mysore pak

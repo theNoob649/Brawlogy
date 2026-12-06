@@ -128,3 +128,60 @@ blurb: Mammals, birds, fish, bugs and breeds.
 4: proboscis monkey, snow monkey|japanese macaque, colobus, rhesus monkey|rhesus macaque, golden lion tamarin, vervet, langur, siamang
 5: gelada, drill, patas monkey, uakari, saki, titi monkey, woolly monkey, night monkey|owl monkey, barbary macaque, golden snub-nosed monkey, douc, mangabey, guenon
 6: muriqui, kipunji, hoolock, tufted capuchin, emperor tamarin, pygmy marmoset, red colobus, black-and-white colobus, allen's swamp monkey, talapoin, hamadryas baboon, chacma baboon, olive baboon, gigantopithecus
+
+? Name a pet
+1: dog, cat, goldfish|fish, hamster
+2: rabbit|bunny, parrot|bird, guinea pig, turtle, snake, lizard, mouse, horse
+3: ferret, rat, gerbil, chinchilla, hedgehog, tortoise, budgie|parakeet|budgerigar, canary, cockatiel, hermit crab, frog, gecko|leopard gecko, bearded dragon, iguana, axolotl, chicken, pig|pot-bellied pig, goat, pony, betta fish|betta, tarantula
+4: cockatoo, macaw, lovebird, finch, dove, pigeon, duck, sugar glider, degu, chameleon, corn snake, ball python, scorpion, stick insect, ant farm, snail, sea monkeys, koi, guppy, angelfish, neon tetra|tetra, newt, salamander, tree frog, mini pig, alpaca, llama, donkey, sheep
+5: skunk, fennec fox, raccoon, capybara, wallaby, kinkajou, capuchin monkey|monkey, prairie dog, hissing cockroach, praying mantis, millipede, isopods, poison dart frog, monitor lizard, tegu, blue-tongued skink, crested gecko, hognose snake, king snake, boa constrictor, african grey, conure, quail
+6: pet rock, tamagotchi, mealworms, silkworm, otter, owl, falcon, crow, coatimundi, bush baby, marmoset
+
+? Name an animal found in Australia
+1: kangaroo, koala, platypus, emu
+2: wombat, crocodile, dingo, kookaburra, tasmanian devil, wallaby
+3: echidna, cockatoo, quokka, possum, sugar glider, cassowary, box jellyfish, great white shark, redback spider, funnel-web spider, frilled lizard|frill-necked lizard, galah, saltwater crocodile|saltie, dugong, numbat, bilby, thorny devil, goanna, lyrebird, magpie, cane toad, huntsman spider, blue-ringed octopus
+4: quoll, bandicoot, tree kangaroo, pademelon, flying fox|fruit bat, rainbow lorikeet|lorikeet, black swan, bowerbird, little penguin|fairy penguin, pelican, ibis, inland taipan|taipan, eastern brown snake|brown snake, tiger snake, death adder, carpet python, blue-tongued lizard|bluetongue, bearded dragon, perentie, stonefish, wedge-tailed eagle, humpback whale, whale shark, leafy seadragon|sea dragon, budgie, brolga
+5: thylacine|tasmanian tiger, antechinus, dunnart, marsupial mole, greater glider, cuscus, brushtail possum, ringtail possum, wallaroo, red kangaroo, malleefowl, brush turkey, fairywren|superb fairywren, willie wagtail, tawny frogmouth, gouldian finch, wobbegong, port jackson shark, irukandji jellyfish|irukandji, corroboree frog, pig-nosed turtle, shingleback
+
+? Name an animal that can fly
+1: bird, bat, eagle, butterfly
+2: bee, fly, owl, parrot, pigeon, hawk, dragonfly, mosquito
+3: seagull|gull, crow, duck, goose, swan, hummingbird, sparrow, robin, falcon, flamingo, pelican, moth, ladybug|ladybird, wasp, hornet, bumblebee, vulture, stork, heron, crane, swallow, blue jay, cardinal, toucan, macaw, fruit bat|flying fox
+4: albatross, condor, osprey, kingfisher, woodpecker, magpie, raven, starling, finch, canary, budgie, cockatoo, puffin, cormorant, egret, ibis, kite, kestrel, buzzard, nightingale, lark, wren, swift, tern, gannet, pheasant, quail, dove, beetle, grasshopper, locust, cicada, firefly, termite, gnat, horsefly, mayfly
+5: hoatzin, arctic tern, peregrine falcon, harpy eagle, shoebill, hornbill, kookaburra, lorikeet, lovebird, sunbird, chickadee, nuthatch, oriole, tanager, cuckoo, nightjar, frogmouth, hoopoe, bee-eater, quetzal, vampire bat, atlas moth, luna moth, monarch butterfly, damselfly, hoverfly, crane fly, earwig
+
+? Name a baby animal
+1: puppy, kitten, calf, cub
+2: foal, chick, lamb, duckling, joey, piglet, kid
+3: tadpole, fawn, bunny|kit, cygnet, gosling, owlet, eaglet, pup, colt, filly, caterpillar|larva, maggot, pullet
+4: leveret, hatchling, fledgling, nestling, poult, squab, cria, elver, fry, fingerling, spat, nymph, grub, kitling, whelp, eyas, cockerel
+5: shoat, farrow, hogget, yearling, weaner, spiderling, polliwog, keet, squeaker, puggle
+
+? Name a nocturnal animal
+1: owl, bat, raccoon, hedgehog
+2: possum|opossum, fox, moth, firefly, cockroach, mouse
+3: badger, skunk, wolf, hyena, cat, leopard, aye-aye, kiwi, tarsier, slow loris|loris, bush baby|galago, kinkajou, sugar glider, wombat, koala, platypus, armadillo, porcupine, scorpion, tarantula, gecko, cricket, frog, toad, firefly
+4: aardvark, pangolin, ocelot, jaguar, lion, tiger, coyote, jackal, red fox, fennec fox, sloth, tasmanian devil, quoll, bilby, bandicoot, echidna, honey badger, civet, genet, night monkey|owl monkey, potto, lemur, flying squirrel, chinchilla, hamster, gerbil, rat, vampire bat, nightjar, nighthawk, kakapo, frogmouth, night heron, oilbird
+5: binturong, fossa, tapir, okapi, hippo|hippopotamus, rhinoceros|rhino, leopard cat, serval, caracal, ringtail, cacomistle, margay, aardwolf, spotted hyena, mouse deer, moon moth, luna moth, glow worm, centipede, millipede, cockroach, termite, lanternfish, anglerfish, octopus, moray eel, catfish
+
+? Name an endangered animal
+1: panda|giant panda, tiger, elephant, polar bear
+2: rhino|rhinoceros, gorilla, orangutan, sea turtle, snow leopard, cheetah, blue whale
+3: red panda, chimpanzee, bonobo, leopard, amur leopard, sumatran tiger, bengal tiger, black rhino, white rhino, javan rhino, sumatran rhino, mountain gorilla, african elephant, asian elephant, koala, pangolin, axolotl, vaquita, manatee, dugong, whale shark, hawksbill turtle, leatherback turtle, green sea turtle, kakapo, california condor, bald eagle, monarch butterfly, bees|honeybee
+4: grey wolf|red wolf, ethiopian wolf, african wild dog, lion, jaguar, tapir, okapi, bonobo, gibbon, lemur, aye-aye, tasmanian devil, numbat, bilby, platypus, hippo|hippopotamus, giraffe, grevy's zebra, saola, kouprey, przewalski's horse, bactrian camel, yak, saiga, markhor, ibex, sea otter, fin whale, north atlantic right whale, sei whale, beluga, irrawaddy dolphin, hector's dolphin, maui dolphin, hammerhead shark, great white shark, sawfish, bluefin tuna, sturgeon, galapagos penguin, african penguin, philippine eagle, harpy eagle, whooping crane, kiwi, cassowary
+5: javan leopard, sunda pangolin, chinese pangolin, cross river gorilla, tapanuli orangutan, hainan gibbon, golden lion tamarin, cotton-top tamarin, northern white rhino, iberian lynx, arabian oryx, addax, scimitar oryx, black-footed ferret, mexican axolotl, hellbender, chinese giant salamander, gharial, philippine crocodile, komodo dragon, angonoka tortoise, galapagos tortoise, spoon-billed sandpiper, northern bald ibis, kakapo, takahe, kea, rusty patched bumble bee
+
+? Name a horse breed
+1: arabian, thoroughbred, mustang, clydesdale
+2: quarter horse|american quarter horse, shetland pony|shetland, appaloosa, paint horse|paint, pinto, friesian, palomino
+3: shire, percheron, belgian, morgan, tennessee walker|tennessee walking horse, andalusian, lipizzaner|lipizzan, welsh pony, connemara, icelandic horse|icelandic, akhal-teke, hanoverian, standardbred, miniature horse
+4: haflinger, fjord|norwegian fjord, lusitano, trakehner, oldenburg, holsteiner, dutch warmblood, warmblood, gypsy vanner|gypsy cob, cob, irish draught, cleveland bay, suffolk punch, missouri fox trotter, rocky mountain horse, paso fino, peruvian paso, criollo, mangalarga marchador, marwari, kathiawari, brumby, przewalski's horse, exmoor pony, dartmoor pony, new forest pony, highland pony, fell pony, dales pony, falabella, american saddlebred, hackney, knabstrupper, frederiksborg, lippizaner
+5: kladruber, freiberger, noriker, ardennes, boulonnais, comtois, breton, dole gudbrandsdal, finnhorse, faroese pony, nokota, banker horse, chincoteague pony, sable island horse, newfoundland pony, canadian horse, kiger mustang, spanish mustang, caspian, turkoman, karabakh, kabardin, don, orlov trotter, budyonny, akhal teke, yakutian, mongolian horse, tibetan pony, misaki, hokkaido, kiso, yonaguni, sumba, timor pony, waler, australian stock horse, kaimanawa, marsh tacky, florida cracker, sorraia, garrano, pottok, camargue, losino, carthusian
+
+? Name an animal that lives in the rainforest
+1: monkey, jaguar, toucan, parrot
+2: sloth, gorilla, orangutan, frog|tree frog, snake, chimpanzee, macaw
+3: poison dart frog, anaconda, boa constrictor, python, leopard, tiger, tapir, capybara, okapi, chameleon, iguana, gecko, tarantula, leafcutter ant|ants, butterfly, blue morpho, lemur, gibbon, bonobo, red-eyed tree frog, piranha, caiman, harpy eagle, howler monkey, spider monkey, capuchin, marmoset, tamarin, kinkajou, ocelot, cassowary, hornbill, bird of paradise, pangolin
+4: aye-aye, tarsier, slow loris, binturong, clouded leopard, sun bear, malayan tapir, asian elephant, forest elephant, sumatran rhino, mandrill, drill, colobus, proboscis monkey, siamang, flying fox, vampire bat, coati, agouti, paca, peccary, armadillo, anteater, tamandua, giant otter, pink river dolphin|boto, electric eel, arapaima, glass frog, caecilian, basilisk lizard, green tree python, emerald tree boa, bushmaster, fer-de-lance, king cobra, hoatzin, quetzal, cock-of-the-rock, cuckoo, trogon, motmot, hummingbird, atlas moth, goliath birdeating spider, bullet ant, army ant, rhinoceros beetle, hercules beetle, stick insect, leaf insect, orchid mantis
+5: okapi, bongo, pygmy hippo, golden lion tamarin, uakari, saki, titi monkey, night monkey, sifaka, indri, fossa, tree kangaroo, cuscus, sugar glider, slender loris, gaur, banteng, mouse deer, sambar, muntjac, dhole, marbled cat, flat-headed cat, asian golden cat, margay, jaguarundi, olingo, olinguito, kinkajou, harpy eagle, philippine eagle, great argus, victoria crowned pigeon, kakapo, shoebill

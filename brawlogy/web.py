@@ -20,7 +20,7 @@ from collections import deque
 from flask import Blueprint, Response, current_app, jsonify, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from . import content, rarity, rooms as R
+from . import content, judge, rarity, rooms as R
 
 log = logging.getLogger("brawlogy")
 HERE = os.path.dirname(__file__)
@@ -50,6 +50,7 @@ def init_app(app, url_prefix="", embed=None, join_path="/join/{code}"):
         "version": asset_version(),
     }
     rarity.store.init()
+    judge.init()
     app.register_blueprint(bp, url_prefix=url_prefix or None)
 
 
@@ -142,8 +143,8 @@ def solo_round():
     b = body()
     if limited("solo-round", 60, 600):
         return err("Too many rounds at once. Take a breather.", 429)
-    exclude = set(b.get("exclude") or [])
-    prompt = content.pick_prompt(b.get("pack"), exclude)
+    exclude = b.get("exclude") if isinstance(b.get("exclude"), list) else []
+    prompt = content.pick_prompt(b.get("pack"), exclude[-300:])
     pack = content.PACKS[prompt.pack]
     token = _signer().dumps({"p": prompt.id, "n": secrets.token_hex(4)})
     return ok(token=token, prompt=prompt.public(), pack=pack.public())
@@ -169,6 +170,8 @@ def solo_check():
         return err("Slow down a little.", 429)
     text = str(b.get("text") or "")[:48]
     a, corrected = prompt.match(text)
+    if not a and not limited("solo-judge", 80, 600):
+        a, corrected = judge.check(prompt, text)
     if not a:
         return ok(valid=False, text=text)
     t, _pts, _share = rarity.spell(prompt, a)

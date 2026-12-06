@@ -45,6 +45,7 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: luck of the sea, lure, impaling, multishot, piercing, quick charge, soul speed, swift sneak, curse of binding, curse of vanishing
 5: density, breach, wind burst
 6: lunge, smash
+= complete
 
 ? Name a Minecraft food
 1: steak|cooked beef, bread, apple, golden apple
@@ -61,6 +62,7 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: absorption, health boost, saturation, luck, bad luck|unluck, turtle master, conduit power, dolphin's grace, bad omen, hero of the village, darkness
 5: trial omen, raid omen, wind charged, weaving, oozing, infested, decay
 6: awkward potion, mundane potion, thick potion, uncraftable potion
+= complete
 
 ? Name a Minecraft structure
 1: village, stronghold, nether fortress|fortress, desert temple|desert pyramid|pyramid
@@ -93,6 +95,7 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: deepslate diamond ore, deepslate iron ore, deepslate gold ore, deepslate coal ore, deepslate emerald ore, deepslate redstone ore, deepslate lapis ore, deepslate copper ore
 5: gilded blackstone
 6: ruby ore
+= complete
 
 ! Name a Minecraft wood type
 1: oak, birch, spruce
@@ -101,6 +104,7 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: bamboo, pale oak
 5: azalea, stripped oak, stripped birch, stripped spruce
 6: petrified oak
+= complete
 
 ! Name a redstone component
 1: redstone dust|redstone, redstone torch, lever, piston
@@ -109,3 +113,45 @@ blurb: Mobs, biomes, blocks, items and enchantments.
 4: target block|target, trapped chest, rail, powered rail, detector rail, activator rail, slime block, honey block, sculk sensor, lightning rod, crafter, copper bulb
 5: calibrated sculk sensor, command block, lectern, bell, jukebox, chiseled bookshelf, weighted pressure plate, stone button, wooden button
 6: redstone wire, hopper minecart, tnt minecart, furnace minecart, chest minecart, inverted daylight detector
+
+? Name a Minecraft villager profession
+1: librarian, farmer, blacksmith|armorer|weaponsmith|toolsmith, butcher
+2: cleric, fisherman, fletcher, cartographer
+3: mason|stone mason, shepherd, leatherworker, nitwit, unemployed
+5: wandering trader
+= complete
+
+? Name a Minecraft crop or plant
+1: wheat, carrot, potato, sugar cane
+2: pumpkin, melon, beetroot, cactus, bamboo, sapling|tree sapling
+3: cocoa beans|cocoa, nether wart, sweet berries|sweet berry bush, glow berries|cave vines, kelp, seagrass, sea pickle, vines, lily pad, mushroom|red mushroom|brown mushroom, flower|flowers, rose bush, poppy, dandelion, tall grass, grass, fern, dead bush, chorus plant|chorus fruit
+4: torchflower, pitcher plant, cornflower, lily of the valley, wither rose, oxeye daisy, azure bluet, allium, blue orchid, tulip|red tulip|orange tulip|white tulip|pink tulip, sunflower, lilac, peony, spore blossom, azalea, flowering azalea, big dripleaf, small dripleaf, moss|moss carpet, glow lichen, hanging roots, mangrove propagule, crimson fungus, warped fungus, crimson roots, warped roots, weeping vines, twisting vines, nether sprouts, pink petals, cherry sapling, pale moss, eyeblossom|open eyeblossom|closed eyeblossom, wildflowers, leaf litter, cactus flower, bush, firefly bush, short dry grass, tall dry grass
+= complete
+
+? Name a Minecraft YouTuber
+1: dream, technoblade, preston|prestonplayz, popularmmos
+2: captainsparklez, dantdm|thediamondminecart, stampylonghead|stampy, skeppy, georgenotfound, sapnap, grian
+3: mumbo jumbo|mumbo, philza|ph1lza, tommyinnit, tubbo, ranboo, wilbur soot, quackity, badboyhalo, karl jacobs, aphmau, unspeakablegaming|unspeakable, jelly, slogo, crainer, ssundee, ldshadowlady, iballisticsquid, thinknoodles, sky does minecraft|skydoesminecraft, antvenom, bajancanadian, jeromeasf, huskymudkipz|husky, vikkstar123, lachlan, pewdiepie, wisp, xisuma, iskall85, impulsesv, scar|goodtimeswithscar, tango|tangotek, etho|ethoslab, bdubs|bdoubleo100, keralis, cubfan135, falsesymmetry, zedaph, docm77, hypnotizd, joehills, rendog, stressmonster101, cleo|zombiecleo, pearlescentmoon, gemini tay, smallishbeans, solidaritygaming, smajor1995, shubble, fwhip, katherineelizabeth, joel, pixlriffs, beckbroj, wemmbu, bastighg, parrot, fundy, nihachu|niki, eret, hbomb94, punz, foolish|foolish_gamers, antfrost, awesamdude|sam, captainpuffy, jschlatt|schlatt, cavemanfilms, ibxtoycat, salc1, sb737, fitmc, popbob, hausemaster, sipover
+
+? Name a Minecraft update
+1: nether update, caves and cliffs|caves & cliffs, the wild update|wild update, aquatic update|update aquatic
+2: trails and tales|trails & tales, village and pillage|village & pillage, buzzy bees, combat update, tricky trials
+3: beta 1.8|adventure update, the end update|1.9, world of color|1.12, frostburn|1.10, exploration update|1.11, bountiful update|1.8, the redstone update|1.5, pretty scary update|1.4, horse update|1.6, the update that changed the world|1.7, garden awakens|the garden awakens, bundles of bravery, armored paws, spring to life, chase the skies, the copper age, mounts of mayhem, 1.0|official release, alpha, beta, classic, indev, infdev, halloween update, minecraft 1.21, minecraft 1.20, minecraft 1.19, minecraft 1.18, minecraft 1.17, minecraft 1.16, minecraft 1.15, minecraft 1.14, minecraft 1.13
+= complete
+
+? Name something you can craft in Minecraft
+1: crafting table, sword|diamond sword, pickaxe|diamond pickaxe, torch
+2: furnace, chest, bed, bow, door, armor|diamond armor, shield
+3: axe, shovel, hoe, arrow, boat, minecart, rail, ladder, fence, gate|fence gate, sign, stick, planks, bread, cake, cookie, golden apple, bucket, compass, clock, map, fishing rod, shears, flint and steel, anvil, enchanting table, bookshelf, book, paper, brewing stand, cauldron, beacon, hopper, piston, sticky piston, dispenser, dropper, observer, repeater, comparator, lever, button, pressure plate, tnt, jukebox, note block, painting, item frame, armor stand, banner, lantern, campfire, barrel, smoker, blast furnace, composter, loom, stonecutter, grindstone, smithing table, cartography table, fletching table, lectern, scaffolding, trapdoor, crossbow, spyglass, lead, bundle, firework rocket, glass pane, glass bottle, stairs, slab, wall, carpet, bowl, mushroom stew, pumpkin pie, end crystal, ender chest, eye of ender, respawn anchor, lodestone, crafter, mace, wolf armor, copper bulb, lightning rod, decorated pot, chiseled bookshelf, brush, recovery compass, beehive, candle, chain, honey block, slime block, iron bars, redstone torch, redstone lamp, daylight detector, target block, tripwire hook, trapped chest, shulker box, conduit, jack o'lantern, hay bale, wool, dye, concrete powder, bricks, stone bricks, nether bricks, quartz block, sandstone, polished andesite, polished diorite, polished granite, sea lantern, prismarine, magma block, bone block, coal block, iron block, gold block, diamond block, emerald block, netherite block, netherite ingot, empty map, writable book|book and quill, leather armor, golden carrot, glistering melon, magma cream, fermented spider eye, blaze powder, beetroot soup, rabbit stew, suspicious stew, honey bottle, sugar, dried kelp, bone meal, fire charge, snow block, packed ice, blue ice
+
+? Name a Minecraft dye color
+1: red, blue, green, yellow
+2: black, white, purple, pink, orange
+3: light blue, lime, cyan, magenta, brown, gray|grey, light gray|light grey
+= complete
+
+! Name a Minecraft music disc
+1: cat, 13, pigstep, otherside
+2: blocks, chirp, far, mall, mellohi, stal, strad, ward, wait, 11, relic, 5
+3: creator, creator (music box)|creator music box, precipice, lava chicken, tears
+= complete

@@ -10,6 +10,13 @@ blurb: Games, consoles, heroes and monsters.
 4: skyrim, fallout, the witcher|witcher, assassin's creed|assassins creed, cyberpunk 2077|cyberpunk, dark souls, bloodborne, sekiro, hollow knight, celeste, undertale, cuphead, portal, half-life|half life, counter-strike|cs, team fortress 2|tf2, dota|dota 2, world of warcraft|wow, diablo, starcraft, doom, resident evil, silent hill, metal gear solid|metal gear, final fantasy, kingdom hearts, uncharted, spider-man, batman arkham|arkham, bioshock, mass effect, destiny, splatoon, kirby, metroid, pikmin, fall guys, genshin impact, baldur's gate 3|baldurs gate, hades, geometry dash, five nights at freddy's|fnaf, it takes two, fortnite
 5: crash bandicoot, spyro, ratchet and clank, jak and daxter, sly cooper, banjo-kazooie|banjo kazooie, rayman, star fox, f-zero, earthbound, chrono trigger, secret of mana, persona, dragon quest, monster hunter, xenoblade, fire emblem, advance wars, castlevania, mega man, contra, galaga, space invaders, asteroids, frogger, pong, centipede, dig dug, q*bert|qbert, lemmings, sim city|simcity, civilization, age of empires, command and conquer, half-life 2, left 4 dead, borderlands, far cry, tomb raider, shadow of the colossus, ico, journey, limbo, inside, braid, fez, outer wilds, disco elysium, return of the obra dinn, papers please, slay the spire, factorio, rimworld, cities skylines, kerbal space program, no man's sky, subnautica, valheim, lethal company, palworld, balatro, vampire survivors, animal well, hi-fi rush, astro bot, earthworm jim, bomberman, conker's bad fur day|conker
 6: zork, colossal cave adventure, rogue, nethack, myst, riven, grim fandango, monkey island, day of the tentacle, full throttle, king's quest, space quest, police quest, leisure suit larry, ultima, wizardry, might and magic, baldur's gate, planescape torment, system shock, thief, deus ex, outcast, giants citizen kabuto, anachronox, sacrifice, beyond good and evil, psychonauts, okami, killer7, no more heroes, vagrant story, xenogears, suikoden, wild arms, legend of dragoon, valkyrie profile, star ocean, tales of symphonia, skies of arcadia, panzer dragoon, nights into dreams, jet set radio, shenmue, seaman, space channel 5, rez, tetris effect, katamari damacy, mother 3, lisa the painful, omori, yume nikki, ib, off, rain world, noita, caves of qud, dwarf fortress, vectorman|vector man, ristar, gex, alex kidd, toejam and earl|toejam & earl
++ Name a Nintendo game
++ Name a fighting game
++ Name a racing game
++ Name a horror game
++ Name a shooter game
++ Name an indie game
++ Name a mobile game
 
 ? Name a Pokemon
 1: pikachu, charizard, eevee, bulbasaur, charmander, squirtle
@@ -21,12 +28,14 @@ blurb: Games, consoles, heroes and monsters.
 + Name a Pokemon starter
 + Name an Electric-type Pokemon
 + Name a Fire-type Pokemon
+= complete
 
 ? Name a Pokemon starter
 1: bulbasaur, charmander, squirtle, pikachu
 2: chikorita, cyndaquil, totodile, mudkip, torchic, treecko, eevee
 3: piplup, chimchar, turtwig, froakie, rowlet
 4: snivy, tepig, oshawott, fennekin, chespin, litten, popplio, grookey, scorbunny, sobble, sprigatito, fuecoco, quaxly
+= complete
 
 ? Name a Mario character
 1: mario, luigi, princess peach|peach, bowser
@@ -65,6 +74,9 @@ blurb: Games, consoles, heroes and monsters.
 + Name a Legend of Zelda character
 + Name a Street Fighter character
 + Name a Pokemon
++ Name a Super Smash Bros fighter
++ Name an Overwatch hero
++ Name a League of Legends champion
 
 ? Name a Sonic character
 1: sonic|sonic the hedgehog, tails|miles prower, knuckles, shadow|shadow the hedgehog
@@ -104,6 +116,7 @@ blurb: Games, consoles, heroes and monsters.
 4: virtual boy, game and watch|game & watch, 2ds, new 3ds, dsi, dsi xl, ds lite, famicom, super famicom, game boy pocket, game boy micro, game boy advance sp|gba sp
 5: color tv-game, pokemon mini, 64dd, satellaview, famicom disk system, new 2ds xl, 3ds xl, new 3ds xl, wii mini, nintendo playstation, ique player
 6: sharp twin famicom, panasonic q, sharp c1
+= complete
 
 ! Name a Street Fighter character
 1: ryu, ken|ken masters, chun-li|chun li, guile
@@ -111,3 +124,79 @@ blurb: Games, consoles, heroes and monsters.
 3: vega, balrog, sagat, dee jay, t hawk|t. hawk, fei long, sakura, dan|dan hibiki, juri, rose
 4: gen, guy, cody, rolento, sodom, adon, birdie, charlie nash|nash|charlie, karin, r mika|rainbow mika, rashid, laura, necalli, fang|f.a.n.g., ed, abigail, menat, zeku, falke, g, kage, seth, gill, urien, alex, dudley, makoto, elena, ibuki, yun, yang, oro, necro, twelve, remy, q, hugo, poison, luke, jamie, kimberly, manon, marisa, jp, lily, aki|a.k.i., terry|terry bogard, mai|mai shiranui
 5: hakan, el fuerte, abel, crimson viper|viper, oni, evil ryu, decapre, eleven, gouken, ingrid, sean, maki, eagle, mike, joe, retsu, geki, lee, gen, birdie, sodom, rolento, haggar|mike haggar, hugo, poison, sean matsuda, skullomania, darun, sharon, blair, hayate, kairi, area, nanase, hokuto, allen, doctrine dark, vulcano rosso, cracker jack, pullum purna, garuda, shadowgeist, jack
+
+? Name a Nintendo game
+1: super mario bros|super mario, mario kart, the legend of zelda|zelda, pokemon
+2: animal crossing, super smash bros|smash bros|smash, breath of the wild, tears of the kingdom, splatoon, kirby, donkey kong
+3: super mario odyssey, super mario 64, super mario world, super mario galaxy, mario party, metroid|metroid prime, pikmin, star fox, fire emblem, xenoblade chronicles|xenoblade, wii sports, wii fit, luigi's mansion, paper mario, yoshi's island, kid icarus, f-zero, earthbound, punch-out!!|punch-out, ocarina of time, majora's mask, twilight princess, wind waker, link's awakening, a link to the past, skyward sword, mario kart 8, mario kart world, super mario bros wonder, donkey kong country, ring fit adventure, nintendogs, brain age, tomodachi life, arms, labo|nintendo labo, warioware, captain toad, astral chain, bayonetta 2, new super mario bros, super mario 3d world, super mario sunshine, super mario maker, donkey kong bananza, kirby and the forgotten land, metroid dread
++ Name a Mario game
++ Name a Pokemon game
+
+? Name a Mario game
+1: super mario bros, mario kart, super mario odyssey, super mario 64
+2: super mario world, super mario galaxy, mario party, super mario 3d world, new super mario bros, super mario bros 3, super mario bros wonder
+3: super mario sunshine, super mario galaxy 2, super mario maker, super mario maker 2, paper mario, mario & luigi superstar saga|superstar saga, super mario rpg, luigi's mansion, mario tennis, mario golf, mario strikers, mario + rabbids kingdom battle, super mario bros 2, super mario land, super mario 3d land, yoshi's island, dr. mario|dr mario, mario kart 8, mario kart wii, mario kart 64, mario kart double dash, mario kart ds, super mario kart, mario kart world, mario kart tour, super mario run, captain toad treasure tracker, super princess peach, princess peach showtime, mario and sonic at the olympic games, donkey kong (1981)|donkey kong arcade, super mario 3d all-stars, bowser's fury, mario party superstars, super mario party, super mario party jamboree, paper mario the thousand-year door|thousand-year door, mario & luigi brothership
+4: super mario land 2, wario land, mario's picross, mario paint, hotel mario, mario is missing, mario's time machine, mario teaches typing, super mario bros the lost levels|the lost levels, mario clash, mario's tennis, mario pinball land, mario power tennis, mario superstar baseball, mario super sluggers, mario hoops 3-on-3, mario sports mix, mario & sonic, mario vs donkey kong, mario & luigi partners in time, bowser's inside story, dream team, paper jam, super paper mario, paper mario sticker star, paper mario color splash, paper mario the origami king, mario + rabbids sparks of hope, mario party 2, mario party 3, mario party 4, mario party 5, mario party 6, mario party 7, mario party 8, mario party 9, mario party 10, mario party the top 100, mario golf super rush, mario tennis aces, mario strikers battle league, luigi's mansion 2, luigi's mansion 3, mario kart live home circuit, yoshi's crafted world, yoshi's woolly world
+
+? Name a Pokemon game
+1: pokemon red|red, pokemon blue|blue, pokemon go, pokemon scarlet|scarlet
+2: pokemon violet|violet, pokemon sword|sword, pokemon shield|shield, pokemon yellow|yellow, pokemon gold|gold, pokemon silver|silver, legends arceus|pokemon legends arceus
+3: pokemon crystal|crystal, pokemon ruby|ruby, pokemon sapphire|sapphire, pokemon emerald|emerald, firered|pokemon firered|fire red, leafgreen|pokemon leafgreen|leaf green, pokemon diamond|diamond, pokemon pearl|pearl, pokemon platinum|platinum, heartgold|pokemon heartgold|heart gold, soulsilver|pokemon soulsilver|soul silver, pokemon black|black, pokemon white|white, pokemon black 2|black 2, pokemon white 2|white 2, pokemon x, pokemon y, omega ruby|pokemon omega ruby, alpha sapphire|pokemon alpha sapphire, pokemon sun|sun, pokemon moon|moon, ultra sun|pokemon ultra sun, ultra moon|pokemon ultra moon, let's go pikachu|pokemon let's go pikachu, let's go eevee|pokemon let's go eevee, brilliant diamond|pokemon brilliant diamond, shining pearl|pokemon shining pearl, legends z-a|pokemon legends z-a, pokemon unite, pokemon snap, new pokemon snap, pokemon stadium, pokemon stadium 2, pokemon colosseum, pokemon xd|xd gale of darkness, pokemon mystery dungeon, pokemon ranger, pokemon trading card game|pokemon tcg, pokemon tcg pocket, pokemon sleep, pokemon puzzle league, pokemon pinball, pokemon conquest, pokken tournament|pokken, detective pikachu, pokemon cafe mix, pokemon masters ex|pokemon masters, pokemon quest, pokemon battle revolution, pokemon dash, pokemon trozei, pokemon rumble, pokemon picross, hey you pikachu, pokemon channel, pokemon box, pokemon mystery dungeon rescue team dx, pokemon mystery dungeon explorers of sky, pokemon champions
+= complete
+
+? Name a mobile game
+1: candy crush, subway surfers, angry birds, clash of clans
+2: pokemon go, clash royale, among us, temple run, fruit ninja, roblox, minecraft
+3: flappy bird, cut the rope, plants vs zombies, doodle jump, crossy road, hay day, coin master, monopoly go, royal match, homescapes, gardenscapes, toon blast, words with friends, 2048, geometry dash, brawl stars, pubg mobile, free fire|garena free fire, call of duty mobile|cod mobile, genshin impact, honkai star rail, mobile legends, arena of valor, marvel snap, hearthstone, stumble guys, hill climb racing, asphalt, jetpack joyride, smash hit, monument valley, alto's adventure, the room, threes, pou, talking tom|my talking tom, my talking angela, piano tiles, helix jump, color switch, stack, aquapark.io, hole.io, slither.io, agar.io, paper.io, wordscapes, solitaire, 8 ball pool, bitlife, episode, the sims mobile, simcity buildit, fallout shelter, dragon city, summoners war, raid shadow legends|raid, rise of kingdoms, state of survival, last war, whiteout survival, lords mobile, game of war, puzzle and dragons, fate/grand order, uma musume, blue archive, arknights, azur lane, zenless zone zero, wuthering waves, fire emblem heroes, animal crossing pocket camp, mario kart tour, super mario run, pokemon tcg pocket, squad busters, block blast, township, fishdom, june's journey, merge mansion, love and deepspace, archero, survivor.io, vampire survivors
+
+? Name a fighting game
+1: street fighter, mortal kombat, tekken, super smash bros|smash bros|smash
+2: dragon ball fighterz, guilty gear, soulcalibur|soul calibur, injustice, king of fighters|the king of fighters, marvel vs capcom|mvc, brawlhalla
+3: virtua fighter, dead or alive, killer instinct, blazblue, under night in-birth, melty blood, granblue fantasy versus, tekken 8, street fighter 6, mortal kombat 1, mortal kombat 11, street fighter ii|street fighter 2, street fighter iii third strike|third strike, street fighter alpha, darkstalkers, samurai shodown, fatal fury, garou mark of the wolves, art of fighting, multiversus, nickelodeon all-star brawl, rivals of aether, power rangers battle for the grid, the rumble fish, skullgirls, persona 4 arena, dnf duel, dragon ball z budokai, dragon ball tenkaichi|budokai tenkaichi|sparking zero, naruto ultimate ninja storm|ultimate ninja storm, one piece burning blood, jump force, my hero one's justice, pokken tournament|pokken, arms, def jam fight for ny, wwe 2k, ufc, fight night, primal rage, clay fighter, eternal champions, bloody roar, battle arena toshinden, tobal no 1, rival schools, power stone, capcom vs snk, divekick, nidhogg, towerfall, for honor, absolver, fantasy strike, them's fightin' herds, 2xko, invincible vs, marvel tokon, fatal fury city of the wolves, virtua fighter 5, idol showdown, pocket bravery
+
+? Name a racing game
+1: mario kart, forza horizon|forza, gran turismo, need for speed
+2: burnout, crash team racing|ctr, f1, asphalt, trackmania, dirt|dirt rally
+3: forza motorsport, project gotham racing, ridge racer, outrun|out run, daytona usa, sega rally, f-zero, wipeout, diddy kong racing, sonic & all-stars racing transformed|sonic racing, team sonic racing, sonic racing crossworlds, crash nitro kart, beetle adventure racing, cruis'n usa|cruis'n, rush 2049|san francisco rush, midnight club, twisted metal, motorstorm, split/second, blur, the crew, test drive, grid, assetto corsa, iracing, project cars, rfactor, automobilista, wreckfest, flatout, carmageddon, micro machines, excite bike|excitebike, excitetruck, hot wheels unleashed, road rash, pole position, rad racer, top gear, super off road, ssx, mx vs atv, motogp, ride, tourist trophy, nascar, horizon chase, hill climb racing, beach buggy racing, real racing, gt racing, csr racing, need for speed underground, need for speed most wanted, need for speed hot pursuit, initial d arcade stage|initial d, wangan midnight, tokyo xtreme racer, kart rider, garfield kart, mario kart world, f1 25
+
+? Name a horror game
+1: five nights at freddy's|fnaf, resident evil, silent hill, outlast
+2: dead space, amnesia, phasmophobia, poppy playtime, lethal company, alien isolation, until dawn
+3: the evil within, layers of fear, little nightmares, soma, the last of us, dead by daylight, friday the 13th the game, the texas chain saw massacre, visage, p.t., fatal frame|project zero, siren, clock tower, alone in the dark, the walking dead (telltale), dying light, left 4 dead, condemned, f.e.a.r.|fear, doom 3, bioshock, the medium, the quarry, the dark pictures anthology, man of medan, little hope, house of ashes, the devil in me, the callisto protocol, signalis, mouthwashing, iron lung, the mortuary assistant, dredge, darkwood, sanitarium, scratches, penumbra, cry of fear, slender|slender the eight pages, hello neighbor, baldi's basics, granny, bendy and the ink machine|bendy, doki doki literature club, fran bow, the coffin of andy and leyley, yume nikki, ib, ao oni, corpse party, the witch's house, mad father, world of horror, faith, sally face, inscryption, the forest, sons of the forest, dying light 2, resident evil 4, resident evil village, resident evil 7, resident evil 2, silent hill 2, silent hill f, still wakes the deep, alan wake, alan wake 2, madison, cronos the new dawn, the outlast trials, blair witch, observer, routine, dead island, state of decay, 7 days to die
+
+? Name a shooter game
+1: call of duty|cod, fortnite, halo, valorant
+2: counter-strike|cs|cs2|csgo, apex legends|apex, overwatch, battlefield, doom, destiny, rainbow six siege|siege|r6
+3: team fortress 2|tf2, left 4 dead, borderlands, far cry, bioshock, half-life, quake, unreal tournament, gears of war, titanfall, pubg|playerunknown's battlegrounds, escape from tarkov|tarkov, splatoon, the finals, marvel rivals, warzone|call of duty warzone, modern warfare, black ops, wolfenstein, metro 2033|metro, crysis, killzone, resistance, medal of honor, goldeneye 007|goldeneye, perfect dark, timesplitters, star wars battlefront|battlefront, payday, deep rock galactic, helldivers 2|helldivers, risk of rain 2, warframe, the division, ghost recon, sniper elite, hunt showdown, arc raiders, delta force, xdefiant, paladins, rogue company, splitgate, bulletstorm, serious sam, duke nukem 3d|duke nukem, hexen, heretic, blood, shadow warrior, ultrakill, dusk, superhot, enter the gungeon, nuclear throne, contra, metal slug, gunstar heroes, ikaruga, touhou
+
+? Name an indie game
+1: minecraft, undertale, among us, stardew valley
+2: hollow knight, celeste, cuphead, terraria, hades, five nights at freddy's|fnaf, balatro
+3: shovel knight, the binding of isaac, braid, limbo, inside, fez, super meat boy, spelunky, dead cells, slay the spire, vampire survivors, lethal company, phasmophobia, valheim, subnautica, rimworld, factorio, papers please, return of the obra dinn, outer wilds, disco elysium, the stanley parable, gone home, firewatch, journey, ori and the blind forest|ori, a short hike, untitled goose game, unpacking, cult of the lamb, dave the diver, dredge, sea of stars, animal well, hollow knight silksong|silksong, katana zero, hotline miami, enter the gungeon, risk of rain, dont starve|don't starve, oxygen not included, frostpunk, this war of mine, kenshi, project zomboid, noita, baba is you, the witness, tunic, death's door, hyper light drifter, night in the woods, oneshot, omori, deltarune, doki doki literature club, inscryption, pizza tower, ultrakill, getting over it, a hat in time, owlboy, axiom verge, iconoclasts, blasphemous, salt and sanctuary, ender lilies, bug fables, little kitty big city, palworld, content warning, r.e.p.o.|repo, peak, schedule i, blue prince, megabonk, hades ii|hades 2, 20 minutes till dawn, brotato, peglin, luck be a landlord, buckshot roulette, mouthwashing, signalis, cruelty squad, minit, gris, neva, abzu, flower, thomas was alone, her story, overcooked, moving out, fall guys
+
+? Name a video game boss
+1: bowser, ganon|ganondorf, dr. eggman|eggman|robotnik, sephiroth
+2: glados, the ender dragon|ender dragon, the wither|wither, king dedede, ridley, mother brain, dracula
+3: malenia, radahn, margit, godrick, rennala, maliketh, morgott, radagon, elden beast, ornstein and smough|ornstein|smough, artorias, gwyn|lord gwyn, sif|great grey wolf sif, the nameless king|nameless king, father gascoigne, ludwig, orphan of kos, gehrman, isshin, genichiro, guardian ape, sans, asgore, photoshop flowey|flowey, the radiance, hornet, nightmare king grimm|grimm, the hollow knight, pure vessel, the eye of cthulhu|eye of cthulhu, moon lord, wall of flesh, skeletron, plantera, the lich king|lich king, illidan, ragnaros, deathwing, diablo, baal, mephisto, lilith, vergil, nemesis, mr x|tyrant, lady dimitrescu, jack baker, birkin, albert wesker|wesker, handsome jack, vaas, pagan min, joseph seed, andrew ryan, atlas|frank fontaine, the boss, liquid snake, psycho mantis, metal gear rex, the sorrow, the end, vamp, sundowner, monsoon, armstrong|senator armstrong, kefka, ultimecia, jenova, emerald weapon, ruby weapon, omega weapon, xemnas, ansem, sin, seymour, kuja, necron, exdeath, golbez, zeromus, lavos, magus, giygas, porky, king k. rool|king k rool, dark samus, kraid, meta ridley, andross, wolf o'donnell, petey piranha, king boo, bowser jr, master hand, crazy hand, tabuu, galeem, dharkon, dr. wily|dr wily, sigma, perfect chaos, metal sonic, death egg robot, calamity ganon, demise, ghirahim, majora|majora's mask, twinrova, phantom ganon, king dodongo, gohma, volvagia, dark link, the warden|warden, elder guardian, the devil, king dice, the ancient dragon, kalameet, manus, gael|slave knight gael, sister friede|friede, pontiff sulyvahn, aldrich, yhorm, the twin princes|lorian and lothric, soul of cinder, darklurker, fume knight, sir alonne, consort radahn|promised consort radahn, messmer, bayle, midra, rellana, mohg, rykard, placidusax, fire giant, godfrey, hoarah loux, the dancer of the boreal valley|dancer, champion gundyr, iudex gundyr, vordt, the abyss watchers|abyss watchers, rom, amygdala, micolash, ebrietas, the one reborn, mergo's wet nurse, laurence, lady maria, demon of hatred, owl|great shinobi owl, corrupted monk, divine dragon, folding screen monkeys, headless, chained ogre, lady butterfly, gyoubu oniwa|gyoubu, juzou the drunkard
+
+? Name a Super Smash Bros fighter
+1: mario, link, pikachu, kirby
+2: donkey kong, samus, fox, yoshi, luigi, sonic, bowser
+3: ness, captain falcon, jigglypuff, peach, daisy, zelda, sheik, marth, roy, ganondorf, young link, toon link, falco, pichu, ice climbers, mr. game & watch|mr game and watch, meta knight, pit, wario, snake, ike, pokemon trainer, squirtle, ivysaur, charizard, diddy kong, lucas, king dedede, olimar, lucario, r.o.b.|rob, wolf, villager, mega man, wii fit trainer, rosalina|rosalina & luma, little mac, greninja, mii brawler, mii swordfighter, mii gunner, palutena, pac-man, robin, shulk, bowser jr, duck hunt|duck hunt duo, ryu, cloud, corrin, bayonetta, inkling, ridley, simon, richter, king k. rool|king k rool, isabelle, incineroar, piranha plant, joker, hero, banjo & kazooie|banjo and kazooie|banjo, terry, byleth, min min, steve, alex, sephiroth, pyra, mythra, pyra and mythra, kazuya, sora, dr. mario|dr mario, lucina, dark pit, ken, dark samus, chrom, zero suit samus, mewtwo
+= complete
+
+? Name a Roblox game
+1: adopt me|adopt me!, brookhaven|brookhaven rp, blox fruits, grow a garden
+2: arsenal, murder mystery 2|mm2, jailbreak, tower of hell, doors, pet simulator|pet simulator 99|pet sim, bee swarm simulator
+3: royale high, piggy, natural disaster survival, work at a pizza place, meepcity, bloxburg|welcome to bloxburg, theme park tycoon 2, phantom forces, bedwars|roblox bedwars, da hood, the strongest battlegrounds, blade ball, rivals, dress to impress, 99 nights in the forest, steal a brainrot, fisch, dead rails, forsaken, pressure, evade, flee the facility, speed run 4, obby|escape obby, tower defense simulator, all star tower defense, anime adventures, anime defenders, toilet tower defense, shindo life, king legacy, grand piece online|gpo, a one piece game, deepwoken, rogue lineage, type soul, project slayers, demonfall, peroxide, combat warriors, bad business, frontlines, big paintball, flicker, hide and seek extreme, epic minigames, ripull minigames, super golf, ro-ghoul, vehicle simulator, greenville, southwest florida, emergency response liberty county|erlc, car dealership tycoon, driving empire, ultimate driving, mad city, lumber tycoon 2, restaurant tycoon 2, retail tycoon 2, my restaurant, clicker simulator, muscle legends, legends of speed, ninja legends, mining simulator, bubble gum simulator|bubble gum simulator infinity, pls donate, find the markers, the floor is lava, survive the killer, break in, the mimic, apeirophobia, rainbow friends, 3008|scp-3008, regretevator, funky friday, untitled boxing game, volleyball legends, basketball legends, hoopz, blue lock rivals, jujutsu shenanigans, a dusty trip, dig it, gym league
+
+! Name an Overwatch hero
+1: tracer, mercy, reaper, genji
+2: d.va|dva, widowmaker, soldier: 76|soldier 76, reinhardt, ana, lucio, hanzo
+3: winston, mei, pharah, mccree|cassidy, bastion, junkrat, roadhog, zarya, symmetra, torbjorn, zenyatta, moira, brigitte, wrecking ball|hammond, ashe, echo, sigma, baptiste, sojourn, junker queen, kiriko, ramattra, lifeweaver, illari, mauga, venture, juno, hazard, freja, wuyang, sombra, doomfist, orisa, vendetta
+= complete
+
+! Name a League of Legends champion
+1: teemo, ahri, yasuo, jinx
+2: lux, garen, darius, ezreal, lee sin, zed, vi, ekko, caitlyn
+3: annie, ashe, master yi, miss fortune, katarina, akali, thresh, blitzcrank, leona, morgana, nasus, malphite, amumu, warwick, twisted fate, veigar, ryze, ziggs, heimerdinger, jayce, viktor, singed, mundo|dr. mundo, sona, soraka, janna, nami, yuumi, lulu, kai'sa|kaisa, jhin, draven, vayne, lucian, senna, sett, yone, sylas, pyke, kayn, rengar, kha'zix|khazix, evelynn, fiora, riven, irelia, camille, aatrox, kassadin, malzahar, syndra, orianna, azir, xerath, vel'koz|velkoz, lissandra, sejuani, anivia, braum, illaoi, gragas, olaf, tryndamere, udyr, volibear, sion, shen, kennen, rumble, tristana, poppy, corki, gnar, kled, yorick, mordekaiser, hecarim, karthus, nocturne, fiddlesticks|fiddle, shaco, twitch, kog'maw|kogmaw, cho'gath|chogath, rek'sai|reksai, bel'veth|belveth, zac, ivern, maokai, zyra, brand, swain, leblanc, talon, cassiopeia, sivir, xin zhao, jarvan iv|jarvan, galio, taric, karma, zilean, bard, taliyah, aurelion sol, qiyana, aphelios, samira, seraphine, rell, viego, gwen, akshan, vex, zeri, renata glasc|renata, nilah, k'sante|ksante, milio, naafiri, briar, hwei, smolder, aurora, ambessa, mel, yunara, zaahen

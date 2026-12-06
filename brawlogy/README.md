@@ -18,6 +18,7 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 | File | What it does |
 |---|---|
 | `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
+| `judge.py` | The AI check for answers that aren't on a list (see below). |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
 | `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, scores, final podium. |
 | `moderation.py` | Room name filter. |
@@ -40,9 +41,23 @@ blurb: Mammals, birds, reptiles and breeds.
 1: dog, cat, horse              tier lines, most common first (1 = what everyone says,
 2: ...                          6 = valid but absurdly rare); aliases with "|"
 + Name a big cat                also accept that prompt's answers, two tiers rarer
+= complete                      the list is every right answer: no AI check
 ! Name a big cat                a narrower prompt, used only for Brawls
 ```
 
-The tier lines only seed rarity. Prompts need at least 5 answers. If an answer is listed twice, the first listing wins, so a prompt's own tier lines beat anything it includes.
+The tier lines only seed rarity. Prompts need at least 5 answers. If an answer is listed twice, the first listing wins (its extra spellings are still accepted), so a prompt's own tier lines beat anything it includes.
 
 A typo is only forgiven when it is close to exactly one answer and isn't itself an answer to some other prompt, so "Charizard" can't slip through as "Charmander". Every answer on a list counts as right, so keep the lists strict: putting evolved forms under "Name a Pokemon starter" would make all of them pass.
+
+## AI answer check
+
+The lists can't hold every right answer, so an answer that matches nothing is sent to Claude (`claude-haiku-5-5`, low effort, structured output) to judge whether it fits the prompt. An accepted answer joins the prompt's list at tier line 5 (rare) and is scored like any other; once players start giving it, real counts take over. Every verdict, yes or no, is cached in memory and in the `bl_judged` table, so each answer is judged once per prompt.
+
+- Off unless `ANTHROPIC_API_KEY` is set (or when `BRAWLOGY_JUDGE=off`). Without it, unlisted answers are simply wrong, as before.
+- Not used on prompts marked `= complete` (countries, US states, Pokemon starters, and so on), or for answers shorter than 2 characters.
+- Limits: `BRAWLOGY_JUDGE_PER_HOUR` checks per hour for the whole server (default 1500), 80 per 10 minutes per player in solo, and none for a player spamming casts in a room. Past a limit an unlisted answer is just wrong.
+- Optional: `BRAWLOGY_JUDGE_MODEL` (default `claude-haiku-5-5`), `BRAWLOGY_JUDGE_TIMEOUT` seconds (default 8).
+
+## Prompt rotation
+
+Solo games skip prompts the player has seen in their last 300 rounds (remembered in the browser); a room skips its own last 300 across games. When a pack runs out, the oldest half is allowed again.

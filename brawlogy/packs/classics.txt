@@ -117,3 +117,104 @@ blurb: Everyday trivia that works for any age.
 4: radius, ulna, scapula|shoulder blade, mandible, tailbone|coccyx, hip bone, cranium, sacrum
 5: carpals, metacarpals, phalanges, tarsals, metatarsals, maxilla, hyoid, ilium, ischium, pubis, talus, calcaneus|heel bone, stapes|stirrup, malleus|hammer, incus|anvil
 6: scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate, cuboid, navicular, cuneiform, ethmoid, sphenoid, occipital, parietal, temporal, frontal, zygomatic, lacrimal, vomer, palatine, atlas, axis, manubrium, xiphoid
+
+? Name a flower
+1: rose, tulip, sunflower, daisy
+2: lily, orchid, daffodil, lavender, carnation, dandelion
+3: poppy, violet, iris, peony, hydrangea, marigold, lotus, jasmine, chrysanthemum|mum, hibiscus, cherry blossom|sakura, magnolia, lilac, water lily
+4: azalea, begonia, buttercup, camellia, crocus, dahlia, forget-me-not, foxglove, freesia, gardenia, geranium, gladiolus, honeysuckle, hyacinth, lily of the valley, morning glory, pansy, petunia, primrose, snapdragon, snowdrop, sweet pea, zinnia, bluebell, cornflower, edelweiss
+5: amaryllis, anemone, aster, bird of paradise, bleeding heart, bougainvillea, calla lily, clematis, cosmos, cyclamen, delphinium, gerbera, heather, hollyhock, impatiens, larkspur, lupine|lupin, nasturtium, oleander, plumeria|frangipani, protea, ranunculus, rhododendron, salvia, verbena, wisteria, yarrow, columbine, trillium, passionflower
+6: rafflesia|corpse flower, titan arum, ghost orchid, kadupul, middlemist red, chocolate cosmos, jade vine, lady's slipper, statice, edelweiss
+
+? Name a tree
+1: oak, pine, maple, palm tree|palm
+2: birch, willow, apple tree, christmas tree, cherry tree, redwood
+3: spruce, fir, cedar, elm, ash, beech, sequoia, cypress, sycamore, poplar, aspen, baobab, eucalyptus, olive tree|olive, coconut tree|coconut palm, weeping willow
+4: magnolia, dogwood, hickory, walnut, chestnut, larch, hemlock, juniper, yew, alder, linden|lime tree, hawthorn, holly, mahogany, teak, ebony, acacia, banyan, mangrove, cottonwood, joshua tree, orange tree, lemon tree, pear tree, peach tree, fig tree, monkey puzzle tree
+5: hornbeam, rowan, sweetgum, tulip tree, catalpa, ginkgo, jacaranda, kapok, rubber tree, cork oak, dragon tree, bristlecone pine, sassafras, black locust, horse chestnut|buckeye, mulberry tree, persimmon, redbud, crepe myrtle, sugar maple, live oak, douglas fir
+6: wollemi pine, quiver tree, ceiba, sandalwood, rosewood, balsa, lignum vitae, ironwood, sausage tree, rainbow eucalyptus, dawn redwood, tamarind, neem
+
+? Name a room in a house
+1: kitchen, bedroom, bathroom, living room
+2: dining room, garage, basement, attic, laundry room, office|home office
+3: hallway, closet, guest room, playroom, den, family room, study, pantry, nursery, porch, balcony, cellar
+4: mudroom, sunroom, foyer|entryway, library, game room, home gym|gym, utility room, walk-in closet, master bedroom, loft, conservatory, man cave, home theater|media room, powder room, wine cellar
+5: lounge, parlor|parlour, scullery, larder, boot room, spare room, panic room, sauna, ensuite|en suite, box room, breakfast nook, craft room, music room, workshop, storage room
+6: drawing room, morning room, solarium, vestibule, butler's pantry, servants' quarters, ballroom, billiard room, smoking room, chapel, turret, observatory, snug
+
+? Name a piece of furniture
+1: chair, table, bed, couch|sofa
+2: desk, dresser, bookshelf|bookcase, stool, cabinet, wardrobe
+3: armchair, recliner, nightstand|bedside table, ottoman, bench, futon, bunk bed, coffee table, dining table, crib|cot, rocking chair, chest of drawers, tv stand
+4: loveseat, sectional, chaise longue|chaise lounge, hammock, bean bag|beanbag chair, vanity, armoire, sideboard, buffet, hutch, credenza, filing cabinet, high chair, bar stool, footstool, headboard, daybed, murphy bed, waterbed, shelf, coat rack, console table, end table|side table
+5: divan, settee, chesterfield, four-poster bed|canopy bed, chiffonier, commode, secretary desk, roll-top desk, pouf, hall tree, curio cabinet, china cabinet, wine rack, shoe rack, kitchen island, sofa bed|sleeper sofa, papasan chair, egg chair, swivel chair, office chair, gaming chair, folding chair, deck chair, adirondack chair
+6: tallboy, highboy, lowboy, bureau, fainting couch, recamier, tabouret, etagere, hope chest|blanket chest, steamer trunk, washstand, kotatsu
+
+? Name a school subject
+1: math|maths|mathematics, english, science, history
+2: art, music, pe|gym|physical education, geography, biology, chemistry, physics, spanish
+3: french, german, social studies, computer science|computing, health, reading, writing, drama|theater|theatre, economics, psychology, algebra, geometry, calculus, literature
+4: latin, chinese|mandarin, japanese, italian, religious education|religious studies, civics, government, philosophy, statistics, sociology, business studies|business, accounting, home economics|home ec, woodshop|shop|woodwork, design and technology, earth science, environmental science, anatomy, choir, band, orchestra, dance, photography, textiles|sewing, food technology|cooking, art history, world history, us history|american history, journalism, debate
+5: trigonometry, precalculus|pre-calculus, astronomy, geology, marine biology, forensic science|forensics, anthropology, law, criminology, media studies, film studies, classics, ancient greek, russian, arabic, korean, portuguese, sign language|asl, programming|coding, robotics, engineering, graphic design, ceramics, typing|keyboarding, driver's ed|drivers ed, personal finance, nutrition, ethics, logic, music theory
+6: rhetoric, calligraphy, theory of knowledge, citizenship, pshe, critical thinking, ecology, zoology, botany, meteorology, archaeology
+
+? Name a holiday or celebration
+1: christmas, halloween, thanksgiving, easter
+2: new year's eve|new years eve, new year's day|new year, valentine's day|valentines day, birthday, fourth of july|4th of july|independence day, hanukkah|chanukah
+3: st patrick's day|saint patrick's day, mother's day, father's day, diwali, ramadan, eid|eid al-fitr, chinese new year|lunar new year, kwanzaa, labor day, memorial day, mardi gras, cinco de mayo, day of the dead|dia de los muertos, april fools' day|april fools, passover, wedding, anniversary
+4: groundhog day, earth day, presidents' day, martin luther king jr day|mlk day, veterans day, boxing day, good friday, ash wednesday, holi, yom kippur, rosh hashanah, eid al-adha, christmas eve, juneteenth, canada day, bastille day, bonfire night|guy fawkes night, oktoberfest, carnival, black friday, baby shower, graduation, bar mitzvah, bat mitzvah, quinceanera, pancake day|shrove tuesday, remembrance day, anzac day, australia day, columbus day|indigenous peoples' day
+5: purim, sukkot, vesak, navratri, raksha bandhan, ganesh chaturthi, songkran, obon, golden week, tanabata, hanami, mid-autumn festival|moon festival, dragon boat festival, lantern festival, nowruz, epiphany|three kings day, all saints' day, pentecost, burns night, hogmanay, may day, midsummer, st lucia's day, festivus, pi day, may the fourth|star wars day, international women's day, friendsgiving
+6: samhain, beltane, yule, saturnalia, lupercalia, onam, pongal, chuseok, tet, inti raymi, la tomatina, up helly aa, setsubun, hina matsuri, twelfth night, st george's day, st nicholas day, krampusnacht, losar, naadam
+
+? Name a mythical creature
+1: dragon, unicorn, mermaid, phoenix
+2: vampire, werewolf, fairy, ghost, bigfoot|sasquatch, zombie, centaur, griffin|gryphon
+3: pegasus, minotaur, medusa|gorgon, cyclops, kraken, yeti, loch ness monster|nessie, troll, goblin, elf, giant, ogre, hydra, sphinx, leprechaun, chupacabra
+4: basilisk, banshee, siren, harpy, chimera, cerberus, manticore, gnome, pixie, satyr|faun, nymph, golem, wendigo, kitsune, genie|djinn|jinn, cockatrice, hippogriff, thunderbird, mothman, jersey devil, kelpie, selkie, valkyrie, wyvern, hobgoblin, sprite, imp, demon, tengu, kappa, oni
+5: roc, behemoth, leviathan, fenrir, jormungandr, sleipnir, scylla, charybdis, typhon, lamia, succubus, ghoul, wraith, poltergeist, doppelganger, bunyip, tanuki, baku, qilin|kirin, naga, garuda, rakshasa, ifrit, simurgh, draugr, brownie, boggart, will-o'-the-wisp, hellhound, skinwalker, la llorona, aswang
+6: nuckelavee, dullahan, pooka|puca, redcap, kobold, lindworm, wolpertinger, jackalope, amphisbaena, mokele-mbembe, taniwha, jorogumo, yuki-onna, ahuizotl, encantado, curupira, tarasque, melusine, krampus, firebird, baba yaga, koschei, rusalka, leshy
+
+? Name a fairy tale
+1: cinderella, snow white, little red riding hood|red riding hood, goldilocks|goldilocks and the three bears
+2: sleeping beauty, rapunzel, hansel and gretel, jack and the beanstalk, the three little pigs, beauty and the beast
+3: the little mermaid, the frog prince, rumpelstiltskin, the princess and the pea, the ugly duckling, pinocchio, puss in boots, thumbelina, the gingerbread man, the emperor's new clothes, the snow queen
+4: the elves and the shoemaker, the twelve dancing princesses, the pied piper of hamelin|pied piper, the little match girl, the golden goose, the bremen town musicians|musicians of bremen, the steadfast tin soldier, aladdin, ali baba and the forty thieves|ali baba, bluebeard, tom thumb, the three billy goats gruff, the wild swans, the fisherman and his wife, the six swans, snow white and rose red, the goose girl, the brave little tailor|valiant little tailor
+5: donkeyskin, the white cat, the red shoes, the little red hen, chicken little|henny penny, the magic porridge pot, vasilisa the beautiful, the juniper tree, the robber bridegroom, the twelve brothers, the water of life, the golden bird, the tinderbox, jack the giant killer, dick whittington, the snow maiden, the seven ravens, mother holle, tattercoats, the swan maiden, momotaro|peach boy, urashima taro, issun-boshi, the tale of the bamboo cutter|princess kaguya
+6: iron hans, the three spinners, the queen bee, jorinde and joringel, the star money, the three feathers, fitcher's bird, the shadow, the fir tree, the flying trunk, the swineherd, the marsh king's daughter
+
+? Name a car brand
+1: toyota, ford, honda, bmw, tesla
+2: chevrolet|chevy, mercedes|mercedes-benz, audi, ferrari, nissan, volkswagen|vw, lamborghini
+3: porsche, hyundai, kia, jeep, dodge, subaru, mazda, lexus, jaguar, land rover|range rover, volvo, cadillac, bugatti, mclaren, mini, fiat, gmc, buick, rolls-royce, bentley
+4: aston martin, maserati, alfa romeo, chrysler, lincoln, acura, infiniti, mitsubishi, peugeot, renault, citroen, skoda, seat, opel, vauxhall, suzuki, genesis, rivian, lucid, polestar, ram, koenigsegg, pagani, lotus, smart, saab, pontiac, saturn, hummer, plymouth, oldsmobile, mercury, scion
+5: byd, nio, geely, great wall, chery, xpeng, tata, mahindra, maruti suzuki, proton, dacia, lada, cupra, abarth, alpine, ssangyong, daewoo, isuzu, daihatsu, holden, rimac, spyker, morgan, tvr, caterham, de tomaso, karma, fisker, delorean, studebaker, packard, amc
+6: trabant, zil, tatra, hispano-suiza, lancia, simca, talbot, matra, rover, triumph, mg, austin, morris, hillman, reliant, jensen, hennessey, ssc, zenvo, saleen, maybach, borgward
+
+? Name a language
+1: english, spanish, french, chinese|mandarin
+2: german, japanese, italian, russian, arabic, portuguese, korean, hindi
+3: latin, greek, dutch, swedish, hebrew, turkish, polish, vietnamese, cantonese, sign language|asl|american sign language, norwegian, danish, finnish, irish|irish gaelic, tagalog|filipino, thai, urdu, bengali, swahili, persian|farsi
+4: indonesian, malay, punjabi, tamil, telugu, marathi, gujarati, ukrainian, czech, hungarian, romanian, bulgarian, serbian, croatian, welsh, scottish gaelic, icelandic, yiddish, esperanto, klingon, elvish|sindarin|quenya, afrikaans, zulu, xhosa, yoruba, igbo, hausa, amharic, somali, haitian creole, catalan, basque, sanskrit, navajo, cherokee, hawaiian, maori, quechua, nepali, burmese, khmer, mongolian, tibetan, georgian, armenian, albanian, lithuanian, maltese
+5: aramaic, coptic, ancient egyptian, sumerian, old english, old norse, nahuatl, guarani, cree, ojibwe, lakota, greenlandic, sami, tok pisin, samoan, tongan, malagasy, wolof, lingala, kinyarwanda, shona, tigrinya, oromo, berber|tamazight, kurdish, pashto, tajik, uyghur, hmong, javanese, cebuano, hokkien, frisian, romansh, occitan, ladino, romani
+6: dothraki, high valyrian|valyrian, na'vi, newspeak, lojban, toki pona, volapuk, interlingua, pig latin, ainu, sentinelese, piraha, silbo gomero
+
+? Name something that's red
+1: apple, strawberry, fire truck|firetruck, tomato, rose, blood
+2: stop sign, cherry, heart, ketchup, lips, fire, ladybug|ladybird, cardinal, santa claus|santa
+3: raspberry, lobster, crab, watermelon, chili pepper|chili, red pepper, ruby, brick, fire hydrant, mars, lava, red wine, cranberry, radish, beet, pomegranate, red carpet, poppy, coke can|coca-cola can
+4: postbox|pillar box, london bus|double-decker bus, phone box|telephone box, clifford, elmo, the flash, spider-man, deadpool, red panda, robin, stop light|red light, fire extinguisher, rudolph's nose|rudolph, clown nose, red envelope, lipstick, red velvet cake, hot sauce|sriracha, paprika, cayenne pepper, kidney bean, red onion, red cabbage, pepperoni, poinsettia, scarlet macaw|macaw, record button, youtube logo, red bull can
+5: cinnabar, garnet, carnelian, red dwarf, betelgeuse, antares, red blood cell, rust, terracotta, maple leaf, red fox, red squirrel, scarlet ibis, red snapper, red king crab, red admiral, fire ant, rhubarb, red currant, goji berry, lingonberry, harissa, kimchi, borscht, chorizo, salami, red delicious, the red planet
+
+! Name a zodiac sign
+1: leo, scorpio, gemini, aries
+2: taurus, cancer, virgo, libra
+3: sagittarius, capricorn, aquarius, pisces
+6: ophiuchus
+= complete
+
+! Name a Greek god or goddess
+1: zeus, poseidon, hades, athena
+2: apollo, aphrodite, ares, hermes, artemis, hera
+3: demeter, hephaestus, dionysus, hestia, persephone, eros, nike, gaia, kronos|cronus
+4: uranus, helios, selene, eos, hecate, pan, nemesis, tyche, iris, hypnos, thanatos, morpheus, nyx, rhea, prometheus, atlas
+5: erebus, chaos, oceanus, tethys, hyperion, themis, mnemosyne, epimetheus, hebe, asclepius, eileithyia, enyo, phobos, deimos, harmonia, aeolus, boreas, zephyrus, triton, proteus, nereus, amphitrite

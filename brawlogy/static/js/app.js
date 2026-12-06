@@ -415,7 +415,10 @@
   }
 
   async function nextSoloRound() {
-    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: solo.used.slice(-40) });
+    // Prompts seen in earlier games too (oldest first), so they come round in
+    // turn instead of repeating every few games.
+    const seen = store.get("brawlogy:seen", []).filter((id) => solo.used.indexOf(id) < 0);
+    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300) });
     if (!r.ok) {
       toast("Can't start the round", r.error || "Try again in a moment.", true);
       renderMenu();
@@ -424,6 +427,7 @@
     }
     solo.round += 1;
     solo.used.push(r.prompt.id);
+    store.set("brawlogy:seen", store.get("brawlogy:seen", []).filter((id) => id !== r.prompt.id).concat(r.prompt.id).slice(-300));
     const round = cur = {
       token: r.token, prompt: r.prompt, pack: r.pack, spells: [], cards: [], keys: new Set(), mana: solo.mana,
       endsAt: 0, started: false, ended: false, weave: null, pending: null, trades: [], recasts: 0, ups: 0, downs: 0, flat: 0,
@@ -540,7 +544,10 @@
     inp.value = "";
     if (/^jinxed$/i.test(text)) unlock("secret");
     round.busy++;
+    // Unlisted answers go to the AI check, which takes a second or two.
+    const slow = setTimeout(() => msg("so", `Checking "${text}" in the spellbook...`, ""), 350);
     const r = await Net.api(BASE, "/api/solo/check", { token: round.token, text });
+    clearTimeout(slow);
     round.busy--;
     if (round !== cur || round.ended) return;
     if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
@@ -932,7 +939,15 @@
       default: break;
     }
   }
+  function castSent(text) {
+    const id = ++mp.castId;
+    send({ t: "cast", text, id });
+    const px = mp.st && mp.st.phase === "brawl" ? "br" : "mp";
+    clearTimeout(mp.slowCast);
+    mp.slowCast = setTimeout(() => { if (mp.castId === id) msg(px, `Checking "${text}" in the spellbook...`, ""); }, 350);
+  }
   function onCastReply(m) {
+    clearTimeout(mp.slowCast);
     const px = m.brawl ? "br" : "mp";
     if (m.ok) {
       msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good");
@@ -1236,7 +1251,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     if (!text || !mp.st || mp.st.phase !== "round") return;
     inp.value = "";
     if (/^jinxed$/i.test(text)) unlock("secret");
-    send({ t: "cast", text, id: ++mp.castId });
+    castSent(text);
   });
 
   // ---------------- reveal ----------------
@@ -1455,7 +1470,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     if (!text || !mp.st || mp.st.phase !== "brawl") return;
     inp.value = "";
     if (/^jinxed$/i.test(text)) unlock("secret");
-    send({ t: "cast", text, id: ++mp.castId });
+    castSent(text);
   });
 
   // ---------------- scores ----------------

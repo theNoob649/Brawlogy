@@ -22,7 +22,7 @@ import threading
 import time
 from collections import deque
 
-from . import content, moderation, rarity
+from . import content, judge, moderation, rarity
 
 CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"  # no vowels: codes can't spell words
 MAX_PLAYERS = 20
@@ -78,7 +78,7 @@ class Room:
         self.ends = 0
         self.round = 0
         self.prompt = None
-        self.used = set()
+        self.used = []            # prompts played in this room, oldest first (kept across games)
         self.reveal = None
         self.brawls = []
         self.brawl_i = -1
@@ -229,7 +229,6 @@ class Room:
             p.brawl_won = p.brawl_lost = 0
             p.best_tier = -1
         self.round = 0
-        self.used = set()
         self.final = None
         self.games += 1
         self.event("start")
@@ -241,7 +240,8 @@ class Room:
         if pack not in content.PACKS:
             pack = self.rng.choice(list(content.PACKS))
         self.prompt = content.pick_prompt(pack, self.used, self.rng)
-        self.used.add(self.prompt.id)
+        self.used.append(self.prompt.id)
+        del self.used[:-300]
         self.reveal, self.brawls, self.brawl_i, self.gains, self.mvp = None, [], -1, {}, None
         for p in self.players.values():
             p.spells, p.keys, p.gain = [], set(), 0
@@ -402,6 +402,17 @@ class Room:
     def handle(self, p, msg):
         """Apply one client message. Returns a reply dict or None."""
         t = msg.get("t")
+        if t == "cast":
+            # An answer off the list is checked by the AI judge first, outside
+            # the room lock so the room never waits on it. Once accepted it is
+            # on the prompt's list, and cast() below matches it like any other.
+            text = str(msg.get("text") or "").strip()[:48]
+            b = self.brawl
+            prompt = (self.prompt if self.phase == "round"
+                      else b["prompt"] if self.phase == "brawl" and b and p.id in b["duelists"] else None)
+            spam = len(p.cast_times) >= 10 and time.time() - p.cast_times[0] < 2
+            if prompt and text and not spam and not prompt.match(text)[0]:
+                judge.check(prompt, text)
         with self.lock:
             self.tick()
             is_host = p.id == self.host

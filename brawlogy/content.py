@@ -13,6 +13,8 @@ File format (one pack per file):
     ! Name a big cat             <- a narrow prompt, only used for Brawls
     + Name a snake               <- also accept every answer of another
                                     prompt in this pack, two tiers rarer
+    = complete                   <- the list is every right answer: answers
+                                    off the list aren't sent to the AI check
 
 Answers on a tier line are comma separated, most common first. Aliases are
 joined with "|" and the first one is shown: "usa|united states|america".
@@ -29,6 +31,7 @@ Matching (Prompt.match), in order:
      for Gordon Freeman, "Golden State" for the Warriors);
   3. a typo of exactly one answer, unless what was typed is itself a known
      answer somewhere else (so "Charizard" never passes as "Charmander").
+Anything still unmatched can go to the AI check in judge.py.
 """
 
 import math
@@ -108,7 +111,8 @@ def words(text):
 
 # Prompts about people, characters or teams get name-part matching.
 PEOPLE = re.compile(r"\b(character|superhero|actor|actress|villain|princess|avenger|band|singer|rapper|"
-                    r"scientist|athlete|player)s?\b", re.I)
+                    r"scientist|athlete|player|driver|boxer|golfer|wrestler|composer|comedian|director|"
+                    r"astronaut|youtuber|detective|hero|champion|fighter|producer|boss|group)s?\b", re.I)
 TEAMS = re.compile(r"\b(team|club)s?\b", re.I)
 # Dropped from the front of what was typed: "Princess Peach", "Dr Eggman".
 TITLES = {"the", "princess", "prince", "king", "queen", "lord", "lady", "sir", "dame", "dr", "doctor",
@@ -170,7 +174,7 @@ class Answer:
 
 
 class Prompt:
-    __slots__ = ("id", "pack", "text", "narrow", "answers", "index", "by_key", "named", "_parts")
+    __slots__ = ("id", "pack", "text", "narrow", "answers", "index", "by_key", "named", "complete", "_parts")
 
     def __init__(self, pack, slug, text, narrow):
         self.id = f"{pack}/{slug}"
@@ -181,11 +185,17 @@ class Prompt:
         self.index = {}   # every alias key -> Answer
         self.by_key = {}  # canonical key -> Answer
         self.named = "people" if PEOPLE.search(text) else "teams" if TEAMS.search(text) else None
+        self.complete = False  # "= complete": the list is every right answer, so no AI check
         self._parts = None
 
     def add(self, answer):
-        # Already answered under this name (or as another answer's alias).
-        if answer.key in self.index:
+        # Already answered under this name (or as another answer's alias):
+        # keep that answer, but learn any new spellings ("verstappen" from
+        # an included F1 list for the athletes' "max verstappen").
+        have = self.index.get(answer.key)
+        if have is not None:
+            for k in answer.keys:
+                self.index.setdefault(k, have)
             return
         self.answers.append(answer)
         self.by_key[answer.key] = answer
@@ -193,7 +203,22 @@ class Prompt:
             self.index.setdefault(k, answer)
         self._parts = None
 
-    def _lookup(self, key):
+    def add_live(self, answer):
+        """Add an answer while the game runs (an AI-accepted one). Copies the
+        lookup tables instead of changing them, so a match running on another
+        thread never sees them change mid-loop."""
+        if answer.key in self.index:
+            return
+        index, by_key = dict(self.index), dict(self.by_key)
+        by_key[answer.key] = answer
+        for k in answer.keys:
+            index.setdefault(k, answer)
+            ANSWER_PROMPTS.setdefault(k, []).append(self.id)
+        self.answers = self.answers + [answer]
+        self.index, self.by_key = index, by_key
+        self._parts = None
+
+    def lookup(self, key):
         for v in variants(key):
             a = self.index.get(v)
             if a:
@@ -228,16 +253,22 @@ class Prompt:
         key = normalize(text)
         if not key:
             return None, False
-        a = self._lookup(key)
+        a = self.lookup(key)
         if a:
             return a, False
+        if "(" in text:
+            # "The Office (US)", "Dune (2021)"
+            bare = normalize(re.sub(r"\([^)]*\)?", " ", text))
+            a = bare and self.lookup(bare)
+            if a:
+                return a, True
         if self.named:
             ws = words(text)
             while len(ws) > 1 and ws[0] in TITLES:
                 ws = ws[1:]
             short = "".join(ws)
             if short != key:
-                a = self._lookup(short)
+                a = self.lookup(short)
                 if a:
                     return a, True
             for k in dict.fromkeys((short, key)):
@@ -316,6 +347,9 @@ def parse_pack(key, text):
     for ln, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
+            continue
+        if line == "= complete" and prompt is not None:
+            prompt.complete = True
             continue
         if line[:2] == "+ " and prompt is not None:
             includes.append((prompt, line[2:].strip(), ln))
@@ -401,10 +435,19 @@ def load():
 
 
 def pick_prompt(pack_key, exclude=(), rng=random):
+    """A prompt from the pack, avoiding `exclude` (recently played prompt ids,
+    oldest first). Once every prompt has been played, the oldest are let
+    back in first, so prompts come round in turn instead of at random."""
     if pack_key not in PACKS:
         pack_key = rng.choice(list(PACKS))
-    pool = [p for p in PACKS[pack_key].prompts if p.id not in exclude] or PACKS[pack_key].prompts
-    return rng.choice(pool)
+    prompts = PACKS[pack_key].prompts
+    recent = [x for x in exclude if isinstance(x, str)]
+    while True:
+        skip = set(recent)
+        pool = [p for p in prompts if p.id not in skip]
+        if pool or not recent:
+            return rng.choice(pool or prompts)
+        recent = recent[len(recent) // 2 + 1:]
 
 
 def brawl_prompt(prompt, keys, rng=random):

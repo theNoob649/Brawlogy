@@ -10,12 +10,14 @@ blurb: Countries, capitals, rivers and landmarks.
 4: belgium, austria, denmark, finland, iceland, scotland, wales, czech republic|czechia, hungary, romania, croatia, serbia, pakistan, afghanistan, bangladesh, indonesia, malaysia, singapore, north korea, mongolia, nepal, sri lanka, syria, jordan, lebanon, qatar, united arab emirates|uae, ethiopia, ghana, jamaica, haiti, venezuela, ecuador, bolivia, uruguay, paraguay, panama, costa rica, guatemala, honduras, dominican republic, puerto rico, taiwan
 5: bulgaria, slovakia, slovenia, lithuania, latvia, estonia, belarus, moldova, georgia, armenia, azerbaijan, kazakhstan, uzbekistan, kyrgyzstan, tajikistan, turkmenistan, myanmar|burma, cambodia, laos, bhutan, maldives, brunei, east timor|timor-leste, papua new guinea, fiji, samoa, tonga, kuwait, bahrain, oman, yemen, algeria, tunisia, libya, sudan, south sudan, somalia, tanzania, uganda, rwanda, congo|democratic republic of the congo|drc, angola, zambia, zimbabwe, botswana, namibia, mozambique, madagascar, senegal, mali, niger, chad, cameroon, ivory coast|cote d'ivoire, el salvador, nicaragua, belize, bahamas, barbados, trinidad and tobago, guyana, suriname, luxembourg, monaco, malta, cyprus, albania, bosnia|bosnia and herzegovina, montenegro, north macedonia|macedonia, kosovo, andorra, liechtenstein, san marino, vatican city|vatican|holy see
 6: burkina faso, benin, togo, guinea, guinea-bissau, sierra leone, liberia, gambia, mauritania, cape verde|cabo verde, sao tome and principe, equatorial guinea, gabon, republic of the congo, central african republic, burundi, malawi, lesotho, eswatini|swaziland, comoros, mauritius, seychelles, djibouti, eritrea, kiribati, tuvalu, nauru, palau, marshall islands, micronesia, vanuatu, solomon islands, antigua and barbuda, saint kitts and nevis, saint lucia, saint vincent and the grenadines, grenada, dominica, palestine
+= complete
 
 ? Name a US state
 1: california, texas, florida, new york
 2: washington, ohio, arizona, alaska, hawaii, georgia, nevada, colorado, michigan
 3: illinois, oregon, utah, montana, idaho, new jersey, pennsylvania, virginia, north carolina, south carolina, tennessee, kentucky, louisiana, alabama, mississippi, massachusetts, minnesota, wisconsin, iowa, kansas, missouri, oklahoma, maine
 4: new mexico, wyoming, north dakota, south dakota, nebraska, arkansas, indiana, west virginia, maryland, delaware, connecticut, rhode island, vermont, new hampshire
+= complete
 
 ? Name a capital city
 1: london, paris, washington dc|washington|washington d.c., tokyo
@@ -32,6 +34,7 @@ blurb: Countries, capitals, rivers and landmarks.
 4: serbia, bulgaria, slovakia, slovenia, lithuania, latvia, estonia, belarus, moldova, albania, bosnia|bosnia and herzegovina, montenegro, north macedonia|macedonia, kosovo, luxembourg, monaco, malta, cyprus, northern ireland
 5: andorra, liechtenstein, san marino, vatican city|vatican|holy see, georgia, armenia, azerbaijan, kazakhstan
 6: faroe islands, gibraltar, isle of man, jersey, guernsey, transnistria, northern cyprus, abkhazia, south ossetia
+= complete
 
 ? Name a river
 1: nile, amazon, mississippi, thames
@@ -48,6 +51,7 @@ blurb: Countries, capitals, rivers and landmarks.
 4: buckingham palace, london eye, tower of london, acropolis, parthenon, sagrada familia, notre dame|notre-dame, arc de triomphe, brandenburg gate, kremlin, red square, st basil's cathedral, forbidden city, petra, chichen itza, angkor wat, mount fuji, space needle, gateway arch, lincoln memorial, washington monument, alcatraz, hoover dam, yellowstone, mount kilimanjaro, victoria falls, great barrier reef, uluru|ayers rock, easter island|moai, neuschwanstein castle, trevi fountain, vatican|st peter's basilica, sistine chapel, petronas towers, cn tower
 5: hagia sophia, blue mosque, alhambra, mont saint-michel, versailles|palace of versailles, pantheon, pompeii, cliffs of moher, giant's causeway, edinburgh castle, westminster abbey, st paul's cathedral, the shard, burj al arab, sheikh zayed mosque, golden temple, hawa mahal, potala palace, terracotta army, summer palace, temple of heaven, borobudur, ha long bay, marina bay sands, shwedagon pagoda, fushimi inari, kinkaku-ji|golden pavilion, itsukushima shrine, table mountain, robben island, serengeti, ngorongoro crater, kilimanjaro, mount olympus, meteora, delphi, knossos, plitvice lakes, dubrovnik walls, charles bridge, prague castle, schonbrunn palace, matterhorn, lake como, cinque terre, amalfi coast, galapagos islands, iguazu falls, angel falls, salar de uyuni, torres del paine, perito moreno glacier, teotihuacan, tikal
 6: ellora caves, ajanta caves, konark sun temple, khajuraho, hampi, mehrangarh, amber fort, red fort, qutub minar, sigiriya, bagan, prambanan, wat arun, wat pho, my son, hue citadel, chocolate hills, banaue rice terraces, gyeongbokgung, bulguksa, himeji castle, nikko toshogu, todai-ji, kiyomizu-dera, persepolis, naqsh-e jahan square, bam citadel, palmyra, baalbek, jerash, wadi rum, masada, dome of the rock, western wall, great mosque of djenne, lalibela, axum obelisk, great zimbabwe, leptis magna, carthage, volubilis, abu simbel, karnak, luxor temple, valley of the kings, skara brae, newgrange, carnac stones, lascaux, altamira, hallstatt, sintra, belem tower, mezquita of cordoba, la pedrera, guell park, rila monastery, bran castle, wieliczka salt mine
++ Name a famous bridge
 
 ? Name an island
 1: hawaii, iceland, greenland, australia
@@ -72,6 +76,7 @@ blurb: Countries, capitals, rivers and landmarks.
 4: mali, niger, chad, mozambique, namibia, botswana, ivory coast|cote d'ivoire, south sudan, eritrea, malawi, burundi, mauritania, liberia, sierra leone, guinea, benin, togo, burkina faso, gabon
 5: lesotho, eswatini|swaziland, gambia, guinea-bissau, cape verde|cabo verde, equatorial guinea, central african republic, republic of the congo, djibouti, comoros, mauritius, seychelles, sao tome and principe
 6: western sahara, somaliland, sahrawi republic, zanzibar, biafra, rhodesia, zaire, dahomey, upper volta, tanganyika, abyssinia, gold coast
+= complete
 
 ! Name an Asian country
 1: china, japan, india, south korea|korea
@@ -80,6 +85,7 @@ blurb: Countries, capitals, rivers and landmarks.
 4: laos, myanmar|burma, bhutan, maldives, brunei, kazakhstan, uzbekistan, syria, jordan, lebanon, qatar, uae|united arab emirates, kuwait, oman, yemen, bahrain
 5: kyrgyzstan, tajikistan, turkmenistan, east timor|timor-leste, georgia, armenia, azerbaijan, cyprus, palestine
 6: hong kong, macau, tibet, sikkim, siam, ceylon, formosa, persia, east pakistan
+= complete
 
 ! Name a South American country
 1: brazil, argentina, peru, chile
@@ -88,6 +94,7 @@ blurb: Countries, capitals, rivers and landmarks.
 4: guyana, suriname
 5: french guiana, falkland islands|falklands
 6: new granada, gran colombia
+= complete
 
 ! Name an ocean or sea
 1: pacific|pacific ocean, atlantic|atlantic ocean, indian ocean|indian, arctic ocean|arctic
@@ -102,3 +109,56 @@ blurb: Countries, capitals, rivers and landmarks.
 2: atlanta, phoenix, honolulu, nashville, salt lake city, albany, tallahassee, richmond
 3: columbus, indianapolis, raleigh, springfield, olympia, juneau, santa fe, oklahoma city, baton rouge, providence, hartford, boise, des moines, lansing, madison, saint paul|st paul
 4: annapolis, harrisburg, trenton, dover, montgomery, jackson, little rock, frankfort, charleston, columbia, jefferson city, topeka, lincoln, cheyenne, helena, bismarck, pierre, carson city, salem, montpelier, concord, augusta
+= complete
+
+? Name a mountain
+1: mount everest|everest, kilimanjaro|mount kilimanjaro, mount fuji|fuji, k2
+2: matterhorn, mont blanc, mount rushmore, denali|mount mckinley, mount olympus, mount st. helens|mount st helens, mount rainier
+3: aconcagua, mount elbrus|elbrus, kangchenjunga, lhotse, makalu, annapurna, nanga parbat, mount kenya, mount kosciuszko|kosciuszko, mount cook|aoraki, mount vinson|vinson massif, mount etna|etna, mount vesuvius|vesuvius, table mountain, mount sinai, mount ararat|ararat, ben nevis, snowdon|yr wyddfa, eiger, jungfrau, zugspitze, pikes peak, mount whitney, mount hood, mount shasta, grand teton, longs peak, half dome, el capitan, stone mountain, mount washington, mount mitchell, sugarloaf mountain, fitz roy, cerro torre, mount kailash, mount logan, mount robson, mauna kea, mauna loa
+4: cho oyu, dhaulagiri, manaslu, gasherbrum, broad peak, shishapangma, ama dablam, mount meru, mount stanley, ras dashen, mount cameroon, toubkal, mount ruapehu, mount taranaki, puncak jaya|carstensz pyramid, kinabalu, mount apo, mount pinatubo, mount mayon, jade mountain|yushan, hallasan, baekdu|paektu, mount tai|taishan, huangshan|yellow mountain, emei shan, mount damavand, mount kazbek, mount ushba, triglav, gerlach, musala, monte rosa, grossglockner, piz bernina, monte viso, gran paradiso, aiguille du midi, pico de orizaba, popocatepetl, iztaccihuatl, chimborazo, cotopaxi, huascaran, illimani, ojos del salado, mount saint elias, mount foraker, mount hunter, mount baker, mount adams, mount jefferson, mount elbert, mount massive, mount katahdin, clingmans dome, mount marcy, mount mansfield, cadillac mountain, scafell pike, slieve donard, carrauntoohil, galdhopiggen, kebnekaise, hvannadalshnukur, olympus mons
+
+? Name a desert
+1: sahara, gobi, mojave, antarctica|antarctic desert
+2: kalahari, atacama, arabian desert, death valley, sonoran desert|sonoran
+3: great victoria desert, great sandy desert, simpson desert, gibson desert, tanami, namib, thar|great indian desert, taklamakan, karakum, kyzylkum, chihuahuan desert|chihuahuan, great basin desert|great basin, painted desert, rub' al khali|empty quarter, syrian desert, negev, sinai, judean desert, arctic|arctic desert, patagonian desert|patagonia, colorado desert, black rock desert, white sands, sechura, monte desert, dasht-e kavir, dasht-e lut|lut desert, libyan desert, western desert, eastern desert, nubian desert, ogaden, danakil|danakil desert, karoo, tabernas
+
+? Name a lake
+1: lake superior|superior, lake michigan|michigan, loch ness, lake tahoe|tahoe
+2: lake erie|erie, lake huron|huron, lake ontario|ontario, great salt lake, lake victoria, lake titicaca|titicaca, caspian sea
+3: lake baikal|baikal, lake tanganyika, lake malawi|lake nyasa, lake geneva|lac leman, lake como|como, lake garda|garda, lake constance|bodensee, lake lucerne, lake placid, lake mead, lake powell, crater lake, lake champlain, lake okeechobee, lake winnipeg, great bear lake, great slave lake, lake louise, lake chad, lake volta, lake nasser, dead sea, aral sea, sea of galilee, lake bled, plitvice lakes, lake balaton, lake ladoga, lake onega, lake inari, lake vanern, lake taupo, lake wakatipu, lake eyre|kati thanda, lake toba, dal lake, lake kivu, lake turkana, lake maracaibo, lake nicaragua, lake atitlan, lake chapala, lake windermere|windermere, lough neagh, loch lomond, lake hillier, moraine lake, peyto lake, spotted lake, lake natron, lake retba|pink lake, lake bonney, lake vostok
+
+? Name a city in Europe
+1: paris, london, rome, berlin
+2: madrid, barcelona, amsterdam, venice, vienna, prague, athens, lisbon, dublin
+3: milan, florence, naples, munich, frankfurt, hamburg, cologne, brussels, copenhagen, stockholm, oslo, helsinki, warsaw, krakow, budapest, bucharest, sofia, belgrade, zagreb, dubrovnik, ljubljana, bratislava, zurich, geneva, bern, monaco|monte carlo, nice, marseille, lyon, bordeaux, seville, valencia, porto, edinburgh, glasgow, manchester, liverpool, birmingham, cardiff, belfast, reykjavik, istanbul, moscow, st petersburg|saint petersburg, kyiv|kiev, riga, tallinn, vilnius, minsk, salzburg, rotterdam, the hague, antwerp, bruges, luxembourg, valletta, nicosia, pisa, verona, turin, bologna, genoa, palermo, malaga, granada, bilbao, toulouse, strasbourg, dusseldorf, stuttgart, dresden, leipzig, gothenburg, malmo, bergen, aarhus, gdansk, wroclaw, brno, split, sarajevo, skopje, tirana, podgorica, chisinau, thessaloniki, odesa|odessa
+
+? Name a city in Asia
+1: tokyo, beijing, shanghai, seoul
+2: hong kong, singapore, bangkok, dubai, mumbai|bombay, delhi|new delhi, osaka, kyoto
+3: taipei, manila, jakarta, kuala lumpur, hanoi, ho chi minh city|saigon, phnom penh, yangon|rangoon, kathmandu, dhaka, karachi, lahore, islamabad, kabul, tehran, baghdad, riyadh, mecca, medina, jeddah, doha, abu dhabi, kuwait city, muscat, jerusalem, tel aviv, beirut, damascus, amman, istanbul, ankara, tashkent, almaty, astana, ulaanbaatar, guangzhou, shenzhen, chengdu, chongqing, xi'an, wuhan, nanjing, hangzhou, macau, busan, incheon, pyongyang, yokohama, nagoya, sapporo, fukuoka, hiroshima, nara, kolkata|calcutta, chennai|madras, bangalore|bengaluru, hyderabad, agra, jaipur, colombo, male, thimphu, vientiane, chiang mai, phuket, cebu, davao, penang, surabaya, bandung, da nang, hue, siem reap, mandalay, pokhara, varanasi, ahmedabad, pune, lucknow, amritsar, baku, tbilisi, yerevan, bishkek, dushanbe, ashgabat, samarkand, bukhara, manama, sanaa, aden, mashhad, isfahan, shiraz, tabriz, erbil, mosul, basra, haifa, kaohsiung, tainan, kobe, sendai, naha
+
+? Name a Canadian province or territory
+1: ontario, quebec, british columbia|bc, alberta
+2: nova scotia, manitoba, saskatchewan, newfoundland and labrador|newfoundland
+3: new brunswick, prince edward island|pei, yukon, northwest territories, nunavut
+= complete
+
+? Name a volcano
+1: mount vesuvius|vesuvius, mount st. helens|mount st helens, mount etna|etna, mount fuji|fuji
+2: kilauea, krakatoa|krakatau, mauna loa, yellowstone, mount pinatubo|pinatubo, eyjafjallajokull, stromboli
+3: mount kilimanjaro|kilimanjaro, mauna kea, mount rainier, mount hood, mount shasta, mount pelee, tambora|mount tambora, popocatepetl, paricutin, cotopaxi, chimborazo, mount erebus, hekla, katla, grimsvotn, fagradalsfjall, mount ruapehu, mount taranaki, white island|whakaari, mount mayon|mayon, taal, mount merapi|merapi, mount bromo|bromo, mount agung|agung, mount sinabung, mount unzen, mount aso, sakurajima, mount ontake, mount nyiragongo|nyiragongo, ol doinyo lengai, erta ale, mount cameroon, mount teide|teide, la palma|cumbre vieja, santorini|thera, vulcano, campi flegrei, surtsey, villarrica, osorno, calbuco, chaiten, lanin, nevado del ruiz, galeras, arenal, poas, irazu, masaya, santa maria, fuego|volcan de fuego, pacaya, mount lassen|lassen peak, crater lake|mount mazama, mount baker, glacier peak, mount adams, mount spurr, mount redoubt, mount augustine, novarupta, pavlof, shishaldin, olympus mons, tamu massif, toba|lake toba, long valley caldera, valles caldera, mount tarawera, rangitoto, mount edgecumbe, mount ararat, mount damavand, mount elbrus, kliuchevskoi|klyuchevskaya sopka
+
+? Name a famous bridge
+1: golden gate bridge|golden gate, brooklyn bridge, tower bridge, london bridge
+2: sydney harbour bridge|harbour bridge, rialto bridge, ponte vecchio, bay bridge|san francisco bay bridge, charles bridge, bridge of sighs
+3: george washington bridge, verrazzano-narrows bridge|verrazzano bridge, manhattan bridge, williamsburg bridge, queensboro bridge|59th street bridge, mackinac bridge, chesapeake bay bridge, seven mile bridge, sunshine skyway bridge, hoover dam bridge|mike o'callaghan-pat tillman memorial bridge, royal gorge bridge, new river gorge bridge, millau viaduct, oresund bridge, akashi kaikyo bridge, danyang-kunshan grand bridge, hong kong-zhuhai-macau bridge, tsing ma bridge, lupu bridge, nanpu bridge, chengyang bridge, zhaozhou bridge|anji bridge, stari most|mostar bridge, pont du gard, pont neuf, pont alexandre iii, pont des arts, millennium bridge, westminster bridge, forth bridge, humber bridge, clifton suspension bridge, severn bridge, iron bridge, chain bridge|szechenyi chain bridge, galata bridge, bosphorus bridge, khaju bridge, si-o-se-pol, rainbow bridge, seto ohashi, banpo bridge, helix bridge, jacques cartier bridge, confederation bridge, lions gate bridge, capilano suspension bridge, pont de normandie, vasco da gama bridge, 25 de abril bridge|25th of april bridge, puente de la mujer, rio-niteroi bridge, octavio frias de oliveira bridge, puente de alcantara, puente nuevo, ponte sant'angelo, kapellbrucke|chapel bridge, storseisundet bridge, hell gate bridge, eads bridge, ben franklin bridge|benjamin franklin bridge, walnut street bridge, roebling suspension bridge, natchez trace parkway bridge, lake pontchartrain causeway, bixby creek bridge, covered bridges of madison county|roseman bridge, deception pass bridge, tacoma narrows bridge|galloping gertie, arthur ravenel jr bridge, zakim bridge, gateshead millennium bridge, peace bridge, golden bridge (vietnam)|golden bridge|cau vang, dragon bridge, ha'penny bridge, rakotzbrucke|devil's bridge, puente del diablo, the kintai bridge|kintaikyo, shinkyo bridge, great belt bridge, sheikh zayed bridge
+
+! Name a waterfall
+1: niagara falls|niagara, victoria falls, angel falls, iguazu falls|iguazu|iguacu
+2: yosemite falls, horseshoe falls, gullfoss, skogafoss, multnomah falls, havasu falls
+3: kaieteur falls, tugela falls, sutherland falls, seljalandsfoss, dettifoss, godafoss, rhine falls, reichenbach falls, plitvice falls, krka falls, jog falls, dudhsagar falls, huangguoshu, detian falls|ban gioc, kuang si falls, erawan falls, gocta falls, burney falls, bridalveil fall, vernal fall, lower falls (yellowstone)|lower yellowstone falls, shoshone falls, snoqualmie falls, cumberland falls, ruby falls, wailua falls, akaka falls, montmorency falls, kakabeka falls, takakkaw falls, virginia falls, browne falls, wallaman falls, jim jim falls, wentworth falls, murchison falls, blue nile falls, ouzoud falls, wli waterfalls, nachi falls, kegon falls, salto del laja, salto grande, cascada de basaseachic, el chiflon, catarata del toro, aysgarth falls, steall falls, eas a' chual aluinn, pistyll rhaeadr, torc waterfall, powerscourt waterfall, krimml waterfalls, staubbach falls, trummelbach falls, vettisfossen, langfossen, kjosfossen, the seven sisters, mardalsfossen, ramnefjellsfossen
+
+! Name an Australian city
+1: sydney, melbourne, brisbane, perth
+2: adelaide, canberra, gold coast, darwin, hobart
+3: cairns, newcastle, wollongong, geelong, townsville, sunshine coast, toowoomba, ballarat, bendigo, launceston, mackay, rockhampton, bunbury, bundaberg, alice springs, wagga wagga, albury, mildura, shepparton, port macquarie, coffs harbour, tamworth, orange, dubbo, broome, kalgoorlie, geraldton, mount gambier, whyalla, port augusta, mandurah, hervey bay, gladstone, mount isa, katherine, devonport, burnie, byron bay, noosa, fremantle, parramatta, penrith, liverpool, ipswich, logan, maitland, cessnock, lismore, armidale, bathurst, goulburn, queanbeyan, warrnambool, horsham, traralgon, wodonga, echuca, swan hill, port lincoln, broken hill, cooma, kiama, nowra, ulladulla, batemans bay, esperance, albany, karratha, port hedland, carnarvon, exmouth, kununurra, tennant creek, nhulunbuy, palmerston
