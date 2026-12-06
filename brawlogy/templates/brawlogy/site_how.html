@@ -10,6 +10,7 @@
     <li><b>Solo:</b> after each spell you can CAST it or RECAST for something rarer. Recasting costs mana, and you get 3 per round.</li>
     <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
     <li><b>Council mode</b> (3+ mages): take turns casting one spell while everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is.</li>
+    <li><b>Combat mode</b> (2+ mages): one big brawl. Every answer charges a spell, rarer answers unlock stronger spells, and the last mage standing wins.</li>
     <li>Pick a theme pack, pick a mode, and cast smart.</li>
   </ol>
 
@@ -28,7 +29,7 @@
   <p>Press <b>Enter</b> (or wait) to <b>CAST</b> it and bank the points. Press <b>R</b> to <b>RECAST</b>: the spell is dispelled, its points are gone, and you spend one mana orb to try something rarer. You start each round with 3 mana. If your next spell turns out weaker, that's a trade down, and the mana is still spent.</p>
 
   <h2>Multiplayer rooms</h2>
-  <p>One player presses <b>CREATE ROOM</b> and gets a 4-letter code and a QR code. Everyone else presses <b>JOIN ROOM</b>, types the code, picks a name and one of 24 mages. Everyone votes for a theme pack. The host chooses the mode (Classic or Council), 3/5/7/10 rounds, a 15/25/40 second timer and whether Brawls are on, then starts once at least two mages are in (three for Council).</p>
+  <p>One player presses <b>CREATE ROOM</b> and gets a 4-letter code and a QR code. Everyone else presses <b>JOIN ROOM</b>, types the code, picks a name and one of 24 mages. Everyone votes for a theme pack. The host chooses the mode (Classic, Council or Combat), 3/5/7/10 rounds, a 15/25/40 second timer and whether Brawls are on, then starts once at least two mages are in (three for Council).</p>
   <p>Everyone gets the same prompt at the same time. Your spells stay sealed until the timer ends, then everybody's spells are revealed with their tiers.</p>
 
   <h2>The Brawl</h2>
@@ -45,6 +46,20 @@
     <li>Nobody had heard of it: <span class="t5">One in a Brawlogy</span></li>
   </ul>
   <p>Votes are shown after each turn, so everyone can see who claimed to know what. If nobody votes, the spellbook's usual rarity decides. There are no Brawls in Council mode.</p>
+
+  <h2>Combat mode</h2>
+  <p>One big brawl for two or more mages. Everyone starts with <b>100 health</b>. Each round is a <b>wave</b> with a new prompt, and your health carries over from wave to wave.</p>
+  <p>Every right answer charges a spell of its rarity, and you pick what to cast: any spell at or below that rarity. Got a <span class="t3">Ritual</span>? You can cast a Dark Ritual, an Arcane Bolt, Mend or a Staff Smack, but not a Meteor.</p>
+  <ul class="steps">
+    <li><span class="t0">Cantrip</span>: <b>Staff Smack</b>, a melee hit for 6. Cantrips can only do this, so it fires right away.</li>
+    <li><span class="t1">Minor Hex</span>: <b>Mend</b>, heal yourself 12.</li>
+    <li><span class="t2">Enchantment</span>: <b>Arcane Bolt</b>, 14 damage.</li>
+    <li><span class="t3">Ritual</span>: <b>Dark Ritual</b>, 24 damage.</li>
+    <li><span class="t4">Archmagic</span>: <b>Meteor</b>, 30 damage, plus 10 to everyone else.</li>
+    <li><span class="t5">One in a Brawlogy</span>: takes <b>half their health</b> (50), with a show to match.</li>
+  </ul>
+  <p>Press 1 to 6 or tap a spell. Enter casts your strongest attack, and if you don't choose within a few seconds, that's what fires. Tap a mage to aim at them; otherwise you aim at whoever has the most health. A mage at 0 is knocked out. The last mage standing wins. If the waves run out first, the most health wins.</p>
+  <p>Your answers are still graded: every right answer scores its rarity points, just like Classic, as well as charging a spell. The final board shows everyone's points, damage dealt and knockouts.</p>
 
   <h2>Achievements</h2>
   <p>Sixteen to find, from <b>Apprentice</b> (finish a solo round) to <b>Library of Alexandria</b> (cast 10,000 spells). One is a secret.</p>

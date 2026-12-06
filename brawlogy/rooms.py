@@ -40,13 +40,33 @@ BRAWL_SECS = 15
 CHECK_GRACE_MS = int((judge.WAIT + 0.5) * 1000)
 PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
 # Phases where answers are being cast (and may wait on an AI check).
-CASTING = ("round", "brawl", "c_cast")
+CASTING = ("round", "brawl", "c_cast", "fight")
 
 # Council mode: one mage casts, the others vote on whether they know it.
-MODES = ("classic", "council")
+MODES = ("classic", "council", "combat")
 COUNCIL_MIN = 3
 COUNCIL_VOTE_SECS = 12
 COUNCIL_RESULT_SECS = 6
+
+
+# Combat mode: one big brawl. Every answer charges a spell of its tier; the
+# caster picks any spell at or below that tier. Index = the tier that unlocks it.
+COMBAT_HP = 100
+COMBAT_CHARGE_SECS = 6    # an unspent charge fires its strongest attack by itself
+COMBAT_END_SECS = 6
+COMBAT_SPELLS = [
+    {"key": "melee", "name": "Staff Smack", "dmg": 6, "about": "melee, 6 damage"},
+    {"key": "heal", "name": "Mend", "heal": 12, "about": "heal yourself 12"},
+    {"key": "bolt", "name": "Arcane Bolt", "dmg": 14, "about": "a bolt, 14 damage"},
+    {"key": "ritual", "name": "Dark Ritual", "dmg": 24, "about": "24 damage"},
+    {"key": "meteor", "name": "Meteor", "dmg": 30, "splash": 10, "about": "30 damage, 10 to everyone else"},
+    {"key": "brawlogy", "name": "One in a Brawlogy", "pct": 0.5, "about": "half their health"},
+]
+
+
+def best_attack(tier):
+    """The strongest attack a charge of this tier can cast (Mend isn't one)."""
+    return 0 if tier <= 1 else min(tier, len(COMBAT_SPELLS) - 1)
 
 
 def council_tier(unknown, voters):
@@ -111,6 +131,7 @@ class Room:
         self.brawls = []
         self.brawl_i = -1
         self.council = None       # Council mode: this round's turns (see next_turn)
+        self.combat = None        # Combat mode: every fighter's health and charges
         self.gains = {}
         self.mvp = None
         self.final = None
@@ -175,10 +196,15 @@ class Room:
                 self.tally_pack()
             if self.brawl and pid in self.brawl["duelists"]:
                 pass  # they just stop casting; the duel still resolves
+            if (self.combat and self.phase in ("countdown", "fight") and pid in self.combat["f"]
+                    and self.combat["f"][pid]["alive"]):
+                self.knock_out(pid, None)  # leaving the fight counts as a knock-out
             if not self.players:
                 self.closed = True
             elif self.phase not in ("lobby", "final") and len(self.players) < 2:
                 self.finish()
+            elif self.phase in ("countdown", "fight") and self.combat and self.fighters_left() <= 1:
+                self.end_combat()
             elif self.phase == "c_cast" and self.council["caster"] == pid:
                 self.end_cast()  # the caster left: their turn is over
             elif self.phase == "c_vote":
@@ -230,6 +256,13 @@ class Room:
                 gone = [p.id for p in self.players.values() if not p.online() and t - p.seen > 120]
                 for pid in gone:
                     self.remove(pid)
+            if self.phase == "fight" and self.combat:
+                for pid, f in list(self.combat["f"].items()):
+                    while f["alive"] and f["charges"] and t - f["charges"][0]["at"] >= COMBAT_CHARGE_SECS:
+                        ch = f["charges"].pop(0)
+                        self.combat_fire(pid, ch, best_attack(ch["tier"]), None)
+                if self.phase != "fight":
+                    return
             if self.ends and now_ms() >= self.ends:
                 if self.checking and self.phase in CASTING and now_ms() < self.ends + CHECK_GRACE_MS:
                     return  # answers cast in time are still being checked
@@ -240,8 +273,14 @@ class Room:
         if ph == "countdown":
             if self.council:
                 self.next_turn()
+            elif self.combat:
+                self.set_phase("fight", self.settings["timer"])
             else:
                 self.set_phase("round", self.settings["timer"])
+        elif ph == "fight":
+            self.end_wave()
+        elif ph == "fight_end":
+            self.finish()
         elif ph == "c_cast":
             self.end_cast()  # time ran out with nothing cast
         elif ph == "c_vote":
@@ -275,6 +314,12 @@ class Room:
         self.round = 0
         self.final = None
         self.games += 1
+        self.combat = None
+        if self.settings["mode"] == "combat":
+            self.combat = {"f": {p.id: {"hp": COMBAT_HP, "alive": True, "kos": 0, "dmg": 0, "target": None,
+                                        "charges": [], "out": 0}
+                                 for p in self.online_players()},
+                           "seq": 0, "outs": 0, "winner": None}
         self.event("start")
         self.next_round()
 
@@ -355,6 +400,150 @@ class Room:
         c["done"].append(c["result"])
         self.set_phase("c_result", COUNCIL_RESULT_SECS)
         self.event("verdict", pid=c["caster"], tier=tier)
+
+    # ---------------- Combat mode ----------------
+    def fighters_left(self):
+        return sum(1 for f in self.combat["f"].values() if f["alive"])
+
+    def default_target(self, pid):
+        """The fighter's chosen target if still standing, else the healthiest
+        other fighter."""
+        fs = self.combat["f"]
+        tid = fs[pid]["target"] if pid in fs else None
+        if tid in fs and fs[tid]["alive"] and tid != pid:
+            return tid
+        foes = [(f["hp"], -f["dmg"], fid) for fid, f in fs.items() if f["alive"] and fid != pid]
+        return max(foes)[2] if foes else None
+
+    def combat_cast(self, p, text):
+        f = self.combat["f"].get(p.id)
+        if not f or not f["alive"]:
+            return {"ok": False, "reason": "closed", "combat": True}
+        a, corrected = self.prompt.match(text)
+        if not a:
+            return {"ok": False, "reason": "not-accepted", "text": text, "combat": True,
+                    "why": judge.reason(self.prompt, text)}
+        if a.key in p.keys:
+            return {"ok": False, "reason": "already", "name": a.name, "combat": True}
+        p.keys.add(a.key)
+        p.spells.append({"text": text, "key": a.key, "name": a.name, "ok": True, "corrected": corrected})
+        tier, points, _ = rarity.spell(self.prompt, a)
+        p.best_tier = max(p.best_tier, tier)
+        p.score += points  # answers are still graded: rarity points, as in Classic
+        self.combat["seq"] += 1
+        ch = {"id": self.combat["seq"], "name": a.name, "tier": tier, "at": time.time()}
+        reply = {"ok": True, "name": a.name, "corrected": corrected, "tier": tier, "points": points, "combat": True}
+        if tier == 0:  # a Cantrip only has melee: no choice to make
+            self.combat_fire(p.id, ch, 0, None)
+            reply["fired"] = 0
+        else:
+            f["charges"].append(ch)
+            reply["charge"] = {"id": ch["id"], "name": a.name, "tier": tier,
+                               "ends": int((ch["at"] + COMBAT_CHARGE_SECS) * 1000)}
+        self.bump()
+        return reply
+
+    def combat_spell(self, p, msg):
+        """Spend a charge on a spell type at or below its tier."""
+        f = self.combat["f"].get(p.id)
+        if not f or not f["alive"]:
+            return {"t": "spell", "ok": False}
+        ch = next((c for c in f["charges"] if c["id"] == msg.get("charge")), None)
+        kind = msg.get("kind")
+        if not ch or not isinstance(kind, int) or not 0 <= kind <= ch["tier"]:
+            return {"t": "spell", "ok": False, "charge": msg.get("charge")}
+        f["charges"].remove(ch)
+        target = msg.get("target")
+        self.combat_fire(p.id, ch, kind, target if isinstance(target, str) else None)
+        return {"t": "spell", "ok": True, "charge": ch["id"], "kind": kind}
+
+    def combat_fire(self, pid, ch, kind, target):
+        fs = self.combat["f"]
+        me = fs[pid]
+        sp = COMBAT_SPELLS[kind]
+        if kind == 1:
+            amt = min(sp["heal"], COMBAT_HP - me["hp"])
+            me["hp"] += amt
+            self.event("heal", pid=pid, amt=amt, hp=me["hp"], spell=ch["name"])
+            self.bump()
+            return
+        if not (target in fs and fs[target]["alive"] and target != pid):
+            target = self.default_target(pid)
+        if not target:
+            return
+        dmg = sp["dmg"] if "dmg" in sp else int(round(COMBAT_HP * sp["pct"]))
+        self.hurt(pid, target, dmg, kind, ch["name"])
+        if sp.get("splash"):
+            for fid, f in fs.items():
+                if f["alive"] and fid not in (pid, target):
+                    self.hurt(pid, fid, sp["splash"], kind, ch["name"], splash=True)
+        self.bump()
+        if self.phase == "fight" and self.fighters_left() <= 1:
+            self.end_combat()
+
+    def hurt(self, src, dst, dmg, kind, spell, splash=False):
+        fs = self.combat["f"]
+        d = fs[dst]
+        dealt = min(dmg, d["hp"])
+        d["hp"] -= dealt
+        fs[src]["dmg"] += dealt
+        self.event("hit", pid=src, to=dst, sk=kind, dmg=dealt, hp=d["hp"], spell=spell, splash=splash)
+        if d["hp"] <= 0:
+            self.knock_out(dst, src)
+
+    def knock_out(self, pid, by):
+        cb = self.combat
+        f = cb["f"][pid]
+        f["alive"], f["hp"], f["charges"] = False, 0, []
+        cb["outs"] += 1
+        f["out"] = cb["outs"]
+        if by and by in cb["f"]:
+            cb["f"][by]["kos"] += 1
+        self.event("ko", pid=pid, by=by)
+
+    def end_wave(self):
+        """Time's up on this prompt: unspent charges fire, then the next wave
+        (or the end)."""
+        for pid, f in list(self.combat["f"].items()):
+            while f["alive"] and f["charges"] and self.phase == "fight":
+                ch = f["charges"].pop(0)
+                self.combat_fire(pid, ch, best_attack(ch["tier"]), None)
+        for p in self.players.values():
+            rarity.store.record(self.prompt, [s["key"] for s in p.spells if s["ok"]])
+            p.spells = []
+        if self.phase != "fight":
+            return  # the last knock-out already ended it
+        if self.fighters_left() >= 2 and self.round < self.settings["rounds"]:
+            self.next_round()
+        else:
+            self.end_combat()
+
+    def end_combat(self):
+        fs = self.combat["f"]
+        standing = sorted(((f["hp"], f["dmg"], fid) for fid, f in fs.items() if f["alive"]), reverse=True)
+        self.combat["winner"] = standing[0][2] if standing else None
+        for f in fs.values():
+            f["charges"] = []
+        self.set_phase("fight_end", COMBAT_END_SECS)
+        self.event("victory", pid=self.combat["winner"])
+
+    def combat_finish(self):
+        """Final standings: survivors by health, then the knocked out, last
+        out first. The score is the points their answers earned."""
+        fs = self.combat["f"]
+        order = sorted(fs.items(), key=lambda kv: (not kv[1]["alive"], -kv[1]["hp"], -kv[1]["out"], -kv[1]["dmg"]))
+        if self.combat["winner"] in fs:
+            order.sort(key=lambda kv: kv[0] != self.combat["winner"])
+        self.final = []
+        for i, (pid, f) in enumerate(order):
+            if pid not in self.players:
+                continue
+            place = len(self.final) + 1
+            self.final.append({"id": pid, "place": place, "score": self.players[pid].score,
+                               "title": TITLES[place - 1] if place <= len(TITLES) else "",
+                               "won": 0, "lost": 0, "kos": f["kos"], "hp": f["hp"], "alive": f["alive"], "dmg": f["dmg"]})
+        self.set_phase("final")
+        self.event("final")
 
     def council_cast(self, p, text):
         c = self.council
@@ -480,6 +669,9 @@ class Room:
         self.set_phase("scores", PHASE_SECS["scores"])
 
     def finish(self):
+        if self.combat:
+            self.combat_finish()
+            return
         ranked = sorted(self.players.values(), key=lambda p: (-p.score, p.joined))
         self.final = []
         for i, p in enumerate(ranked):
@@ -494,6 +686,7 @@ class Room:
             p.score, p.spells, p.keys, p.gain = 0, [], set(), 0
         self.round, self.prompt, self.reveal, self.brawls, self.final = 0, None, None, [], None
         self.council = None
+        self.combat = None
         self.set_phase("lobby")
 
     # ---------------- player actions ----------------
@@ -505,13 +698,15 @@ class Room:
             return {"ok": False, "reason": "empty"}
         if at and self.ends and at > self.ends and self.phase in CASTING:
             return {"ok": False, "reason": "closed", "brawl": self.phase == "brawl",
-                    "council": self.phase == "c_cast"}
+                    "council": self.phase == "c_cast", "combat": self.phase == "fight"}
         t = time.time()
         if len(p.cast_times) >= 10 and t - p.cast_times[0] < 2:
             return {"ok": False, "reason": "slow down"}
         p.cast_times.append(t)
         if self.phase == "c_cast":
             return self.council_cast(p, text)
+        if self.phase == "fight":
+            return self.combat_cast(p, text)
         if self.phase == "round":
             a, corrected = self.prompt.match(text)
             if not a:
@@ -550,7 +745,9 @@ class Room:
         b = self.brawl
         c = self.council
         mine = self.phase == "c_cast" and c and c["caster"] == p.id and not c["spell"]
-        prompt = (self.prompt if self.phase == "round" or mine
+        cb = self.combat
+        fighting = self.phase == "fight" and cb and p.id in cb["f"] and cb["f"][p.id]["alive"]
+        prompt = (self.prompt if self.phase == "round" or mine or fighting
                   else b["prompt"] if self.phase == "brawl" and b and p.id in b["duelists"] else None)
         spam = len(p.cast_times) >= 10 and time.time() - p.cast_times[0] < 2
         if not prompt or not text or spam or prompt.match(text)[0] or not judge.would_ask(prompt, text):
@@ -619,6 +816,14 @@ class Room:
                     return {"t": "error", "error": f"The Council needs at least {COUNCIL_MIN} mages."}
                 self.start()
                 return None
+            if t == "spell" and self.phase == "fight" and self.combat:
+                return self.combat_spell(p, msg)
+            if t == "target" and self.combat and p.id in self.combat["f"]:
+                tid = msg.get("pid")
+                if tid in self.combat["f"] and tid != p.id:
+                    self.combat["f"][p.id]["target"] = tid
+                    self.bump()
+                return None
             if t == "cvote" and self.phase == "c_vote":
                 c = self.council
                 if p.id in c["voters"] and p.id not in c["votes"]:
@@ -627,7 +832,7 @@ class Room:
                     self.votes_in()
                 return None
             if t == "skip" and is_host and self.phase in ("countdown", "reveal", "brawl_intro", "brawl_end",
-                                                          "scores", "c_result"):
+                                                          "scores", "c_result", "fight_end"):
                 self.advance()
                 return None
             if t == "again" and is_host and self.phase == "final":
@@ -694,6 +899,17 @@ class Room:
                 if self.phase == "c_result":
                     cs["result"] = c["result"]
                 s["council"] = cs
+            cb = self.combat
+            if cb and self.phase in ("countdown", "fight", "fight_end", "final"):
+                fs = cb["f"]
+                out = {"fighters": [{"id": fid, "hp": f["hp"], "alive": f["alive"], "kos": f["kos"], "dmg": f["dmg"]}
+                                    for fid, f in fs.items()],
+                       "max": COMBAT_HP, "winner": cb["winner"], "secs": self.settings["timer"]}
+                if pid in fs:
+                    out["target"] = self.default_target(pid) if fs[pid]["alive"] else None
+                    out["charges"] = [{"id": ch["id"], "name": ch["name"], "tier": ch["tier"],
+                                       "ends": int((ch["at"] + COMBAT_CHARGE_SECS) * 1000)} for ch in fs[pid]["charges"]]
+                s["combat"] = out
             if self.phase == "scores":
                 s["gains"], s["mvp"] = self.gains, self.mvp
             if self.phase == "final":

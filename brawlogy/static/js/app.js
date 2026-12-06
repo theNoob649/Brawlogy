@@ -172,7 +172,7 @@
   // ------------------------------------------------------------------
   // Screens + music
   // ------------------------------------------------------------------
-  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-council", "s-reveal", "s-brawl", "s-scores", "s-final"];
+  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-council", "s-combat", "s-reveal", "s-brawl", "s-scores", "s-final"];
   let screen = "s-menu";
   let acted = false;
   function show(id) {
@@ -209,10 +209,10 @@
   // Brawls, gold for the crowning, calm violet everywhere else.
   function sceneFor(id) {
     if (!window.Scene) return;
-    Scene.mood(id === "s-brawl" ? "storm" : id === "s-final" ? "gold" : "calm");
+    Scene.mood(id === "s-brawl" || id === "s-combat" ? "storm" : id === "s-final" ? "gold" : "calm");
     let tint = "#B23CFF";
     if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
-    else if ((id === "s-mp" || id === "s-council" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
+    else if ((id === "s-mp" || id === "s-council" || id === "s-combat" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
     else if (id === "s-brawl") tint = "#FF3EB5";
     else if (id === "s-final") tint = "#FFD447";
     Scene.tint(tint);
@@ -955,13 +955,14 @@
   function castSent(text) {
     const id = ++mp.castId;
     send({ t: "cast", text, id });
-    const px = !mp.st ? "mp" : mp.st.phase === "brawl" ? "br" : mp.st.phase === "c_cast" ? "cn" : "mp";
+    const px = !mp.st ? "mp" : mp.st.phase === "brawl" ? "br" : mp.st.phase === "c_cast" ? "cn" : mp.st.phase === "fight" ? "cb" : "mp";
     clearTimeout(mp.slowCast);
     mp.slowCast = setTimeout(() => { if (mp.castId === id) msg(px, `Checking "${text}" in the spellbook...`, ""); }, 350);
   }
   function onCastReply(m) {
     clearTimeout(mp.slowCast);
-    const px = m.brawl ? "br" : m.council ? "cn" : "mp";
+    const px = m.brawl ? "br" : m.council ? "cn" : m.combat ? "cb" : "mp";
+    if (m.combat && m.ok) { combatCharged(m); return; }
     if (m.council && m.ok) { msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good"); Sfx.play("cast", 2); return; }
     if (m.council && m.reason === "already") { msg(px, `${m.by || "Someone"} already cast ${m.name} this round.`, "bad"); Sfx.play("already"); return; }
     if (m.ok) {
@@ -999,6 +1000,9 @@
     else if ((ev.k === "leave" || ev.k === "kick") && !mine) Sfx.play("leave");
     else if (ev.k === "host" && mine) toast("You're the host now", "The host left, so the room is yours.");
     else if (ev.k === "duel") duelFx(ev, s);
+    else if (ev.k === "hit") cbHitFx(ev, s);
+    else if (ev.k === "heal") cbHealFx(ev, s);
+    else if (ev.k === "ko") cbKoFx(ev, s);
   }
 
   // ------------------------------------------------------------------
@@ -1028,6 +1032,22 @@
           if (s.round === 1) onGameStart(s);
           break;
         }
+        if (s.combat) {
+          setupCombat(s);
+          show("s-combat");
+          $("#cb-ready").hidden = false;
+          $("#cb-ready-k").textContent = `WAVE ${s.round} OF ${s.settings.rounds}`;
+          $("#cb-ready-p").textContent = s.prompt ? s.prompt.text : "";
+          $("#cb-ready-n").textContent = "";
+          const standing = s.combat.fighters.filter((f) => f.alive).length;
+          $("#cb-ready-sub").textContent = s.round === 1
+            ? "Every right answer charges a spell. The rarer the answer, the stronger the spells you can pick. Last mage standing wins."
+            : `${standing} mages still standing. New prompt, same health.`;
+          mp.lastSec = null;
+          Sfx.play(s.round === 1 ? "start" : "reveal");
+          if (s.round === 1) onGameStart(s);
+          break;
+        }
         setupRound(s);
         show("s-mp");
         $("#mp-ready").hidden = false;
@@ -1046,6 +1066,19 @@
         $("#mp-input").disabled = false;
         $("#mp-input").focus({ preventScroll: true });
         mp.lastSec = null;
+        break;
+      case "fight":
+        if (screen !== "s-combat") setupCombat(s);
+        show("s-combat");
+        $("#cb-ready").hidden = true;
+        mp.lastSec = null;
+        startWave(s);
+        break;
+      case "fight_end":
+        if (screen !== "s-combat") setupCombat(s);
+        show("s-combat");
+        $("#cb-ready").hidden = true;
+        endCombat(s);
         break;
       case "c_cast":
       case "c_vote":
@@ -1100,6 +1133,8 @@
     }
     if (s.phase.indexOf("brawl") === 0 && s.brawl) renderBrawl(s);
     if (s.council && screen === "s-council") renderCouncil(s);
+    if (s.combat && screen === "s-combat") renderCombat(s);
+    $("#cb-skip").hidden = !isHost || s.phase !== "fight_end";
     $("#rv-skip").hidden = !isHost;
     $("#cn-skip").hidden = !isHost || s.phase !== "c_result";
     $("#sc-skip").hidden = !isHost;
@@ -1140,6 +1175,7 @@
   const MODE_NOTES = {
     classic: "Classic: everyone casts at once. Rarity comes from every mage who ever played.",
     council: "Council: mages take turns casting one spell, and the rest vote on whether they know it. The fewer who know it, the rarer it is.",
+    combat: "Combat: one big brawl with 100 health each. Every right answer charges a spell; the rarer the answer, the stronger the spells you can pick. Each round is a new wave. Last mage standing wins.",
   };
   function pushSettings(change) {
     Object.assign(prefs.room, change);
@@ -1220,10 +1256,11 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $$("#set-rounds button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.rounds)));
     $$("#set-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.timer)));
     $("#set-brawl").checked = !!s.settings.brawl;
-    const council = s.settings.mode === "council";
-    $$("#set-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === (s.settings.mode || "classic"))));
-    $("#set-brawl-row").hidden = council;
-    $("#mode-note").textContent = MODE_NOTES[council ? "council" : "classic"];
+    const mode = MODE_NOTES[s.settings.mode] ? s.settings.mode : "classic";
+    const council = mode === "council";
+    $$("#set-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mode)));
+    $("#set-brawl-row").hidden = mode !== "classic";
+    $("#mode-note").textContent = MODE_NOTES[mode];
     paintVotes(s);
     renderPlayers(s, $("#lb-players"), false);
     const online = s.players.filter((p) => p.online).length;
@@ -1479,6 +1516,363 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   $("#cn-know").addEventListener("click", () => councilVote(true));
   $("#cn-dunno").addEventListener("click", () => councilVote(false));
   $("#cn-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
+
+  // ---------------- combat: one big brawl ----------------
+  // Every right answer is a charge of its rarity. Its caster picks any spell
+  // at or below that rarity (Cantrips only have the staff smack, so those
+  // fire at once). The server fires an unspent charge on its own.
+  const SPELLS = CFG.combatSpells || [];
+  const CB_PICK_MS = 3000;
+  const HIT_MS = [170, 0, 260, 520, 760, 1350]; // cast to impact, per spell
+  const cbBest = (tier) => (tier <= 1 ? 0 : Math.min(tier, 5));
+  const cbFighter = (s, pid) => (s.combat ? s.combat.fighters.find((f) => f.id === pid) : null);
+  const cbCard = (pid) => $(`#cb-fighters .cb-f[data-pid="${pid}"]`);
+  const cbCanvas = (pid) => { const c = cbCard(pid); return c ? $("canvas.mage-c", c) : null; };
+  function retrigger(node, cls, ms) {
+    if (!node) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+    clearTimeout(node["_" + cls]);
+    node["_" + cls] = setTimeout(() => node.classList.remove(cls), ms);
+  }
+  function setupCombat(s) {
+    $("#s-combat").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
+    $("#cb-round").textContent = `WAVE ${s.round} / ${s.settings.rounds}`;
+    $("#cb-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $(".prompt-text", $("#cb-prompt")).textContent = s.prompt ? s.prompt.text : "";
+    $("#cb-input").value = "";
+    $("#cb-input").disabled = true;
+    $("#cb-banner").hidden = true;
+    $("#cb-picker").hidden = true;
+    msg("cb", "");
+    if (!mp.cb || mp.cb.game !== `${s.code}:${s.games}`) {
+      mp.cb = { game: `${s.code}:${s.games}`, sent: new Set(), seen: {}, pose: {}, hold: {}, aim: null, open: null };
+      $("#cb-fighters").dataset.sig = "";
+    }
+    mp.cb.open = null;
+    buildFighters(s);
+    renderCombat(s);
+  }
+  function buildFighters(s) {
+    const wrap = $("#cb-fighters");
+    const fs = s.combat.fighters;
+    const sig = mp.cb.game + "/" + fs.map((f) => f.id).join(",");
+    if (wrap.dataset.sig === sig) return;
+    wrap.dataset.sig = sig;
+    wrap.innerHTML = "";
+    wrap.classList.toggle("many", fs.length > 6);
+    fs.forEach((f) => {
+      const p = player(s, f.id);
+      const d = el("button", "cb-f" + (f.id === s.you ? " me" : ""));
+      d.type = "button";
+      d.dataset.pid = f.id;
+      d.dataset.av = p.avatar;
+      d.title = f.id === s.you ? "You" : `Aim at ${p.name}`;
+      d.appendChild(cnv(24, 18, "crown"));
+      d.appendChild(el("span", "cb-aim", "TARGET"));
+      d.appendChild(cnv(128, 128, "mage-c"));
+      d.appendChild(el("span", "fn", esc(p.name) + (f.id === s.you ? " <small>YOU</small>" : "")));
+      d.appendChild(el("span", "cb-hp", '<i class="lag"></i><i class="cur"></i><b></b>'));
+      d.appendChild(el("span", "cb-kos"));
+      d.addEventListener("click", () => cbAim(f.id));
+      wrap.appendChild(d);
+    });
+    $$(".crown", wrap).forEach((c) => Sprites.crown(c, 1));
+  }
+  function cbAimId(s) {
+    const a = mp.cb && mp.cb.aim ? cbFighter(s, mp.cb.aim) : null;
+    return a && a.alive && a.id !== s.you ? a.id : s.combat.target;
+  }
+  function cbAim(pid) {
+    const s = mp.st;
+    if (!s || !s.combat || pid === s.you) return;
+    const me = cbFighter(s, s.you), f = cbFighter(s, pid);
+    if (!me || !me.alive || !f || !f.alive) return;
+    mp.cb.aim = pid;
+    Sfx.play("click");
+    send({ t: "target", pid });
+    renderCombat(s);
+  }
+  function renderCombat(s) {
+    const cb = s.combat;
+    if (!cb || !mp.cb) return;
+    buildFighters(s);
+    const me = cbFighter(s, s.you);
+    const live = me && me.alive && (s.phase === "fight" || s.phase === "countdown");
+    const aim = live ? cbAimId(s) : null;
+    cb.fighters.forEach((f) => {
+      const d = cbCard(f.id);
+      if (!d) return;
+      d.classList.toggle("aim", f.id === aim);
+      d.disabled = !live || f.id === s.you || !f.alive;
+      const pts = player(s, f.id).score || 0;
+      $(".cb-kos", d).textContent = [`${fmt(pts)} PTS`, f.kos ? `${f.kos} KO${f.kos > 1 ? "S" : ""}` : ""].filter(Boolean).join(" · ");
+    });
+    const out = $("#cb-out");
+    if (s.phase === "fight" && !me) { out.hidden = false; out.textContent = "You joined mid-brawl. Watch the fight, and you're in the next game!"; }
+    else if (s.phase === "fight" && !me.alive) { out.hidden = false; out.textContent = "You're knocked out. Watch the rest of the brawl!"; }
+    else out.hidden = true;
+    renderPicker(s);
+  }
+  function cbPending(s) {
+    const cb = s.combat;
+    return ((cb && cb.charges) || []).filter((c) => !mp.cb.sent.has(c.id));
+  }
+  function renderPicker(s) {
+    const me = cbFighter(s, s.you);
+    const can = s.phase === "fight" && !!me && me.alive;
+    const pend = can ? cbPending(s) : [];
+    const box = $("#cb-picker");
+    const inp = $("#cb-input");
+    const ch = pend[0];
+    $("#cb-form").hidden = !can || !!ch; // the picker takes its place
+    if (!ch) {
+      box.hidden = true;
+      mp.cb.open = null;
+      if (inp.disabled && can) { inp.disabled = false; inp.focus({ preventScroll: true }); }
+      else if (!can) inp.disabled = true;
+      return;
+    }
+    $("#cb-pick-more").textContent = pend.length > 1 ? `+${pend.length - 1} MORE CHARGED` : "";
+    $$(".cb-sp.k1", box).forEach((b) => { b.disabled = ch.tier < 1 || me.hp >= s.combat.max; });
+    if (mp.cb.open === ch.id) return;
+    mp.cb.open = ch.id;
+    if (!mp.cb.seen[ch.id]) mp.cb.seen[ch.id] = performance.now();
+    box.hidden = false;
+    inp.disabled = true;
+    $("#cb-pick-name").innerHTML = `${esc(ch.name)} <span class="t${ch.tier}">${esc(tierName(ch.tier).toUpperCase())}</span>`;
+    const wrap = $("#cb-spells");
+    wrap.innerHTML = "";
+    const best = cbBest(ch.tier);
+    SPELLS.forEach((sp, k) => {
+      const locked = k > ch.tier;
+      const b = el("button", `cb-sp k${k}` + (locked ? " locked" : "") + (k === best ? " best" : ""));
+      b.type = "button";
+      b.disabled = locked || (k === 1 && me.hp >= s.combat.max);
+      b.title = locked ? `Needs a ${tierName(k)} answer` : sp.about;
+      b.innerHTML = `<b>${k + 1}</b><span class="sn">${esc(sp.name.toUpperCase())}</span><span class="sd">${esc(locked ? "needs " + tierName(k) : sp.about)}</span>`;
+      b.addEventListener("click", () => cbCast(k));
+      wrap.appendChild(b);
+    });
+    Sfx.play("weave");
+  }
+  function cbCast(k) {
+    const s = mp.st;
+    if (!s || s.phase !== "fight" || !mp.cb) return;
+    const ch = cbPending(s)[0];
+    const me = cbFighter(s, s.you);
+    if (!ch || !me || !me.alive || k < 0 || k > ch.tier) return;
+    if (k === 1 && me.hp >= s.combat.max) return; // already at full health
+    mp.cb.sent.add(ch.id);
+    send({ t: "spell", charge: ch.id, kind: k, target: k === 1 ? null : cbAimId(s) });
+    renderPicker(s);
+  }
+  function combatCharged(m) {
+    const tn = tierName(m.tier);
+    const name = m.corrected ? `Close enough: ${m.name}` : m.name;
+    const pts = m.points ? ` +${fmt(m.points)}` : "";
+    msg("cb", m.fired === 0 ? `${name} (${tn}${pts}): Staff Smack!` : `${name} (${tn}${pts}): pick a spell!`, "good");
+    Sfx.play("cast", m.tier);
+    const mine = cbCanvas(mp.st && mp.st.you);
+    if (mine && m.points) {
+      const c = FX.center(mine);
+      FX.text(c.x, c.y - 70, `+${fmt(m.points)}`, m.tier >= 5 ? "#ff6ad5" : tierColor(m.tier), 13);
+    }
+    save.spells += 1;
+    save.topTier = Math.max(save.topTier, m.tier);
+    if (m.tier >= 5) save.ones += 1;
+    persist();
+    checkAch();
+  }
+  function startWave(s) {
+    const me = cbFighter(s, s.you);
+    Sfx.play("countdown", 0);
+    msg("cb", me && me.alive ? (s.round === 1 ? "FIGHT! Answer to charge a spell." : "Next wave. FIGHT!") : "");
+    renderCombat(s);
+    if (me && me.alive) {
+      const inp = $("#cb-input");
+      if (!mp.cb.open) { inp.disabled = false; inp.focus({ preventScroll: true }); }
+    }
+    if (s.prompt && once(`${s.code}:${s.games}:${s.round}:cbplay`)) {
+      save.plays[s.prompt.pack] = (save.plays[s.prompt.pack] || 0) + 1;
+      persist();
+    }
+  }
+  function endCombat(s) {
+    const cb = s.combat;
+    $("#cb-picker").hidden = true;
+    $("#cb-input").disabled = true;
+    $("#cb-form").hidden = true;
+    msg("cb", "");
+    // let the last spell land first
+    const wait = Math.max(0, ...Object.values(mp.cb.hold).map((h) => h - performance.now())) + 250;
+    setTimeout(() => {
+      if (!mp.st || mp.st.phase !== "fight_end" || screen !== "s-combat") return;
+      const w = cb.winner ? player(s, cb.winner) : null;
+      const standing = cb.fighters.filter((f) => f.alive).length;
+      const banner = $("#cb-banner");
+      banner.hidden = false;
+      const sub = !w ? "Nobody is left standing." : standing > 1 ? "The waves ran out. Most health left wins." : "The last mage standing.";
+      banner.innerHTML = `${w ? (cb.winner === s.you ? "YOU WIN THE BRAWL!" : `${esc(w.name.toUpperCase())} WINS!`) : "NO WINNER"}<small>${esc(sub)}</small>`;
+      const card = w ? cbCard(cb.winner) : null;
+      if (card) {
+        card.classList.add("win");
+        const c = FX.center($("canvas.mage-c", card));
+        FX.burst(c.x, c.y, CONFETTI, 70, { up: 220, speed: 320 });
+        FX.ring(c.x, c.y, "#FFD447", 110);
+      }
+      const fighter = !!cbFighter(s, s.you);
+      Sfx.play(fighter && cb.winner !== s.you ? "brawlLose" : "brawlWin");
+    }, Math.min(2000, wait));
+  }
+  // ---- what each spell looks like ----
+  function cbHitFx(ev, s) {
+    if (screen !== "s-combat" || !mp.cb) return;
+    const k = ev.sk | 0;
+    const delay = ev.splash ? HIT_MS[4] + 120 : HIT_MS[k];
+    mp.cb.hold[ev.to] = Math.max(mp.cb.hold[ev.to] || 0, performance.now() + delay + 40);
+    const fromC = cbCanvas(ev.pid), toC = cbCanvas(ev.to);
+    if (!toC) return;
+    const b = FX.center(toC);
+    const a = fromC ? FX.center(fromC) : { x: b.x, y: -40 };
+    const col = tierColor(k);
+    mp.cb.pose[ev.pid] = performance.now() + 450;
+    const land = (big) => {
+      retrigger(cbCard(ev.to), "hurt", 420);
+      FX.text(b.x + (Math.random() - 0.5) * 30, b.y - 58, `-${ev.dmg}`, k >= 5 ? "#ff6ad5" : k === 0 ? "#ffffff" : col, big ? 22 : 15);
+    };
+    if (ev.splash) {
+      setTimeout(() => { FX.burst(b.x, b.y, [col, "#FFD447"], 16, { speed: 200 }); FX.smoke(b.x, b.y, 6); land(false); }, delay);
+      return;
+    }
+    if (k === 0) {
+      const card = cbCard(ev.pid);
+      if (card && fromC) {
+        card.style.setProperty("--dx", `${clamp((b.x - a.x) * 0.3, -60, 60)}px`);
+        card.style.setProperty("--dy", `${clamp((b.y - a.y) * 0.3, -40, 40) - 6}px`);
+        retrigger(card, "lunge", 330);
+      }
+      setTimeout(() => { FX.burst(b.x, b.y, ["#ffffff", "#9AA0B4"], 12, { speed: 180 }); land(false); Sfx.play("melee"); }, delay);
+    } else if (k === 2) {
+      FX.bolt(a, b, "#8fb6ff");
+      setTimeout(() => FX.bolt(a, b, col), 90);
+      FX.projectile(a, b, col, { time: 0.26, lift: 10, size: 7 });
+      Sfx.play("zap", 3);
+      setTimeout(() => { FX.ring(b.x, b.y, col, 50); FX.burst(b.x, b.y, [col, "#fff"], 18, { speed: 220 }); land(false); Sfx.play("hit"); }, delay);
+    } else if (k === 3) {
+      FX.ring(a.x, a.y, col, 60);
+      FX.projectile(a, b, col, { time: 0.52, lift: 130, size: 12 });
+      Sfx.play("ritual");
+      setTimeout(() => { FX.ring(b.x, b.y, col, 80); FX.burst(b.x, b.y, [col, "#2a0b3d", "#fff"], 30, { speed: 260 }); land(false); Sfx.play("hit"); }, delay);
+    } else if (k === 4) {
+      const sky = { x: b.x - 240, y: -60 };
+      FX.projectile(sky, b, col, { time: 0.76, lift: 0, size: 20 });
+      Sfx.play("meteor");
+      setTimeout(() => {
+        FX.shake();
+        if (window.Scene) Scene.flash();
+        FX.ring(b.x, b.y, col, 130);
+        FX.burst(b.x, b.y, [col, "#FFD447", "#ff4d1a", "#fff"], 55, { speed: 380, up: 120 });
+        FX.smoke(b.x, b.y, 16);
+        land(true);
+      }, delay);
+    } else if (k >= 5) {
+      cbBrawlogyFx(ev, s, a, b, land);
+    }
+  }
+  function cbBrawlogyFx(ev, s, a, b, land) {
+    const f = $("#cb-flash");
+    const who = ev.pid === s.you ? "YOU" : player(s, ev.pid).name.toUpperCase();
+    const at = ev.to === s.you ? "YOU" : player(s, ev.to).name.toUpperCase();
+    $("#cb-flash-s").textContent = `${who} → ${at}: HALF THEIR HEALTH!`;
+    f.hidden = false;
+    f.style.animation = "none"; void f.offsetWidth; f.style.animation = "";
+    clearTimeout(f._t);
+    f._t = setTimeout(() => { f.hidden = true; }, 1650);
+    Sfx.play("brawlogy");
+    FX.confetti(40, Sprites.PRISM);
+    const P = Sprites.PRISM;
+    for (let i = 0; i < 6; i++) setTimeout(() => FX.bolt(a, b, P[i % P.length]), 950 + i * 55);
+    setTimeout(() => FX.projectile(a, b, "#ffffff", { time: 0.32, lift: 40, size: 22 }), 1020);
+    setTimeout(() => {
+      FX.shake();
+      if (window.Scene) Scene.flash();
+      FX.ring(b.x, b.y, "#ff6ad5", 160);
+      FX.ring(b.x, b.y, "#fff275", 100);
+      FX.burst(b.x, b.y, P, 90, { speed: 420, up: 160 });
+      FX.confetti(90, P);
+      land(true);
+    }, HIT_MS[5]);
+  }
+  function cbHealFx(ev, s) {
+    if (screen !== "s-combat" || !mp.cb) return;
+    const c = cbCanvas(ev.pid);
+    if (!c) return;
+    const p = FX.center(c);
+    mp.cb.pose[ev.pid] = performance.now() + 600;
+    retrigger(cbCard(ev.pid), "healed", 720);
+    FX.burst(p.x, p.y + 20, ["#6FCF4A", "#c8ffb0", "#ffffff"], 26, { speed: 120, up: 200, gravity: -60 });
+    FX.text(p.x, p.y - 58, `+${ev.amt}`, "#6FCF4A", 18);
+    Sfx.play("heal");
+  }
+  function cbKoFx(ev, s) {
+    if (screen !== "s-combat" || !mp.cb) return;
+    const wait = Math.max(0, (mp.cb.hold[ev.pid] || 0) - performance.now());
+    mp.cb.hold[ev.pid] = performance.now() + wait;
+    const who = player(s, ev.pid);
+    setTimeout(() => {
+      const c = cbCanvas(ev.pid);
+      if (c) {
+        const p = FX.center(c);
+        FX.smoke(p.x, p.y, 20);
+        FX.text(p.x, p.y - 80, ev.by ? "KNOCKED OUT!" : "FLED!", "#FF5A6A", 16);
+        retrigger(cbCard(ev.pid), "ko", 820);
+      }
+      Sfx.play("ko");
+      if (ev.pid === s.you) msg("cb", ev.by ? `${player(s, ev.by).name} knocked you out!` : "", "bad");
+      else if (ev.by === s.you) msg("cb", `You knocked out ${who.name}!`, "good");
+    }, wait);
+  }
+  function cbPaint(s, t) {
+    const cb = s.combat;
+    const now = performance.now();
+    cb.fighters.forEach((f, i) => {
+      const d = cbCard(f.id);
+      if (!d) return;
+      if (now >= (mp.cb.hold[f.id] || 0)) {
+        const key = f.hp + ":" + f.alive;
+        if (d.dataset.hp !== key) {
+          d.dataset.hp = key;
+          const frac = clamp(f.hp / (cb.max || 100), 0, 1);
+          $(".cb-hp .cur", d).style.transform = `scaleX(${frac})`;
+          $(".cb-hp .lag", d).style.transform = `scaleX(${frac})`;
+          $(".cb-hp b", d).textContent = f.alive ? `${f.hp} / ${cb.max || 100}` : "KO";
+          d.classList.toggle("low", f.alive && frac <= 0.3);
+          d.classList.toggle("out", !f.alive);
+        }
+      }
+      if (!f.alive && d.dataset.drawn) return;
+      d.dataset.drawn = "1";
+      let pose = 0;
+      if (s.phase === "fight_end" && cb.winner === f.id) pose = 2;
+      else if ((mp.cb.pose[f.id] || 0) > now) pose = 1;
+      Sprites.animatedAvatar($("canvas.mage-c", d), Number(d.dataset.av), pose, t + i * 333);
+    });
+  }
+  $("#cb-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = $("#cb-input");
+    const text = inp.value.trim();
+    const s = mp.st;
+    if (!text || !s || s.phase !== "fight") return;
+    const me = cbFighter(s, s.you);
+    if (!me || !me.alive) return;
+    inp.value = "";
+    if (/^jinxed$/i.test(text)) unlock("secret");
+    castSent(text);
+  });
+  $("#cb-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
 
   // ---------------- reveal ----------------
   function renderReveal(s) {
@@ -1742,6 +2136,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   // ---------------- final ----------------
   function renderFinal(s) {
     const fin = s.final || [];
+    const combat = !!s.combat;
     const pod = $("#fn-podium");
     pod.innerHTML = "";
     [1, 0, 2].forEach((idx) => {
@@ -1767,14 +2162,18 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       li.style.animationDelay = (0.3 + i * 0.05).toFixed(2) + "s";
       li.appendChild(el("span", "pl", String(f.place)));
       li.appendChild(avatarCanvas(p.avatar, 64));
-      const sub = [f.title, (f.won || f.lost) ? `Brawls ${f.won}W ${f.lost}L` : ""].filter(Boolean).join(" · ");
+      const sub = (combat
+        ? [f.title, f.alive ? `${f.hp} health left` : "Knocked out", `${f.dmg || 0} damage`, f.kos ? `${f.kos} KO${f.kos > 1 ? "s" : ""}` : ""]
+        : [f.title, (f.won || f.lost) ? `Brawls ${f.won}W ${f.lost}L` : ""]).filter(Boolean).join(" · ");
       li.appendChild(el("span", "nm", esc(p.name) + (sub ? `<small>${esc(sub)}</small>` : "")));
       li.appendChild(el("span", "gain", ""));
       li.appendChild(el("span", "sc", fmt(f.score)));
       board.appendChild(li);
     });
     const me = fin.find((f) => f.id === s.you);
-    $("#fn-title").textContent = me && me.place === 1 ? "YOU ARE THE ARCHMAGE!" : "THE ARCHMAGE IS CROWNED";
+    $("#fn-title").textContent = combat
+      ? (me && me.place === 1 ? "YOU WON THE BRAWL!" : "THE LAST MAGE STANDING")
+      : (me && me.place === 1 ? "YOU ARE THE ARCHMAGE!" : "THE ARCHMAGE IS CROWNED");
     FX.confetti(160, CONFETTI);
     Sfx.play("final");
     recordFinal(s, me);
@@ -1817,10 +2216,14 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       return;
     }
     if (screen === "s-solo-sum" && e.key === "Enter") { e.preventDefault(); $("#sum-next").click(); }
+    if (screen === "s-combat" && mp.cb && mp.cb.open && mp.st) {
+      if (/^[1-6]$/.test(e.key)) { e.preventDefault(); cbCast(Number(e.key) - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); const ch = cbPending(mp.st)[0]; if (ch) cbCast(cbBest(ch.tier)); }
+    }
   });
   $("#so-cast").addEventListener("click", () => castWeave());
   $("#so-recast").addEventListener("click", () => recastWeave());
-  ["#so-input", "#mp-input", "#br-input", "#cn-input"].forEach((sel) => {
+  ["#so-input", "#mp-input", "#br-input", "#cn-input", "#cb-input"].forEach((sel) => {
     const inp = $(sel);
     inp.addEventListener("input", () => {
       Sfx.play("type");
@@ -1932,6 +2335,33 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
         Sprites.animatedAvatar(mc, caster.avatar, pose, t);
       }
       mc.style.visibility = caster ? "visible" : "hidden";
+    }
+    if (screen === "s-combat" && s.combat && mp.cb) {
+      if (s.phase === "countdown") {
+        const n = Math.ceil(left / 1000);
+        if (n !== mp.lastSec && n > 0 && n <= 3) { mp.lastSec = n; const ne = $("#cb-ready-n"); ne.textContent = n; ne.style.animation = "none"; void ne.offsetWidth; ne.style.animation = ""; Sfx.play("countdown", n); }
+      } else {
+        const fight = s.phase === "fight";
+        const total = (s.settings.timer || 25) * 1000;
+        const secs = fight ? Math.ceil(left / 1000) : 0;
+        if (secs !== mp.lastSec) {
+          mp.lastSec = secs;
+          const te = $("#cb-time");
+          te.textContent = fight ? secs : "-";
+          te.classList.toggle("low", fight && secs <= 5);
+          if (fight && secs > 0 && secs < s.settings.timer) Sfx.play("tick", secs <= 5);
+        }
+        Sprites.hourglass($("#cb-glass"), fight ? left / total : 0, t, s.prompt && s.prompt.color);
+      }
+      if (mp.cb.open && s.phase === "fight") {
+        const el2 = performance.now() - (mp.cb.seen[mp.cb.open] || performance.now());
+        $("#cb-pick-bar").style.transform = `scaleX(${clamp(1 - el2 / CB_PICK_MS, 0, 1)})`;
+        if (el2 >= CB_PICK_MS) {
+          const ch = cbPending(s)[0];
+          if (ch) cbCast(cbBest(ch.tier));
+        }
+      }
+      cbPaint(s, t);
     }
     if (screen === "s-brawl" && s.brawl) {
       const bar = $("#br-bar");

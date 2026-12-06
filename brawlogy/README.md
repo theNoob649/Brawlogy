@@ -20,7 +20,7 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 | `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
 | `judge.py` | The AI check for answers that aren't on a list (see below). |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
-| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, Council turns and votes, scores, final podium. |
+| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls, Council turns and votes, Combat waves, scores, final podium. |
 | `moderation.py` | Room name filter. |
 | `web.py` | The blueprint: the game page, solo API, room API, WebSocket, QR codes. |
 | `site.py` | The standalone website around the game: landing page, how to play, packs, privacy, favicon and web manifest. |
@@ -58,6 +58,17 @@ A room setting (`mode: "council"`, 3+ mages, no Brawls). Each round every mage t
 3. `c_result` (6 s, the host can skip): the share who had never heard of it sets the tier (`council_tier` in `rooms.py`: 0 -> Cantrip, up to 25% -> Minor Hex, 50% -> Enchantment, 75% -> Ritual, under 100% -> Archmagic, 100% -> One in a Brawlogy). Nobody voted -> the usual rarity. Votes are shown to everyone.
 
 After the last turn come the usual round scores. A caster who is offline when their turn comes is skipped; one who leaves mid-turn loses the turn.
+
+## Combat mode
+
+A room setting (`mode: "combat"`, 2+ mages, no Brawls). One big brawl: everyone online at the start is a fighter with `COMBAT_HP` (100) health. Each round is a wave: `countdown`, then `fight` for the room's timer, on a new prompt; health carries over.
+
+- A valid answer (not already cast by that mage this wave) becomes a **charge** at its tier (`rarity.spell`). A Cantrip charge fires the staff smack at once. Any other charge waits for a `{t: "spell", charge, kind, target}` message, where `kind` is a `COMBAT_SPELLS` index no higher than the charge's tier: 0 Staff Smack (6), 1 Mend (heal 12), 2 Arcane Bolt (14), 3 Dark Ritual (24), 4 Meteor (30, plus 10 to everyone else), 5 One in a Brawlogy (half of max health).
+- The client fires the strongest attack after 3 s; the server fires any charge still unspent after `COMBAT_CHARGE_SECS` (6 s), and all of them when the wave ends.
+- `{t: "target", pid}` sets a fighter's target. Without one (or once it is knocked out), spells go to the opponent with the most health.
+- A fighter at 0 health is knocked out; leaving mid-fight counts as one. When one fighter (or none) is left, or after the last wave, `fight_end` (6 s, the host can skip) names the winner: the last one standing, or the most health left.
+- Answers are still graded: each valid answer scores its rarity points (as in Classic, but at once) as well as charging a spell. Final ranking: survivors by health, then the knocked out, last out first. The board shows each mage's points, damage dealt, KOs and health left.
+- Feed events `hit` (`sk` = spell kind, `splash`), `heal`, `ko` and `victory` drive the animations. The answer counts still go into rarity at the end of each wave.
 
 ## AI answer check
 

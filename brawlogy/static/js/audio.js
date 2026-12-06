@@ -196,6 +196,23 @@
     hit() { noise(0.12, { freq: 1500, vol: 0.12 }); tone(160, 0.1, { type: "square", vol: 0.06, slide: 70 }); },
     brawlWin() { arp([60, 64, 67, 72, 67, 72, 76], 0.08, { type: "square", vol: 0.08, len: 0.2, lp: 3200 }); [72, 76, 79].forEach((m) => tone(midi(m), 0.8, { type: "triangle", vol: 0.08, at: 0.56 })); sparkle(0.56, 10, 0.05); },
     brawlLose() { tone(392, 0.9, { type: "triangle", vol: 0.12, slide: 98, vib: 6 }); noise(0.5, { freq: 700, sweep: 200, vol: 0.12, at: 0.5 }); },
+    // Combat mode spells
+    melee() { noise(0.09, { freq: 900, vol: 0.2 }); tone(120, 0.12, { type: "square", vol: 0.09, slide: 60 }); },
+    heal() { arp([72, 76, 79, 84], 0.06, { type: "sine", vol: 0.1, len: 0.3 }); sparkle(0.12, 6, 0.04); },
+    ritual() { tone(midi(45), 0.55, { type: "sawtooth", vol: 0.08, slide: midi(33), lp: 1400 }); noise(0.4, { freq: 500, sweep: 2600, vol: 0.12 }); },
+    meteor() {
+      noise(0.75, { freq: 3000, sweep: 300, vol: 0.12 });
+      noise(1.1, { freq: 240, vol: 0.45, at: 0.72, verb: true });
+      tone(80, 0.9, { type: "sine", vol: 0.3, slide: 30, at: 0.72 });
+    },
+    brawlogy() {
+      arp([60, 64, 67, 72, 76, 79, 84, 88], 0.07, { type: "square", vol: 0.07, len: 0.22, lp: 4200 });
+      noise(1.8, { freq: 320, vol: 0.45, at: 1.25, verb: true });
+      [48, 55, 60, 64, 67].forEach((m) => tone(midi(m), 1.8, { type: "sawtooth", vol: 0.05, at: 1.28, lp: 1800 }));
+      tone(60, 1.2, { type: "sine", vol: 0.3, slide: 25, at: 1.28 });
+      sparkle(1.35, 16, 0.05);
+    },
+    ko() { tone(330, 0.6, { type: "square", vol: 0.08, slide: 70, lp: 1800 }); noise(0.45, { freq: 700, sweep: 150, vol: 0.14, at: 0.1 }); },
     join() { tone(600, 0.1, { type: "sine", vol: 0.1, slide: 900 }); },
     leave() { tone(600, 0.12, { type: "sine", vol: 0.08, slide: 300 }); },
     start() { arp([62, 66, 69, 74], 0.07, { type: "square", vol: 0.08, len: 0.2, lp: 2800 }); },
