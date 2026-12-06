@@ -97,6 +97,7 @@ _inflight = {}   # (prompt id, typed key) -> threading.Event
 _failed = {}     # (prompt id, typed key) -> (when the check last failed, why)
 _add_lock = threading.Lock()
 _client = None
+_client_pid = None
 _budget = [0.0, 0]  # hour start, checks this hour
 _recent = []        # (when, seconds, outcome) of the last checks, for status()
 _table = None
@@ -109,8 +110,12 @@ def enabled():
 
 
 def _get_client():
-    global _client
-    if _client is None:
+    """The API client, made once per process. Making it imports the SDK
+    and much of what it uses; init() does that on the main thread at
+    start-up, because an import on a check thread can block forever on a
+    module lock (it hung every check on the hosted server)."""
+    global _client, _client_pid
+    if _client is None or _client_pid != os.getpid():  # a forked worker makes its own
         import anthropic
         http, timeout = None, TIMEOUT
         try:
@@ -125,6 +130,8 @@ def _get_client():
         except Exception as e:  # noqa: BLE001 - fall back to the SDK's own client
             log.warning("Brawlogy judge: default HTTP client (%s)", e)
         _client = anthropic.Anthropic(timeout=timeout, max_retries=RETRIES, http_client=http)
+        _client.messages  # noqa: B018 - loads the rest of the SDK now
+        _client_pid = os.getpid()
     return _client
 
 
@@ -168,15 +175,17 @@ def _running():
     what a stuck check is waiting on."""
     import sys
     import traceback
-    names = {t.ident: t.name for t in threading.enumerate() if t.name.startswith("brawlogy-judge")}
+    names = {t.ident: t.name for t in threading.enumerate()}
+    judging = [i for i, n in names.items() if n.startswith("brawlogy-judge")]
     out = []
     for ident, frame in sys._current_frames().items():
-        if ident in names:
-            stack = traceback.extract_stack(frame)[-8:]
-            out.append({"thread": names[ident],
-                        "at": [f"{f.filename.replace(chr(92), '/').rsplit('/', 2)[-2:][-1]}:{f.lineno} {f.name}"
-                               for f in stack]})
-    return out[:6]
+        if not judging or ident not in names:
+            continue
+        stack = traceback.extract_stack(frame)[-(8 if ident in judging else 3):]
+        out.append({"thread": names[ident],
+                    "at": [f"{f.filename.replace(chr(92), '/').rsplit('/', 1)[-1]}:{f.lineno} {f.name}" for f in stack]})
+    out.sort(key=lambda r: not r["thread"].startswith("brawlogy-judge"))
+    return out[:12]
 
 
 def _spend():
@@ -470,6 +479,10 @@ def init():
         log.warning("Brawlogy judge: verdicts won't be saved (%s)", e)
         _table = None
     if enabled():
+        try:
+            _get_client()  # import the SDK here, on the main thread (see _get_client)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Brawlogy judge: client not ready: %s", e)
         threading.Thread(target=_warm, daemon=True, name="brawlogy-judge-warm").start()
 
 
