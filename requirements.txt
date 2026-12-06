@@ -7,4 +7,4 @@ segno>=1.6
 SQLAlchemy>=2.0
 psycopg[binary]>=3.1
 # Brawlogy's AI answer check (only used when ANTHROPIC_API_KEY is set)
-anthropic>=1.5
+anthropic>=1.5,<2

@@ -131,6 +131,11 @@ def _get_client():
             log.warning("Brawlogy judge: default HTTP client (%s)", e)
         _client = anthropic.Anthropic(timeout=timeout, max_retries=RETRIES, http_client=http)
         _client.messages  # noqa: B018 - loads the rest of the SDK now
+        try:  # newer SDKs load OpenTelemetry on their first request: do it now too
+            from anthropic import _tracing
+            _tracing.trace_context_injector()
+        except Exception:  # noqa: BLE001 - an SDK without it
+            pass
         _client_pid = os.getpid()
     return _client
 
@@ -167,7 +172,17 @@ def status():
         "median": times[len(times) // 2] if times else None, "slowest": times[-1] if times else None,
         "last": [{"ago": round(time.time() - w), "secs": s, "outcome": o} for w, s, o in recent[-10:]],
         "running": _running(),
+        "process": {"pid": os.getpid(), "ppid": os.getppid(), "client_pid": _client_pid,
+                    "sdk": _sdk_version()},
     }
+
+
+def _sdk_version():
+    try:
+        import anthropic
+        return anthropic.__version__
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _running():
