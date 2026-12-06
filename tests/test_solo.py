@@ -1,4 +1,4 @@
-"""Solo: a full round of Cast or Recast, then the summary, then quitting."""
+"""Solo: a full round of Cast or Recast (3 grimoire pages), then the summary, then quitting."""
 from conftest import FAKE_REASON, prompt_by_text
 
 
@@ -31,9 +31,11 @@ def test_solo_round(open_page):
     cast(pg, names[0])
     pg.wait_for_selector("#so-weave:not([hidden])", timeout=4000)
     assert pg.inner_text("#so-weave-name").strip()
+    assert "3 pages left" in pg.inner_text("#so-weave-aura").lower()
     pg.keyboard.press("r")
     pg.wait_for_selector("#so-weave", state="hidden", timeout=3000)
     assert pg.locator("#so-mana .orb.empty").count() == orbs + 1
+    assert pg.inner_text("#so-count").strip() == "0 / 3"  # a recast doesn't use a page
 
     # A dispelled answer can't be cast again.
     cast(pg, names[0])
@@ -55,18 +57,27 @@ def test_solo_round(open_page):
     cast(pg, "ok Moon Moth Test")
     pg.wait_for_selector("#so-weave:not([hidden])", timeout=12000)
     assert "moon moth test" in pg.inner_text("#so-weave-name").lower()
+    assert "2 pages left" in pg.inner_text("#so-weave-aura").lower()
     pg.keyboard.press("Enter")
     kept(pg, 2)
 
-    # A weave left alone casts itself.
+    # Two pages filled so far (names[-1] and Moon Moth); the fizzle took none.
+    assert pg.inner_text("#so-count").strip() == "2 / 3"
+
+    # A weave left alone casts itself onto the last page, and a full grimoire
+    # ends the round long before the 25-second timer.
     cast(pg, names[len(names) // 2])
     pg.wait_for_selector("#so-weave:not([hidden])", timeout=4000)
+    assert "last page left" in pg.inner_text("#so-weave-aura").lower()
     pg.wait_for_selector("#so-weave", state="hidden", timeout=6000)
     kept(pg, 3)
     assert int("".join(c for c in pg.inner_text("#so-score") if c.isdigit()) or 0) > 0
+    pg.wait_for_function("() => document.querySelector('#so-msg').textContent.includes('grimoire is full')", timeout=4000)
+    assert pg.is_disabled("#so-input")
 
-    # The round runs out into the summary; Enter starts round 2.
-    pg.wait_for_selector("#s-solo-sum:not([hidden])", timeout=45000)
+    # The summary follows; Enter starts round 2.
+    pg.wait_for_selector("#s-solo-sum:not([hidden])", timeout=6000)
+    assert "Pages filled: 3 of 3" in pg.inner_text("#sum-trades")
     pg.wait_for_function("() => /\\d/.test(document.querySelector('#sum-points').textContent)", timeout=6000)
     pg.wait_for_timeout(1500)
     pg.keyboard.press("Enter")

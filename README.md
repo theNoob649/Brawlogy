@@ -4,7 +4,7 @@ Rarity-scored spellcasting trivia. Every answer is a spell, and the rarer the an
 
 ![The Brawlogy menu](docs/menu.png)
 
-- **Solo:** 7 rounds of Cast or Recast. After each answer you get a hint of its power; keep it, or spend mana to dispel it and try for something rarer.
+- **Solo:** 7 rounds of Cast or Recast. Only 3 spells (the grimoire's pages) score each round. After each answer you get a hint of its power; cast it onto a page, or spend mana to dispel it and keep the page for something rarer.
 - **Multiplayer rooms:** 2 to 20 mages join with a 4-letter code or a QR code. Everyone votes for the theme pack; the host sets rounds, timer and Brawls. Cast the same spell as someone else and you're both pulled into a 15-second **Brawl** on a narrower prompt. The winner steals the points.
 - **Six tiers of magic**, from Cantrip (100) to One in a Brawlogy (6,000), scored by how few players have given that answer.
 - **10 theme packs**, from Classics to Minecraft, written as plain text files.

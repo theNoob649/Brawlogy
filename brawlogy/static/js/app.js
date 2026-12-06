@@ -15,7 +15,9 @@
   const PACK = {};
   PACKS.forEach((p) => { PACK[p.key] = p; });
   const RANDOM_PACK = { key: "random", name: "Random", color: "#8478E6", icon: "star", blurb: "A different pack every round." };
-  const SOLO_ROUNDS = 7, SOLO_SECS = 25, WEAVE_MS = 2000, BRAWL_MS = 15000;
+  // SOLO_PAGES: spells that count per solo round. The round ends when they're
+  // all filled, so a weak spell takes a page a rarer one could have had.
+  const SOLO_ROUNDS = 7, SOLO_SECS = 25, SOLO_PAGES = 3, WEAVE_MS = 2000, BRAWL_MS = 15000;
   const NAME_RE = /^[A-Za-z0-9 _.\-]{3,12}$/;
   const ELEMENTS = ["#8fe9ff", "#ff7a2f", "#fff275"]; // ice, fire, lightning
   const CONFETTI = ["#B23CFF", "#FF3EB5", "#FFD447", "#3D7BFF", "#6FCF4A", "#ffffff"];
@@ -449,7 +451,7 @@
     const round = cur = {
       token: r.token, prompt: r.prompt, pack: r.pack, spells: [], cards: [], keys: new Set(), mana: solo.mana,
       endsAt: 0, started: false, ended: false, weave: null, pending: null, trades: [], recasts: 0, ups: 0, downs: 0, flat: 0,
-      checks: new Set(), queue: [], closed: false, lastSec: null,
+      filled: 0, casting: new Set(), checks: new Set(), queue: [], closed: false, lastSec: null,
     };
     const scr = $("#s-solo");
     scr.style.setProperty("--pack", r.pack.color);
@@ -536,7 +538,9 @@
   }
   function countCards(wrap) {
     const n = document.getElementById(wrap.id.replace("-cards", "-count"));
-    if (n) n.textContent = $$(".card:not(.fizzle)", wrap).length;
+    if (!n) return;
+    if (wrap.id === "so-cards") n.textContent = `${$$(".card:not(.fizzle):not(.dispelled)", wrap).length} / ${SOLO_PAGES}`;
+    else n.textContent = $$(".card:not(.fizzle)", wrap).length;
   }
   function clearCards(wrap) {
     wrap.innerHTML = "";
@@ -574,6 +578,7 @@
     chkDone(pill);
     if (round !== cur || round.closed) return;
     if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
+    if (round.filled >= SOLO_PAGES) return; // the grimoire filled up meanwhile
     if (!r.valid) {
       fizzle("so", text, r.why);
       const c = { name: text, fizzle: true, why: r.why };
@@ -604,7 +609,8 @@
     w.style.setProperty("--aura", hint >= 4 ? "#ff6ad5" : TIERS[hint].color);
     w.classList.toggle("prism", hint >= 4);
     $("#so-weave-name").textContent = r.name;
-    $("#so-weave-aura").innerHTML = AURA[hint];
+    const left = SOLO_PAGES - round.filled;
+    $("#so-weave-aura").innerHTML = `${AURA[hint]}<small class="weave-pages">${left === 1 ? "Last page left!" : `${left} pages left`}</small>`;
     const rc = $("#so-recast");
     rc.disabled = round.mana <= 0;
     rc.innerHTML = round.mana > 0 ? "RECAST <kbd>R</kbd>" : "NO MANA";
@@ -628,9 +634,13 @@
     if (!w) return;
     round.weave = null;
     $("#so-weave").hidden = true;
-    const r = await Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key });
+    round.filled += 1; // the page is taken now, so nothing else can claim it meanwhile
+    const job = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key });
+    round.casting.add(job);
+    const r = await job;
+    round.casting.delete(job);
     const sp = r.ok && r.spells && r.spells[0];
-    if (!sp) { msg("so", "That spell slipped away. Cast another.", "bad"); reenable(); return; }
+    if (!sp) { round.filled -= 1; msg("so", "That spell slipped away. Cast another.", "bad"); reenable(); return; }
     round.spells.push(sp);
     const card = { name: sp.name, tier: sp.tier, points: sp.points, pct: sp.pct };
     round.cards.push(card);
@@ -652,6 +662,7 @@
       $("#so-score").textContent = fmt(solo.total);
       $("#so-best").textContent = tierName(solo.best);
     }
+    if (round.filled >= SOLO_PAGES && !round.ended) { endSoloRound(); return; }
     reenable();
   }
 
@@ -716,18 +727,21 @@
     round.ended = true;
     $("#so-input").disabled = true;
     if (round.weave) await castWeave(); // the open spell lands
-    if (round.checks.size) {
+    const full = () => round.filled >= SOLO_PAGES;
+    if (round.checks.size && !full()) {
       // Answers cast before time ran out still count: wait for their checks.
       msg("so", "Time! Finishing the spellbook check...");
       await Promise.race([Promise.all([...round.checks]), new Promise((ok) => setTimeout(ok, 8000))]);
     }
     round.closed = true;
     chkClear();
-    while (round.queue.length) {
+    while (round.queue.length && !full()) {
       const r = round.queue.shift();
       round.weave = { key: r.key, name: r.name };
       await castWeave();
     }
+    round.queue = []; // spells that came back after the grimoire filled don't count
+    if (round.casting.size) await Promise.all([...round.casting]);
     if (round.pending) {
       // Recast, then ran out of time: the mana bought nothing.
       round.downs += 1;
@@ -737,7 +751,7 @@
     await Promise.all(round.trades);
     $("#so-input").disabled = true;
     Sfx.play("gong");
-    msg("so", "Time! The round is over.");
+    msg("so", full() ? "Your grimoire is full! The round is over." : "Time! The round is over.");
     Net.api(BASE, "/api/solo/finish", { token: round.token, keys: round.spells.map((s) => s.key) });
     const pts = round.spells.reduce((a, s) => a + s.points, 0);
     solo.rounds.push({ prompt: round.prompt.text, pack: round.pack.name, points: pts, spells: round.spells.length });
@@ -783,9 +797,10 @@
     });
     $("#sum-points").textContent = "0";
     rollUp($("#sum-points"), 0, pts, 900 + Math.min(1200, cards.length * 90));
+    const pages = `Pages filled: ${round.spells.length} of ${SOLO_PAGES}.`;
     const t = round.recasts
-      ? `Recasts: ${round.recasts} (traded up ${round.ups}, down ${round.downs}). Mana left: ${round.mana}.`
-      : `No recasts this round. Mana left: ${round.mana}.`;
+      ? `${pages} Recasts: ${round.recasts} (traded up ${round.ups}, down ${round.downs}). Mana left: ${round.mana}.`
+      : `${pages} No recasts this round. Mana left: ${round.mana}.`;
     $("#sum-trades").textContent = `${t} Total score: ${fmt(solo.total)}.`;
     $("#sum-next").innerHTML = solo.round < SOLO_ROUNDS ? "NEXT ROUND &#9654;" : "SEE RESULTS &#9654;";
     show("s-solo-sum");
