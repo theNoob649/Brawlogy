@@ -159,7 +159,24 @@ def status():
         "failed": sum(1 for r in recent if r[2] != "ok"),
         "median": times[len(times) // 2] if times else None, "slowest": times[-1] if times else None,
         "last": [{"ago": round(time.time() - w), "secs": s, "outcome": o} for w, s, o in recent[-10:]],
+        "running": _running(),
     }
+
+
+def _running():
+    """Where each check thread is right now (code locations only), to see
+    what a stuck check is waiting on."""
+    import sys
+    import traceback
+    names = {t.ident: t.name for t in threading.enumerate() if t.name.startswith("brawlogy-judge")}
+    out = []
+    for ident, frame in sys._current_frames().items():
+        if ident in names:
+            stack = traceback.extract_stack(frame)[-8:]
+            out.append({"thread": names[ident],
+                        "at": [f"{f.filename.replace(chr(92), '/').rsplit('/', 2)[-2:][-1]}:{f.lineno} {f.name}"
+                               for f in stack]})
+    return out[:6]
 
 
 def _spend():
