@@ -327,6 +327,12 @@ kbd { font-family: var(--sans); font-size: 10px; border: 1px solid currentColor;
 .cast-msg { min-height: 22px; font-size: 13px; color: var(--dim); text-align: center; text-shadow: 0 1px 4px #000; }
 .cast-msg.bad { color: var(--bad); animation: shake .3s; }
 .cast-msg.good { color: var(--good); animation: pop .3s ease-out; }
+.checking { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 520px; margin: -4px auto 0; }
+.checking:empty { display: none; }
+.chk { display: inline-flex; align-items: center; gap: 6px; max-width: 150px; padding: 2px 9px 2px 7px; border-radius: 10px; border: 1px solid rgba(178, 60, 255, .55); background: rgba(20, 11, 31, .88); font-size: 12px; color: var(--dim); animation: rise .2s ease-out; }
+.chk i { flex: none; width: 9px; height: 9px; border: 2px solid #c98cff; border-right-color: transparent; border-radius: 50%; animation: chk-spin .7s linear infinite; }
+.chk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes chk-spin { to { transform: rotate(360deg); } }
 
 /* the Cast or Recast window */
 .weave { position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, 100%); text-align: center; padding: 16px; border-radius: 8px; background: rgba(16, 9, 24, .97); border: 2px solid var(--aura, var(--t0)); box-shadow: 0 0 0 4px rgba(16, 9, 24, .9), 0 0 44px var(--aura, var(--t0)); display: grid; gap: 10px; animation: weave-in .2s ease-out; }

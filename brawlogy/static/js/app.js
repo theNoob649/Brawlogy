@@ -146,6 +146,24 @@
     m.textContent = text || "";
     m.className = "cast-msg" + (cls ? " " + cls : "");
   }
+  // A small "checking" pill per answer the AI is still judging. The player
+  // keeps casting; the pill goes when that answer's verdict comes back.
+  function chkAdd(px, text) {
+    let box = document.getElementById(px + "-chk");
+    if (!box) {
+      const m = document.getElementById(px + "-msg");
+      if (!m) return null;
+      box = el("div", "checking");
+      box.id = px + "-chk";
+      m.after(box);
+    }
+    const p = el("span", "chk", `<i aria-hidden="true"></i><span>${esc(text)}</span>`);
+    p.title = `Checking "${text}"...`;
+    box.appendChild(p);
+    return p;
+  }
+  function chkDone(p) { if (p && p.parentNode) p.parentNode.removeChild(p); }
+  function chkClear() { $$(".checking").forEach((b) => { b.innerHTML = ""; }); }
   function shakeCircle(px) {
     const c = $("#" + px + "-form");
     if (!c) return;
@@ -546,12 +564,14 @@
     if (/^jinxed$/i.test(text)) unlock("secret");
     // Unlisted answers go to the AI check, which can take a few seconds.
     // The player keeps casting meanwhile; the result lands when it's ready.
-    const slow = setTimeout(() => { if (!round.weave && !round.ended) msg("so", `Checking "${text}" in the spellbook...`, ""); }, 350);
+    let pill = null;
+    const slow = setTimeout(() => { if (!round.closed) pill = chkAdd("so", text); }, 350);
     const job = Net.api(BASE, "/api/solo/check", { token: round.token, text });
     round.checks.add(job);
     const r = await job;
     round.checks.delete(job);
     clearTimeout(slow);
+    chkDone(pill);
     if (round !== cur || round.closed) return;
     if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
     if (!r.valid) {
@@ -699,9 +719,10 @@
     if (round.checks.size) {
       // Answers cast before time ran out still count: wait for their checks.
       msg("so", "Time! Finishing the spellbook check...");
-      await Promise.race([Promise.all([...round.checks]), new Promise((ok) => setTimeout(ok, 6000))]);
+      await Promise.race([Promise.all([...round.checks]), new Promise((ok) => setTimeout(ok, 8000))]);
     }
     round.closed = true;
+    chkClear();
     while (round.queue.length) {
       const r = round.queue.shift();
       round.weave = { key: r.key, name: r.name };
@@ -891,7 +912,7 @@
   const mp = {
     link: null, seat: null, st: null, phaseKey: "", feedN: -1, created: null, applied: false, castId: 0,
     mineN: 0, brawlMineN: 0, streak: {}, castPose: {}, counts: {}, element: ELEMENTS[0], lastSec: null, lastBolt: 0,
-    kickArm: null, gameWins: 0,
+    kickArm: null, gameWins: 0, chk: {}, chkT: {},
     done: new Set(JSON.parse(sessionStorage.getItem("brawlogy:done") || "[]")),
   };
   function once(key) {
@@ -956,11 +977,13 @@
     const id = ++mp.castId;
     send({ t: "cast", text, id });
     const px = !mp.st ? "mp" : mp.st.phase === "brawl" ? "br" : mp.st.phase === "c_cast" ? "cn" : mp.st.phase === "fight" ? "cb" : "mp";
-    clearTimeout(mp.slowCast);
-    mp.slowCast = setTimeout(() => { if (mp.castId === id) msg(px, `Checking "${text}" in the spellbook...`, ""); }, 350);
+    mp.chkT[id] = setTimeout(() => { delete mp.chkT[id]; mp.chk[id] = chkAdd(px, text); }, 350);
   }
   function onCastReply(m) {
-    clearTimeout(mp.slowCast);
+    clearTimeout(mp.chkT[m.id]);
+    delete mp.chkT[m.id];
+    chkDone(mp.chk[m.id]);
+    delete mp.chk[m.id];
     const px = m.brawl ? "br" : m.council ? "cn" : m.combat ? "cb" : "mp";
     if (m.combat && m.ok) { combatCharged(m); return; }
     if (m.council && m.ok) { msg(px, m.corrected ? `Close enough: ${m.name}!` : `Cast: ${m.name}`, "good"); Sfx.play("cast", 2); return; }
@@ -1010,6 +1033,7 @@
   // ------------------------------------------------------------------
   function enterPhase(s) {
     const isHost = s.host === s.you;
+    if (["round", "brawl", "c_cast", "fight"].indexOf(s.phase) < 0) chkClear(); // no casting now
     switch (s.phase) {
       case "lobby":
         show("s-lobby");

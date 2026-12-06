@@ -18,8 +18,10 @@ Settings (environment):
     ANTHROPIC_API_KEY          turns the check on
     BRAWLOGY_JUDGE_MODEL       default claude-haiku-5-5
     BRAWLOGY_JUDGE_PER_HOUR    most checks per hour, default 1500
-    BRAWLOGY_JUDGE_WAIT        seconds a player waits for a check, default 4;
-                               a slower check finishes in the background and
+    BRAWLOGY_JUDGE_WAIT        seconds a cast waits for its check, default 10.
+                               The player keeps casting meanwhile; the answer
+                               is graded when the verdict comes back. A check
+                               slower than this finishes in the background and
                                is ready the next time that answer is cast
     BRAWLOGY_JUDGE_TIMEOUT     seconds before a check is given up, default 10
     BRAWLOGY_JUDGE             set to "off" to turn the check off
@@ -38,7 +40,10 @@ log = logging.getLogger(__name__)
 MODEL = os.environ.get("BRAWLOGY_JUDGE_MODEL", "").strip() or "claude-haiku-5-5"
 PER_HOUR = int(os.environ.get("BRAWLOGY_JUDGE_PER_HOUR", "1500") or 1500)
 TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "10") or 10)
-WAIT = float(os.environ.get("BRAWLOGY_JUDGE_WAIT", "4") or 4)
+WAIT = float(os.environ.get("BRAWLOGY_JUDGE_WAIT", "10") or 10)
+# Keep the connection to the API open between checks. The default lets it
+# go after 5 idle seconds, and a fresh TLS handshake is slow on a small server.
+KEEPALIVE = 300
 
 # An answer the list didn't have starts as rare (the middle of tier line 5);
 # real counts take over as people play.
@@ -85,7 +90,14 @@ def _get_client():
     global _client
     if _client is None:
         import anthropic
-        _client = anthropic.Anthropic(timeout=TIMEOUT, max_retries=1)
+        http = None
+        try:
+            import httpx2  # what the SDK itself is built on
+            http = anthropic.DefaultHttpxClient(limits=httpx2.Limits(
+                max_connections=50, max_keepalive_connections=10, keepalive_expiry=KEEPALIVE))
+        except Exception as e:  # noqa: BLE001 - fall back to the SDK's own client
+            log.info("Brawlogy judge: default HTTP client (%s)", e)
+        _client = anthropic.Anthropic(timeout=TIMEOUT, max_retries=1, http_client=http)
     return _client
 
 
@@ -246,7 +258,7 @@ def reason(prompt, text):
     if v and not v[0] and v[2]:
         return v[2]
     if slow:
-        return "The spellbook is still checking that one. Cast it again in a moment!"
+        return "The spellbook took too long on that one. Cast it again!"
     # A real answer to another prompt: say what it is instead.
     best = None
     for k in content.variants(key):

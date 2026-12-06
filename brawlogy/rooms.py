@@ -37,7 +37,9 @@ TIMER_CHOICES = (15, 25, 40)
 BRAWL_SECS = 15
 # A round or Brawl waits up to this long past its end for AI checks of
 # answers that were cast in time.
-CHECK_GRACE_MS = int((judge.WAIT + 0.5) * 1000)
+# Answers cast in time still count: the round waits this long past its end
+# for their checks (each check itself may take up to judge.WAIT).
+CHECK_GRACE_MS = int((min(judge.WAIT, 7.5) + 0.5) * 1000)
 PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
 # Phases where answers are being cast (and may wait on an AI check).
 CASTING = ("round", "brawl", "c_cast", "fight")
