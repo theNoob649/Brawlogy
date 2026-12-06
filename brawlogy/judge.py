@@ -19,12 +19,11 @@ Settings (environment):
     ANTHROPIC_API_KEY          turns the check on
     BRAWLOGY_JUDGE_MODEL       default claude-haiku-5-5
     BRAWLOGY_JUDGE_PER_HOUR    most checks per hour, default 1500
-    BRAWLOGY_JUDGE_WAIT        seconds a cast waits for its check, default 10.
-                               The player keeps casting meanwhile; the answer
-                               is graded when the verdict comes back. A check
-                               slower than this finishes in the background and
-                               is ready the next time that answer is cast
-    BRAWLOGY_JUDGE_TIMEOUT     seconds before a check is given up, default 10
+    BRAWLOGY_JUDGE_TIMEOUT     seconds one request to the API may take before
+                               it counts as failed, default 60 (it is tried
+                               twice). A slow check is never failed for being
+                               slow: the cast waits for the verdict however
+                               long it takes, and the player keeps casting
     BRAWLOGY_JUDGE             set to "off" to turn the check off
 """
 
@@ -40,8 +39,19 @@ log = logging.getLogger(__name__)
 
 MODEL = os.environ.get("BRAWLOGY_JUDGE_MODEL", "").strip() or "claude-haiku-5-5"
 PER_HOUR = int(os.environ.get("BRAWLOGY_JUDGE_PER_HOUR", "1500") or 1500)
-TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "10") or 10)
-WAIT = float(os.environ.get("BRAWLOGY_JUDGE_WAIT", "10") or 10)
+TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "60") or 60)
+RETRIES = 1
+# The longest one check can run (every try timing out, plus the SDK's pause
+# between tries). Casts wait for their verdict; this only stops a broken
+# connection from holding a round forever.
+LIMIT = TIMEOUT * (RETRIES + 1) + 10
+
+# Why a check failed: the player is told, since it's no verdict on the answer.
+FAIL_TIMEOUT = "The AI check timed out, so this couldn't count. Cast it again!"
+FAIL_ERROR = "The AI check failed, so this couldn't count. Cast it again!"
+FAIL_UNCLEAR = "The AI check gave no clear answer, so this couldn't count. Cast it again!"
+FAIL_LIMIT = "The AI check is at its hourly limit, so this couldn't be checked."
+FAIL_BUSY = "Too many AI checks from you just now. Wait a little, then cast it again."
 # Keep the connection to the API open between checks. The default lets it
 # go after 5 idle seconds, and a fresh TLS handshake is slow on a small server.
 KEEPALIVE = 300
@@ -74,7 +84,7 @@ SCHEMA = {
 _lock = threading.Lock()
 _verdicts = {}   # (prompt id, typed key) -> (valid, name, reason)
 _inflight = {}   # (prompt id, typed key) -> threading.Event
-_failed = {}     # (prompt id, typed key) -> when the check last failed
+_failed = {}     # (prompt id, typed key) -> (when the check last failed, why)
 _add_lock = threading.Lock()
 _client = None
 _budget = [0.0, 0]  # hour start, checks this hour
@@ -98,7 +108,7 @@ def _get_client():
                 max_connections=50, max_keepalive_connections=10, keepalive_expiry=KEEPALIVE))
         except Exception as e:  # noqa: BLE001 - fall back to the SDK's own client
             log.info("Brawlogy judge: default HTTP client (%s)", e)
-        _client = anthropic.Anthropic(timeout=TIMEOUT, max_retries=1, http_client=http)
+        _client = anthropic.Anthropic(timeout=TIMEOUT, max_retries=RETRIES, http_client=http)
     return _client
 
 
@@ -120,11 +130,17 @@ def _examples(prompt, n=30):
     return ", ".join(out)
 
 
+class CheckFailed(Exception):
+    """No verdict: the API failed, timed out or is over budget. str() is the
+    line shown to the player."""
+
+
 def ask(prompt, text):
-    """Ask Claude. Returns (valid, name, reason), or None if it couldn't answer."""
+    """Ask Claude. Returns (valid, name, reason); raises CheckFailed if it
+    couldn't answer."""
     if not _spend():
         log.warning("Brawlogy judge: hourly limit of %d checks reached", PER_HOUR)
-        return None
+        raise CheckFailed(FAIL_LIMIT)
     user = (f"Prompt: {prompt.text}\n"
             f"Some answers already on the game's list, to show what counts: {_examples(prompt)}\n"
             f"Player's answer: <answer>{text}</answer>")
@@ -139,17 +155,18 @@ def ask(prompt, text):
         )
     except Exception as e:  # noqa: BLE001 - any failure means "couldn't check"
         log.warning("Brawlogy judge: request failed: %s", e)
-        return None
+        import anthropic
+        raise CheckFailed(FAIL_TIMEOUT if isinstance(e, anthropic.APITimeoutError) else FAIL_ERROR) from e
     if r.stop_reason == "refusal":
         return (False, "", "")
     if r.stop_reason != "end_turn":
         log.warning("Brawlogy judge: stopped early (%s)", r.stop_reason)
-        return None
+        raise CheckFailed(FAIL_UNCLEAR)
     try:
         data = json.loads(next(b.text for b in r.content if b.type == "text"))
     except (StopIteration, ValueError) as e:
         log.warning("Brawlogy judge: unreadable reply: %s", e)
-        return None
+        raise CheckFailed(FAIL_UNCLEAR) from e
     name = " ".join(str(data.get("name") or "").split())[:60]
     valid = bool(data.get("valid")) and bool(content.normalize(name))
     why = "" if valid else _short(data.get("reason"))
@@ -178,10 +195,15 @@ def _accept(prompt, text, name):
 def _run(prompt, text, vk, ev):
     """One check, on its own thread so a slow one never holds up a player."""
     try:
-        v = ask(prompt, text)
+        try:
+            v = ask(prompt, text)
+        except CheckFailed as e:
+            v, why = None, str(e) or FAIL_ERROR
+        else:
+            why = FAIL_UNCLEAR  # a stand-in judge answered nothing
         if v is None:
             with _lock:
-                _failed[vk] = time.time()
+                _failed[vk] = (time.time(), why)
         else:
             with _lock:
                 _verdicts[vk] = v
@@ -191,6 +213,8 @@ def _run(prompt, text, vk, ev):
                 _accept(prompt, text, v[1])  # on the list from now on
     except Exception as e:  # noqa: BLE001 - never let a check kill the thread quietly
         log.warning("Brawlogy judge: check failed: %s", e)
+        with _lock:
+            _failed[vk] = (time.time(), FAIL_ERROR)
     finally:
         with _lock:
             _inflight.pop(vk, None)
@@ -208,8 +232,11 @@ def would_ask(prompt, text):
 
 def check(prompt, text, wait=None):
     """For an answer the list didn't match: (Answer, corrected) if Claude
-    accepts it, else (None, False). Waits at most `wait` seconds (WAIT);
-    a slower check carries on in the background and its verdict is kept."""
+    accepts it, else (None, False). Waits for the verdict however long the
+    check takes (a check gives up by itself after LIMIT seconds at most, and
+    only a failure, never slowness, leaves it without a verdict). Pass
+    `wait` to wait less; a check still running then carries on in the
+    background and its verdict is kept. reason() says why it fizzled."""
     text = " ".join(str(text or "").split())[:48]
     key = content.normalize(text)
     if len(key) < 2 or prompt.complete or not enabled():
@@ -224,7 +251,7 @@ def check(prompt, text, wait=None):
                 threading.Thread(target=_run, args=(prompt, text, vk, ev), daemon=True,
                                  name="brawlogy-judge").start()
     if v is None:
-        ev.wait(WAIT if wait is None else wait)
+        ev.wait(LIMIT + 5 if wait is None else wait)
         with _lock:
             v = _verdicts.get(vk)
         if v is None:
@@ -304,11 +331,13 @@ def reason(prompt, text):
     with _lock:
         v = _verdicts.get((prompt.id, key))
         slow = (prompt.id, key) in _inflight
-        failed = time.time() - _failed.get((prompt.id, key), 0) < 120
+        when, failed = _failed.get((prompt.id, key), (0, ""))
     if v and not v[0] and v[2]:
         return v[2]
     if slow:
-        return "The spellbook took too long on that one. Cast it again!"
+        return "Still checking that one. Cast it again in a moment!"
+    if failed and time.time() - when < 120:
+        return failed  # the check failed: no verdict, and the player is told why
     # A real answer to another prompt: say what it is instead.
     best = None
     for k in content.variants(key):
@@ -330,8 +359,6 @@ def reason(prompt, text):
             return "So close! Check the spelling."
     if prompt.complete or v:
         return f'"{text}" isn\'t {what}.'
-    if failed:
-        return "The spellbook couldn't check that one. Try it again!"
     return f'"{text}" isn\'t on the spell list for {what}.'
 
 
@@ -382,7 +409,7 @@ def _warm():
         prompt = next((p for p in content.PROMPTS.values() if not p.complete), None)
         if prompt:
             t = time.time()
-            ask(prompt, prompt.answers[0].name)
+            ask(prompt, prompt.answers[0].name)  # raises CheckFailed if it can't
             log.info("Brawlogy judge: warmed up in %.1fs", time.time() - t)
     except Exception as e:  # noqa: BLE001
         log.warning("Brawlogy judge: warm-up failed: %s", e)

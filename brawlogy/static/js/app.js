@@ -729,9 +729,10 @@
     if (round.weave) await castWeave(); // the open spell lands
     const full = () => round.filled >= SOLO_PAGES;
     if (round.checks.size && !full()) {
-      // Answers cast before time ran out still count: wait for their checks.
+      // Answers cast before time ran out still count: wait for their checks,
+      // however long they take (the server ends a broken one by itself).
       msg("so", "Time! Finishing the spellbook check...");
-      await Promise.race([Promise.all([...round.checks]), new Promise((ok) => setTimeout(ok, 8000))]);
+      await Promise.all([...round.checks]);
     }
     round.closed = true;
     chkClear();

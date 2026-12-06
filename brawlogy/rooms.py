@@ -36,11 +36,11 @@ ROUND_CHOICES = (3, 5, 7, 10)
 TIMER_CHOICES = (15, 25, 40)
 BRAWL_SECS = 15
 BRAWL_MISSED = 8  # right answers nobody said, shown after a brawl
-# A round or Brawl waits up to this long past its end for AI checks of
-# answers that were cast in time.
-# Answers cast in time still count: the round waits this long past its end
-# for their checks (each check itself may take up to judge.WAIT).
-CHECK_GRACE_MS = int((min(judge.WAIT, 7.5) + 0.5) * 1000)
+# Answers cast in time still count, however slow their AI check: a round,
+# Brawl, Council turn or Combat wave holds past its end until those checks
+# are done. A check gives up by itself after judge.LIMIT seconds, so this
+# cap is only a backstop that keeps a room from ever hanging.
+CHECK_GRACE_MS = int((judge.LIMIT + 5) * 1000)
 PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 8, "scores": 6.5}
 # Phases where answers are being cast (and may wait on an AI check).
 CASTING = ("round", "brawl", "c_cast", "fight")
@@ -765,8 +765,8 @@ class Room:
             # An answer off the list is checked by the AI judge first, outside
             # the room lock so the room never waits on it. Once accepted it is
             # on the prompt's list, and cast() below matches it like any other.
-            # While it's checked, the round can't end (for a few seconds at
-            # most) unless this cast has been scored.
+            # While it's checked, the round can't end until this cast has
+            # been scored, however long the check takes.
             prompt = self.check_prompt(p, msg)
             if prompt:
                 with self.lock:

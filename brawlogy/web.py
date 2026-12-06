@@ -172,8 +172,10 @@ def solo_check():
         return err("Slow down a little.", 429)
     text = str(b.get("text") or "")[:48]
     a, corrected = prompt.match(text)
-    if not a and not limited("solo-judge", 80, 600):
-        a, corrected = judge.check(prompt, text)
+    if not a and judge.would_ask(prompt, text) and limited("solo-judge", 80, 600):
+        return ok(valid=False, text=text, why=judge.FAIL_BUSY)
+    if not a:
+        a, corrected = judge.check(prompt, text)  # waits for the verdict, however long
     if not a:
         return ok(valid=False, text=text, why=judge.reason(prompt, text))
     t, _pts, _share = rarity.spell(prompt, a)
