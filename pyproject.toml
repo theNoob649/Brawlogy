@@ -1,0 +1,37 @@
+# Lets other projects install Brawlogy with pip, e.g. Game Galaxy:
+#   brawlogy @ git+https://github.com/theNoob649/Brawlogy@<commit>
+# The standalone site still deploys from requirements.txt (see README.md).
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brawlogy"
+version = "1.0.0"
+description = "Rarity-scored spellcasting trivia, as a Flask package."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.0",
+    "simple-websocket>=1.0",
+    "segno>=1.6",
+    "SQLAlchemy>=2.0",
+    "psycopg[binary]>=3.1",
+    "anthropic>=1.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/theNoob649/Brawlogy"
+
+[tool.setuptools]
+packages = ["brawlogy"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+brawlogy = [
+    "README.md",
+    "requirements.txt",
+    "packs/*.txt",
+    "static/**/*",
+    "templates/**/*",
+]

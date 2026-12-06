@@ -52,4 +52,6 @@ Rooms live in memory, so the app must run as **one** worker process. `gunicorn.c
 
 ## Game Galaxy
 
-Brawlogy is also a game on Game Galaxy (`/fun/brawlogy`). Game Galaxy keeps a copy of the `brawlogy/` folder, mounted with `brawlogy.init_app(app, url_prefix="/brawlogy", embed="gg", ...)`. This repo is the source of truth: after changing Brawlogy here, run `python tools/sync_brawlogy.py` in the Game Galaxy repo to copy the changes over.
+Brawlogy is also a game on Game Galaxy (`/fun/brawlogy`). Game Galaxy installs this repo as a pip package, pinned to a commit in its `requirements.txt`, and mounts it with `brawlogy.init_app(app, url_prefix="/brawlogy", embed="gg", ...)`. `pyproject.toml` is what makes that work, so keep new package files (packs, static, templates) covered by its `package-data`.
+
+To ship a Brawlogy change to Game Galaxy: push it here, then run `python tools/bump_brawlogy.py` in the Game Galaxy repo to pin the new commit. While working on both locally, `pip install -e ../Brawlogy` from Game Galaxy runs this folder directly.

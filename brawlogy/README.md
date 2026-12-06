@@ -2,7 +2,7 @@
 
 Rarity-scored spellcasting trivia. Every answer is a spell; the rarer the answer, the stronger the spell. Solo (7 rounds of Cast or Recast) or multiplayer rooms of 2 to 20 with Brawls.
 
-**Source of truth:** https://github.com/theNoob649/Brawlogy. Game Galaxy carries a synced copy of this folder (`python tools/sync_brawlogy.py` in the Game Galaxy repo), so make changes in the Brawlogy repo and sync them over.
+**Source of truth:** https://github.com/theNoob649/Brawlogy. Game Galaxy installs this package with pip, pinned to a commit of that repo (see the Game Galaxy section of the top-level README.md).
 
 The same package runs in two places:
 
