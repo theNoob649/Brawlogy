@@ -10,6 +10,7 @@ import io
 import json
 import logging
 import os
+import queue
 import random
 import secrets
 import socket
@@ -356,6 +357,14 @@ def ws():
         p.seen = time.time()
         room.bump()
     last_v, last_phase, last_send = -1, None, 0.0
+    later = queue.SimpleQueue()  # replies from casts waiting on the AI check
+
+    def checked(m):
+        try:
+            later.put(room.handle(p, m))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Brawlogy cast error: %s", e)
+
     try:
         while True:
             raw = sock.receive(timeout=0.1)
@@ -364,12 +373,19 @@ def ws():
                     msg = json.loads(raw)
                 except ValueError:
                     msg = None
-                if isinstance(msg, dict):
+                if isinstance(msg, dict) and room.check_prompt(p, msg):
+                    # Don't hold up this player's other casts while it's checked.
+                    threading.Thread(target=checked, args=(msg,), daemon=True, name="brawlogy-cast").start()
+                elif isinstance(msg, dict):
                     reply = room.handle(p, msg)
                     if reply:
                         sock.send(json.dumps(reply))
                     if reply and reply.get("t") == "left":
                         break
+            while not later.empty():
+                reply = later.get()
+                if reply:
+                    sock.send(json.dumps(reply))
             room.tick()
             if room.closed or p.id not in room.players:
                 sock.send(json.dumps({"t": "kicked" if not room.closed else "gone"}))

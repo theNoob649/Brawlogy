@@ -57,7 +57,8 @@ The lists can't hold every right answer, so an answer that matches nothing is se
 - Off unless `ANTHROPIC_API_KEY` is set (or when `BRAWLOGY_JUDGE=off`). Without it, unlisted answers are simply wrong, as before.
 - Not used on prompts marked `= complete` (countries, US states, Pokemon starters, and so on), or for answers shorter than 2 characters.
 - Limits: `BRAWLOGY_JUDGE_PER_HOUR` checks per hour for the whole server (default 1500), 80 per 10 minutes per player in solo, and none for a player spamming casts in a room. Past a limit an unlisted answer is just wrong.
-- Optional: `BRAWLOGY_JUDGE_MODEL` (default `claude-haiku-5-5`), `BRAWLOGY_JUDGE_TIMEOUT` seconds (default 8).
+- Speed: one check runs at start-up to warm everything (on a small server the first check can otherwise take many seconds). A player waits at most `BRAWLOGY_JUDGE_WAIT` seconds (default 4); a slower check finishes in the background and is ready the next time that answer is cast. Checks never block typing: in solo, spells that come back during another spell's Cast/Recast choice wait their turn, and in rooms each player's other casts go through while one is checked. An answer cast before time runs out still counts: the round waits a few seconds for its check.
+- Optional: `BRAWLOGY_JUDGE_MODEL` (default `claude-haiku-5-5`), `BRAWLOGY_JUDGE_TIMEOUT` seconds before a check is given up (default 10).
 
 ## Prompt rotation
 

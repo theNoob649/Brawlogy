@@ -431,7 +431,7 @@
     const round = cur = {
       token: r.token, prompt: r.prompt, pack: r.pack, spells: [], cards: [], keys: new Set(), mana: solo.mana,
       endsAt: 0, started: false, ended: false, weave: null, pending: null, trades: [], recasts: 0, ups: 0, downs: 0, flat: 0,
-      busy: 0, lastSec: null,
+      checks: new Set(), queue: [], closed: false, lastSec: null,
     };
     const scr = $("#s-solo");
     scr.style.setProperty("--pack", r.pack.color);
@@ -538,19 +538,21 @@
   $("#so-form").addEventListener("submit", (e) => { e.preventDefault(); soloSubmit(); });
   async function soloSubmit() {
     const round = cur;
-    if (!round || !round.started || round.ended || round.weave || round.busy) return;
+    if (!round || !round.started || round.ended || round.weave) return;
     const inp = $("#so-input");
     const text = inp.value.trim();
     if (!text) return;
     inp.value = "";
     if (/^jinxed$/i.test(text)) unlock("secret");
-    round.busy++;
-    // Unlisted answers go to the AI check, which takes a second or two.
-    const slow = setTimeout(() => msg("so", `Checking "${text}" in the spellbook...`, ""), 350);
-    const r = await Net.api(BASE, "/api/solo/check", { token: round.token, text });
+    // Unlisted answers go to the AI check, which can take a few seconds.
+    // The player keeps casting meanwhile; the result lands when it's ready.
+    const slow = setTimeout(() => { if (!round.weave && !round.ended) msg("so", `Checking "${text}" in the spellbook...`, ""); }, 350);
+    const job = Net.api(BASE, "/api/solo/check", { token: round.token, text });
+    round.checks.add(job);
+    const r = await job;
+    round.checks.delete(job);
     clearTimeout(slow);
-    round.busy--;
-    if (round !== cur || round.ended) return;
+    if (round !== cur || round.closed) return;
     if (!r.ok) { msg("so", r.error || "Something went wrong.", "bad"); return; }
     if (!r.valid) {
       fizzle("so", text, r.why);
@@ -561,7 +563,9 @@
     }
     if (round.keys.has(r.key)) { msg("so", `You already used ${r.name} this round.`, "bad"); Sfx.play("already"); return; }
     round.keys.add(r.key);
-    openWeave(r);
+    // One weave at a time: a spell that comes back during another waits its turn.
+    if (round.weave || round.ended) round.queue.push(r);
+    else openWeave(r);
   }
 
   const AURA = [
@@ -592,6 +596,7 @@
   }
   function reenable() {
     if (!cur || cur.ended || screen !== "s-solo") return;
+    if (cur.queue.length) { openWeave(cur.queue.shift()); return; }
     const inp = $("#so-input");
     inp.disabled = false;
     inp.focus({ preventScroll: true });
@@ -690,10 +695,17 @@
     if (!round || round.ended) return;
     round.ended = true;
     $("#so-input").disabled = true;
-    if (round.weave) {
-      round.ended = false; // let the timed-out spell land
+    if (round.weave) await castWeave(); // the open spell lands
+    if (round.checks.size) {
+      // Answers cast before time ran out still count: wait for their checks.
+      msg("so", "Time! Finishing the spellbook check...");
+      await Promise.race([Promise.all([...round.checks]), new Promise((ok) => setTimeout(ok, 6000))]);
+    }
+    round.closed = true;
+    while (round.queue.length) {
+      const r = round.queue.shift();
+      round.weave = { key: r.key, name: r.name };
       await castWeave();
-      round.ended = true;
     }
     if (round.pending) {
       // Recast, then ran out of time: the mana bought nothing.
@@ -962,6 +974,7 @@
     } else if (m.reason === "not-accepted") fizzle(px, m.text || "That", m.why);
     else if (m.reason === "already") { msg(px, `You already cast ${m.name}.`, "bad"); Sfx.play("already"); }
     else if (m.reason === "slow down") msg(px, "Whoa, slow down a little!", "bad");
+    else if (m.reason === "closed") msg(px, "Too late: time ran out.", "bad");
   }
 
   function onState(s) {

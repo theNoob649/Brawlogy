@@ -16,6 +16,7 @@ MAX_BRAWLS happen per round (biggest pots first); any other shared spells
 score normally.
 """
 
+import logging
 import random
 import secrets
 import threading
@@ -23,6 +24,8 @@ import time
 from collections import deque
 
 from . import content, judge, moderation, rarity
+
+log = logging.getLogger(__name__)
 
 CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"  # no vowels: codes can't spell words
 MAX_PLAYERS = 20
@@ -32,6 +35,9 @@ AVATARS = 24
 ROUND_CHOICES = (3, 5, 7, 10)
 TIMER_CHOICES = (15, 25, 40)
 BRAWL_SECS = 15
+# A round or Brawl waits up to this long past its end for AI checks of
+# answers that were cast in time.
+CHECK_GRACE_MS = int((judge.WAIT + 0.5) * 1000)
 PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 4.5, "scores": 6.5}
 TITLES = ["Archmage", "Mage", "Apprentice"]
 
@@ -76,6 +82,7 @@ class Room:
         self.votes = {}  # pid -> pack key the player wants ("random" allowed)
         self.phase = "lobby"
         self.ends = 0
+        self.checking = 0         # AI checks running for answers cast before the deadline
         self.round = 0
         self.prompt = None
         self.used = []            # prompts played in this room, oldest first (kept across games)
@@ -198,6 +205,8 @@ class Room:
                 for pid in gone:
                     self.remove(pid)
             if self.ends and now_ms() >= self.ends:
+                if self.checking and self.phase in ("round", "brawl") and now_ms() < self.ends + CHECK_GRACE_MS:
+                    return  # answers cast in time are still being checked
                 self.advance()
 
     def advance(self):
@@ -364,10 +373,14 @@ class Room:
         self.set_phase("lobby")
 
     # ---------------- player actions ----------------
-    def cast(self, p, text):
+    def cast(self, p, text, at=None):
+        """`at`: when the cast arrived (ms); one that came after the deadline
+        doesn't count, even while the round waits on other players' checks."""
         text = str(text or "").strip()[:48]
         if not text:
             return {"ok": False, "reason": "empty"}
+        if at and self.ends and at > self.ends and self.phase in ("round", "brawl"):
+            return {"ok": False, "reason": "closed", "brawl": self.phase == "brawl"}
         t = time.time()
         if len(p.cast_times) >= 10 and t - p.cast_times[0] < 2:
             return {"ok": False, "reason": "slow down"}
@@ -400,25 +413,53 @@ class Room:
             return {"ok": True, "name": a.name, "corrected": corrected, "brawl": True}
         return {"ok": False, "reason": "closed"}
 
+    def check_prompt(self, p, msg):
+        """The prompt a cast must be checked against by the AI judge before
+        it can be scored, or None (not a cast, on the list, or already
+        judged). Callers can run such casts off their own thread."""
+        if not isinstance(msg, dict) or msg.get("t") != "cast":
+            return None
+        text = str(msg.get("text") or "").strip()[:48]
+        b = self.brawl
+        prompt = (self.prompt if self.phase == "round"
+                  else b["prompt"] if self.phase == "brawl" and b and p.id in b["duelists"] else None)
+        spam = len(p.cast_times) >= 10 and time.time() - p.cast_times[0] < 2
+        if not prompt or not text or spam or prompt.match(text)[0] or not judge.would_ask(prompt, text):
+            return None
+        return prompt
+
     def handle(self, p, msg):
         """Apply one client message. Returns a reply dict or None."""
         t = msg.get("t")
+        at = now_ms()
         if t == "cast":
             # An answer off the list is checked by the AI judge first, outside
             # the room lock so the room never waits on it. Once accepted it is
             # on the prompt's list, and cast() below matches it like any other.
-            text = str(msg.get("text") or "").strip()[:48]
-            b = self.brawl
-            prompt = (self.prompt if self.phase == "round"
-                      else b["prompt"] if self.phase == "brawl" and b and p.id in b["duelists"] else None)
-            spam = len(p.cast_times) >= 10 and time.time() - p.cast_times[0] < 2
-            if prompt and text and not spam and not prompt.match(text)[0]:
-                judge.check(prompt, text)
+            # While it's checked, the round can't end (for a few seconds at
+            # most) unless this cast has been scored.
+            prompt = self.check_prompt(p, msg)
+            if prompt:
+                with self.lock:
+                    counted = bool(self.phase in ("round", "brawl") and self.ends and at < self.ends)
+                    self.checking += counted
+                try:
+                    judge.check(prompt, str(msg.get("text") or "").strip()[:48])
+                except Exception as e:  # noqa: BLE001 - score it as unchecked
+                    log.warning("Brawlogy judge error: %s", e)
+                with self.lock:
+                    try:
+                        self.tick()
+                        r = self.cast(p, msg.get("text"), at)
+                    finally:
+                        self.checking -= counted
+                    r.update(t="cast", id=msg.get("id"))
+                    return r
         with self.lock:
             self.tick()
             is_host = p.id == self.host
             if t == "cast":
-                r = self.cast(p, msg.get("text"))
+                r = self.cast(p, msg.get("text"), at)
                 r.update(t="cast", id=msg.get("id"))
                 return r
             if t == "vote" and self.phase == "lobby":

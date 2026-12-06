@@ -18,7 +18,10 @@ Settings (environment):
     ANTHROPIC_API_KEY          turns the check on
     BRAWLOGY_JUDGE_MODEL       default claude-haiku-5-5
     BRAWLOGY_JUDGE_PER_HOUR    most checks per hour, default 1500
-    BRAWLOGY_JUDGE_TIMEOUT     seconds per check, default 8
+    BRAWLOGY_JUDGE_WAIT        seconds a player waits for a check, default 4;
+                               a slower check finishes in the background and
+                               is ready the next time that answer is cast
+    BRAWLOGY_JUDGE_TIMEOUT     seconds before a check is given up, default 10
     BRAWLOGY_JUDGE             set to "off" to turn the check off
 """
 
@@ -34,7 +37,8 @@ log = logging.getLogger(__name__)
 
 MODEL = os.environ.get("BRAWLOGY_JUDGE_MODEL", "").strip() or "claude-haiku-5-5"
 PER_HOUR = int(os.environ.get("BRAWLOGY_JUDGE_PER_HOUR", "1500") or 1500)
-TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "8") or 8)
+TIMEOUT = float(os.environ.get("BRAWLOGY_JUDGE_TIMEOUT", "10") or 10)
+WAIT = float(os.environ.get("BRAWLOGY_JUDGE_WAIT", "4") or 4)
 
 # An answer the list didn't have starts as rare (the middle of tier line 5);
 # real counts take over as people play.
@@ -64,6 +68,8 @@ SCHEMA = {
 _lock = threading.Lock()
 _verdicts = {}   # (prompt id, typed key) -> (valid, name, reason)
 _inflight = {}   # (prompt id, typed key) -> threading.Event
+_failed = {}     # (prompt id, typed key) -> when the check last failed
+_add_lock = threading.Lock()
 _client = None
 _budget = [0.0, 0]  # hour start, checks this hour
 _table = None
@@ -147,53 +153,69 @@ def _short(text, n=100):
 
 def _accept(prompt, text, name):
     """The Answer for an accepted verdict, adding it to the prompt if new."""
-    existing = prompt.lookup(content.normalize(name)) or prompt.lookup(content.normalize(text))
-    if existing:
-        return existing
-    a = content.Answer([name, text], SEED, SEED_LINE)
-    prompt.add_live(a)
-    return prompt.by_key.get(a.key) or prompt.lookup(a.key)
+    with _add_lock:
+        existing = prompt.lookup(content.normalize(name)) or prompt.lookup(content.normalize(text))
+        if existing:
+            return existing
+        a = content.Answer([name, text], SEED, SEED_LINE)
+        prompt.add_live(a)
+        return prompt.by_key.get(a.key) or prompt.lookup(a.key)
 
 
-def check(prompt, text):
+def _run(prompt, text, vk, ev):
+    """One check, on its own thread so a slow one never holds up a player."""
+    try:
+        v = ask(prompt, text)
+        if v is None:
+            with _lock:
+                _failed[vk] = time.time()
+        else:
+            with _lock:
+                _verdicts[vk] = v
+                _failed.pop(vk, None)
+            _save(vk[0], vk[1], v)
+            if v[0]:
+                _accept(prompt, text, v[1])  # on the list from now on
+    except Exception as e:  # noqa: BLE001 - never let a check kill the thread quietly
+        log.warning("Brawlogy judge: check failed: %s", e)
+    finally:
+        with _lock:
+            _inflight.pop(vk, None)
+        ev.set()
+
+
+def would_ask(prompt, text):
+    """Whether check() would have to wait on Claude for this answer."""
+    key = content.normalize(" ".join(str(text or "").split())[:48])
+    if len(key) < 2 or prompt.complete or not enabled():
+        return False
+    with _lock:
+        return (prompt.id, key) not in _verdicts
+
+
+def check(prompt, text, wait=None):
     """For an answer the list didn't match: (Answer, corrected) if Claude
-    accepts it, else (None, False). Blocks while Claude is asked (~1s)."""
+    accepts it, else (None, False). Waits at most `wait` seconds (WAIT);
+    a slower check carries on in the background and its verdict is kept."""
     text = " ".join(str(text or "").split())[:48]
     key = content.normalize(text)
     if len(key) < 2 or prompt.complete or not enabled():
         return None, False
     vk = (prompt.id, key)
-    while True:
-        with _lock:
-            v = _verdicts.get(vk)
-            if v is not None:
-                break
+    with _lock:
+        v = _verdicts.get(vk)
+        if v is None:
             ev = _inflight.get(vk)
             if ev is None:
                 ev = _inflight[vk] = threading.Event()
-                mine = True
-            else:
-                mine = False
-        if not mine:
-            ev.wait(TIMEOUT + 2)
-            with _lock:
-                v = _verdicts.get(vk)
-            if v is None:
-                return None, False
-            break
-        try:
-            v = ask(prompt, text)
-            if v is not None:
-                with _lock:
-                    _verdicts[vk] = v
-                _save(prompt.id, key, v)
-        finally:
-            with _lock:
-                _inflight.pop(vk, None)
-            ev.set()
+                threading.Thread(target=_run, args=(prompt, text, vk, ev), daemon=True,
+                                 name="brawlogy-judge").start()
+    if v is None:
+        ev.wait(WAIT if wait is None else wait)
+        with _lock:
+            v = _verdicts.get(vk)
         if v is None:
             return None, False
-        break
     valid, name = v[0], v[1]
     if not valid:
         return None, False
@@ -219,8 +241,12 @@ def reason(prompt, text):
     what = _what(prompt)
     with _lock:
         v = _verdicts.get((prompt.id, key))
+        slow = (prompt.id, key) in _inflight
+        failed = time.time() - _failed.get((prompt.id, key), 0) < 120
     if v and not v[0] and v[2]:
         return v[2]
+    if slow:
+        return "The spellbook is still checking that one. Cast it again in a moment!"
     # A real answer to another prompt: say what it is instead.
     best = None
     for k in content.variants(key):
@@ -242,6 +268,8 @@ def reason(prompt, text):
             return "So close! Check the spelling."
     if prompt.complete or v:
         return f'"{text}" isn\'t {what}.'
+    if failed:
+        return "The spellbook couldn't check that one. Try it again!"
     return f'"{text}" isn\'t on the spell list for {what}.'
 
 
@@ -280,6 +308,22 @@ def init():
     except Exception as e:  # pragma: no cover - depends on the host
         log.warning("Brawlogy judge: verdicts won't be saved (%s)", e)
         _table = None
+    if enabled():
+        threading.Thread(target=_warm, daemon=True, name="brawlogy-judge-warm").start()
+
+
+def _warm():
+    """Load the SDK, open the connection and run one check at start-up, so the
+    first player's check isn't the slow one (that can take many seconds on a
+    small server)."""
+    try:
+        prompt = next((p for p in content.PROMPTS.values() if not p.complete), None)
+        if prompt:
+            t = time.time()
+            ask(prompt, prompt.answers[0].name)
+            log.info("Brawlogy judge: warmed up in %.1fs", time.time() - t)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Brawlogy judge: warm-up failed: %s", e)
 
 
 def _save(pid, key, verdict):
