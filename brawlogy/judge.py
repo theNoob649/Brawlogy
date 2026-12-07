@@ -161,7 +161,7 @@ def _note(t, outcome):
     with _lock:
         _recent.append((time.time(), round(secs, 2), outcome))
         del _recent[:-50]
-    if outcome != "ok" or secs > 5:
+    if outcome not in ("ok", "lookup") or secs > 8:
         log.warning("Brawlogy judge: check took %.1fs (%s)", secs, outcome)
 
 
@@ -174,7 +174,7 @@ def status():
     return {
         "enabled": enabled(), "model": MODEL, "ipv4": IPV4, "timeout": TIMEOUT, "tries": RETRIES + 1,
         "limit": LIMIT, "checks": len(recent),
-        "failed": sum(1 for r in recent if r[2] != "ok"),
+        "failed": sum(1 for r in recent if r[2] not in ("ok", "lookup")),
         "median": times[len(times) // 2] if times else None, "slowest": times[-1] if times else None,
         "last": [{"ago": round(time.time() - w), "secs": s, "outcome": o} for w, s, o in recent[-10:]],
         "running": _running(),
