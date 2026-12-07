@@ -22,7 +22,7 @@ GAME_GALAXY_URL = os.environ.get("GAME_GALAXY_URL", "https://gamegalaxy-3wrl.onr
 
 def create_app():
     app = Flask(__name__, static_folder=None)
-    app.secret_key = os.environ.get("BRAWLOGY_SECRET") or os.environ.get("SECRET_KEY") or os.urandom(32)
+    app.secret_key = web.stable_secret() or os.urandom(32)
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     web.init_app(app, url_prefix="", embed=None, join_path="/join/{code}")
 

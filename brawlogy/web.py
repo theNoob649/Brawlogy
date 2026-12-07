@@ -6,6 +6,8 @@ through Game Galaxy's game bridge) and by the standalone site at / (see
 site.py).
 """
 
+import hashlib
+import hmac
 import io
 import json
 import logging
@@ -43,11 +45,25 @@ def asset_version():
     return str(newest)
 
 
+def stable_secret():
+    """A signing key that stays the same across restarts and deploys, so a
+    round started just before one isn't "expired" just after it. Set
+    BRAWLOGY_SECRET; without it the key is derived from the AI key, which
+    every instance of the server shares. None if neither is set."""
+    env = os.environ.get("BRAWLOGY_SECRET") or os.environ.get("SECRET_KEY")
+    if env:
+        return env
+    api = os.environ.get("ANTHROPIC_API_KEY")
+    if api:
+        return hmac.new(api.encode(), b"brawlogy-round-tokens", hashlib.sha256).hexdigest()
+    return None
+
+
 def init_app(app, url_prefix="", embed=None, join_path="/join/{code}"):
     """Mount Brawlogy on a Flask app."""
     app.extensions["brawlogy"] = {
         "prefix": url_prefix.rstrip("/"), "embed": embed, "join_path": join_path,
-        "secret": os.environ.get("BRAWLOGY_SECRET") or app.secret_key or secrets.token_hex(32),
+        "secret": stable_secret() or app.secret_key or secrets.token_hex(32),
         "version": asset_version(),
     }
     rarity.store.init()

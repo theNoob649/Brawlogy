@@ -52,3 +52,16 @@ def test_bad_decks_from_a_client_are_ignored():
     decks = {"animals": ["nope", 5, None], content.RANDOM_DECK: ["fake"]}
     assert content.deal("animals", decks).pack == "animals"
     assert content.deal("random", {"*": "x"}).pack in content.PACKS
+
+
+def test_round_tokens_survive_a_restart(monkeypatch):
+    """Two server processes (a restart, or old and new during a deploy) must
+    accept each other's round tokens."""
+    from brawlogy.site import create_app
+    monkeypatch.delenv("BRAWLOGY_SECRET", raising=False)
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    a, b = create_app().test_client(), create_app().test_client()
+    r = a.post("/api/solo/round", json={"pack": "animals"}).get_json()
+    out = b.post("/api/solo/check", json={"token": r["token"], "text": "zzzz"})
+    assert out.status_code != 410

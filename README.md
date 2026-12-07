@@ -44,7 +44,7 @@ Environment variables:
 
 | Variable | What it's for |
 |---|---|
-| `BRAWLOGY_SECRET` | Any long random string. Signs solo round tokens. |
+| `BRAWLOGY_SECRET` | Any long random string. Signs solo round tokens. Without it (or `SECRET_KEY`) the key is derived from `ANTHROPIC_API_KEY`, so rounds survive restarts and deploys; with neither, every restart expires open rounds. |
 | `DATABASE_URL` | A Postgres URL, so answer counts survive deploys. Without it they go to a SQLite file that Render's free tier wipes on every deploy. The game still works; rarity just falls back to the seeded values. `BRAWLOGY_DATABASE_URL` takes priority if both are set. |
 | `GAME_GALAXY_URL` | Optional. The "Also on Game Galaxy" footer link. |
 | `BRAWLOGY_WS_MAX` | Optional. Live WebSocket connections allowed (default 40). Past that, players fall back to HTTP polling. |
