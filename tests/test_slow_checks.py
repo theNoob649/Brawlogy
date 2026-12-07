@@ -4,7 +4,7 @@ reason says so."""
 import threading
 import time
 
-from conftest import fake_ask, fast_forward
+from conftest import REAL_ASK, fake_ask, fast_forward
 
 from brawlogy import content, judge
 from brawlogy import rooms as R
@@ -126,3 +126,35 @@ def test_failed_check_never_reads_as_a_near_miss(monkeypatch):
     monkeypatch.setattr(judge, "ask", failing_ask(judge.FAIL_TIMEOUT))
     assert judge.check(p, text) == (None, False)
     assert judge.reason(p, text) == judge.FAIL_TIMEOUT
+
+
+def test_lookup_reply_parsing():
+    reply = 'Found his channel. Some text {not json}.\n{"valid": true, "name": "Bionic", "reason": ""}'
+    assert judge._last_json(reply) == {"valid": True, "name": "Bionic", "reason": ""}
+    assert judge._last_json("no verdict here") is None
+
+
+def test_unsure_rejection_is_looked_up(monkeypatch):
+    # The first check doesn't know the answer ("sure": false): a web lookup
+    # gets the last word, and only it can turn the verdict around.
+    import json as _json
+    import types
+
+    def fake_create(**kw):
+        body = {"valid": False, "name": "", "reason": "No Minecraft YouTuber goes by that.", "sure": False}
+        return types.SimpleNamespace(stop_reason="end_turn",
+                                     content=[types.SimpleNamespace(type="text", text=_json.dumps(body))])
+
+    client = types.SimpleNamespace(messages=types.SimpleNamespace(create=fake_create))
+    monkeypatch.setattr(judge, "_get_client", lambda: client)
+    monkeypatch.setattr(judge, "ask", REAL_ASK)
+    p = next(x for x in content.PROMPTS.values() if x.text == "Name a Minecraft YouTuber")
+    monkeypatch.setattr(judge, "lookup", lambda prompt, text: (True, "Newcreator", ""))
+    assert judge.ask(p, "newcreator") == (True, "Newcreator", "")
+    monkeypatch.setattr(judge, "lookup", lambda prompt, text: None)
+    assert judge.ask(p, "newcreator") == (False, "", "No Minecraft YouTuber goes by that.")
+
+
+def test_bionic_is_on_the_list():
+    p = next(x for x in content.PROMPTS.values() if x.text == "Name a Minecraft YouTuber")
+    assert p.match("Bionic")[0]

@@ -45,6 +45,7 @@ def fake_ask(prompt, text):
 
 
 judge.enabled = lambda: True
+REAL_ASK = judge.ask  # the real one, for tests that fake the API client instead
 judge.ask = fake_ask
 
 from brawlogy.site import create_app  # noqa: E402  (after the judge is faked)

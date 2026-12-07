@@ -74,6 +74,7 @@ A room setting (`mode: "combat"`, 2+ mages, no Brawls). One big brawl: everyone 
 
 The lists can't hold every right answer, so an answer that matches nothing is sent to Claude (`claude-haiku-5-5`, low effort, structured output) to judge whether it fits the prompt. An accepted answer joins the prompt's list at tier line 5 (rare) and is scored like any other; once players start giving it, real counts take over. Every verdict, yes or no, is cached in memory and in the `bl_judged` table, so each answer is judged once per prompt.
 
+- Lookups: the check also says whether it is sure. When it might be a real answer it just doesn't know (a YouTuber, a channel, a new song), it isn't rejected on that alone: a second call with web search (`web_search_20250305`, at most 2 searches, a few seconds) looks it up and has the last word. Saved rejections made before lookups existed (`v` below 2 in `bl_judged`) are judged again.
 - When an answer fizzles, the player gets one short line on why: the AI's own reason ("Breaking Bad is a drama, not a sitcom."), or, without it, one worked out from the lists ("Texas is a US state, but not a country.", "So close! Check the spelling."). Only the player who cast it sees it.
 - Off unless `ANTHROPIC_API_KEY` is set (or when `BRAWLOGY_JUDGE=off`). Without it, unlisted answers are simply wrong, as before.
 - Not used on prompts marked `= complete` (countries, US states, Pokemon starters, and so on), or for answers shorter than 2 characters.
