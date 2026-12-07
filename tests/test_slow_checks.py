@@ -158,3 +158,21 @@ def test_unsure_rejection_is_looked_up(monkeypatch):
 def test_bionic_is_on_the_list():
     p = next(x for x in content.PROMPTS.values() if x.text == "Name a Minecraft YouTuber")
     assert p.match("Bionic")[0]
+
+
+def test_solo_cast_survives_a_restart(base_url):
+    # An answer the AI check accepted lives in the server's memory. After a
+    # restart it is gone, so casting it must check it again, not lose it.
+    import json
+    import urllib.request
+
+    def post(path, body):
+        r = urllib.request.Request(base_url + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(r) as f:
+            return json.load(f)
+
+    token = post("/api/solo/round", {"pack": "animals"})["token"]
+    r = post("/api/solo/cast", {"token": token, "key": "restartedwyvern", "name": "ok Restarted Wyvern"})
+    assert r["spells"][0]["name"] == "Restarted Wyvern"
+    r = post("/api/solo/cast", {"token": token, "key": "nothinglikethis", "name": "Nothing Like This"})
+    assert r["spells"] == [None]

@@ -213,9 +213,16 @@ def solo_cast():
     if not prompt:
         return err("This round has expired.", 410)
     keys = b.get("keys") if isinstance(b.get("keys"), list) else [b.get("key")]
+    names = b.get("names") if isinstance(b.get("names"), list) else [b.get("name")]
     out = []
-    for k in keys[:4]:
+    for i, k in enumerate(keys[:4]):
         a = prompt.by_key.get(k)
+        name = str(names[i] or "")[:48] if i < len(names) else ""
+        if not a and name:
+            # An answer the AI check accepted lives in this server's memory
+            # (and the database, if it lasts). After a restart or deploy it
+            # can be gone: match or check it again rather than lose it.
+            a = prompt.match(name)[0] or judge.check(prompt, name)[0]
         if not a:
             out.append(None)
             continue

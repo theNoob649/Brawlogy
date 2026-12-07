@@ -637,7 +637,7 @@
     round.weave = null;
     $("#so-weave").hidden = true;
     round.filled += 1; // the page is taken now, so nothing else can claim it meanwhile
-    const job = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key });
+    const job = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key, name: w.name });
     round.casting.add(job);
     const r = await job;
     round.casting.delete(job);
@@ -684,7 +684,7 @@
     flip = { at: performance.now(), color: "#9AA0B4" };
     // Show what the dispelled spell really was.
     const pend = { key: w.key, name: w.name, tier: 0 };
-    pend.ready = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key }).then((r) => {
+    pend.ready = Net.api(BASE, "/api/solo/cast", { token: round.token, key: w.key, name: w.name }).then((r) => {
       const sp = r.ok && r.spells && r.spells[0];
       pend.tier = sp ? sp.tier : 0;
       const card = { name: w.name, tier: pend.tier, points: sp ? sp.points : 0, dispelled: true };
