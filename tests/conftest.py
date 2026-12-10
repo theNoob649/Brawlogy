@@ -96,9 +96,11 @@ def open_page(browser, base_url):
             pg.wait_for_selector("#m-help", state="hidden")
         return pg
 
+    opener.expect = []  # substrings of console errors a test expects (like a refused join)
     yield opener
     for ctx in contexts:
         ctx.close()
+    errors = [e for e in errors if not any(x in e for x in opener.expect)]
     assert not errors, "browser errors:\n" + "\n".join(errors)
 
 

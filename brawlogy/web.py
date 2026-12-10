@@ -14,6 +14,7 @@ import logging
 import os
 import queue
 import random
+import re
 import secrets
 import socket
 import threading
@@ -89,24 +90,44 @@ def body():
 
 
 # ------------------------------------------------------------------
-# Rate limiting (per IP, in memory)
+# Rate limiting (per browser and per IP, in memory)
 # ------------------------------------------------------------------
+# A whole school shares one IP address, so limiting by IP alone locks out a
+# class after a few players. Each browser sends a random id (X-BL-Client,
+# made by net.js); its own limit is the tight one. The IP gets a much looser
+# cap (IP_FACTOR times as much) so rotating ids can't spam without bound.
+IP_FACTOR = int(os.environ.get("BRAWLOGY_IP_FACTOR", "25") or 25)
+_CLIENT_RE = re.compile(r"^[A-Za-z0-9]{8,40}$")
 _hits = {}
 _hits_lock = threading.Lock()
 
 
+def _client_id():
+    cid = request.headers.get("X-BL-Client", "")
+    return cid if _CLIENT_RE.match(cid) else ""
+
+
+def _over(key, limit, window, t):
+    q = _hits.setdefault(key, deque())
+    while q and t - q[0] > window:
+        q.popleft()
+    return len(q) >= limit
+
+
 def limited(bucket, limit, window):
-    key = (bucket, request.remote_addr or "?")
+    ip = request.remote_addr or "?"
+    keys = [((bucket, "ip", ip), limit * IP_FACTOR)]
+    cid = _client_id()
+    # No id (old page, storage blocked): fall back to the tight limit per IP.
+    keys.append(((bucket, "c", cid), limit) if cid else ((bucket, "ip1", ip), limit))
     t = time.time()
     with _hits_lock:
-        q = _hits.setdefault(key, deque())
-        while q and t - q[0] > window:
-            q.popleft()
-        if len(q) >= limit:
-            return True
-        q.append(t)
-        if len(_hits) > 20000:
+        if len(_hits) > 50000:
             _hits.clear()
+        if any(_over(k, n, window, t) for k, n in keys):
+            return True
+        for k, _n in keys:
+            _hits[k].append(t)
     return False
 
 
@@ -127,7 +148,7 @@ def client_config(room=None, action=None):
 @bp.route("/play")
 def play():
     room = (request.args.get("room") or "").strip().upper()[:4] or None
-    action = request.args.get("create") and "create" or request.args.get("join") and "join" or None
+    action = next((a for a in ("create", "join", "public") if request.args.get(a)), None)
     return render_template("brawlogy/play.html", config=client_config(room, action), c=cfg())
 
 
@@ -275,10 +296,35 @@ def room_create():
     name, problem = R.check_name(b.get("name"))
     if problem:
         return err(problem, field="name")
-    room, p, problem = R.rooms.create(name, _avatar(b))
+    room, p, problem = R.rooms.create(name, _avatar(b), _client_id())
     if problem:
         return err(problem, 503)
     return ok(code=room.code, pid=p.id, token=p.token, name=p.name)
+
+
+@bp.post("/api/rooms/public")
+def room_public():
+    """PUBLIC ROOM: join a random public room, or host a new one if none is open."""
+    b = body()
+    if limited("room-join", 40, 600):
+        return err("Too many tries. Wait a minute and try again.", 429)
+    name, problem = R.check_name(b.get("name"))
+    if problem:
+        return err(problem, field="name")
+    cid = _client_id()
+    for _ in range(3):  # a room can fill or close between finding and joining it
+        room = R.rooms.find_public(cid)
+        if not room:
+            break
+        p, problem = room.add(name, _avatar(b), cid)
+        if p:
+            return ok(code=room.code, pid=p.id, token=p.token, name=p.name, created=False)
+    if limited("room-create", 12, 600):
+        return err("No public rooms are open right now. Try again in a minute.", 429)
+    room, p, problem = R.rooms.create_public(name, _avatar(b), cid)
+    if problem:
+        return err(problem, 503)
+    return ok(code=room.code, pid=p.id, token=p.token, name=p.name, created=True)
 
 
 @bp.get("/api/rooms/<code>")
@@ -304,7 +350,7 @@ def room_join(code):
     name, problem = R.check_name(b.get("name"))
     if problem:
         return err(problem, field="name")
-    p, problem = room.add(name, _avatar(b))
+    p, problem = room.add(name, _avatar(b), _client_id())
     if problem:
         return err(problem, 409)
     return ok(code=room.code, pid=p.id, token=p.token, name=p.name)

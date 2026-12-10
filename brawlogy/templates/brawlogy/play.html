@@ -52,6 +52,7 @@
       <button class="tablet" type="button" data-go="solo"><canvas data-icon="book" data-color="#B23CFF" width="28" height="28" aria-hidden="true"></canvas><span class="tt">SOLO</span><small>7 rounds. Cast or Recast.</small></button>
       <button class="tablet hot" type="button" data-go="create"><canvas data-icon="wands" data-color="#FF3EB5" width="28" height="28" aria-hidden="true"></canvas><span class="tt">CREATE ROOM</span><small>Play friends. Same spell? BRAWL.</small></button>
       <button class="tablet cool" type="button" data-go="join"><canvas data-icon="key" data-color="#FFD447" width="28" height="28" aria-hidden="true"></canvas><span class="tt">JOIN ROOM</span><small>Got a 4-letter code?</small></button>
+      <button class="tablet open" type="button" data-go="public"><canvas data-icon="globe" data-color="#6FCF4A" width="28" height="28" aria-hidden="true"></canvas><span class="tt">PUBLIC ROOM</span><small>Jump into a random game.</small></button>
     </div>
     <div class="record" id="record"></div>
   </section>
@@ -179,6 +180,8 @@
           <div class="set"><span class="lbl">ROUNDS</span><div class="seg" id="set-rounds"></div></div>
           <div class="set"><span class="lbl">TIMER</span><div class="seg" id="set-timer"></div></div>
           <label class="set check" id="set-brawl-row"><input type="checkbox" id="set-brawl" checked> <span>BRAWLS ON</span></label>
+          <div class="set"><span class="lbl">ROOM</span><div class="seg" id="set-public"><button type="button" data-v="0">PRIVATE</button><button type="button" data-v="1">PUBLIC</button></div></div>
+          <p class="mode-note" id="public-note"></p>
           <p class="mode-note" id="mode-note"></p>
           <p class="set-lock" id="set-lock" hidden>&#128274; Only the host can change these.</p>
         </div>
@@ -341,16 +344,22 @@
   <div class="modal" id="m-help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-box panel">
       <h2 id="help-title">HOW TO PLAY</h2>
-      <ol class="steps">
-        <li>Every answer you type is a <b>spell</b> you cast. Make them count before time runs out.</li>
-        <li>Rare spells are more powerful: <span class="t0">Cantrip</span> &rarr; <span class="t1">Minor Hex</span> &rarr; <span class="t2">Enchantment</span> &rarr; <span class="t3">Ritual</span> &rarr; <span class="t4">Archmagic</span> &rarr; <span class="t5">One in a Brawlogy</span>. Aim for the weird, specific ones!</li>
-        <li><b>Solo:</b> your grimoire has 3 pages a round, and only the spells on them score. After each spell, CAST it onto a page or spend mana to RECAST and keep the page for something rarer.</li>
-        <li><b>Multiplayer:</b> if you and another mage cast the SAME spell, you're pulled into a BRAWL: a 15-second spell duel. The winner steals all the points. The loser gets nothing.</li>
-        <li><b>Council mode</b> (3+ mages): mages take turns casting one spell, and everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is. Nobody knows it? One in a Brawlogy.</li>
-        <li><b>Combat mode</b> (2+ mages): one big brawl. Everyone starts with 100 health. Each right answer charges a spell, and you can cast any spell at or below its rarity: Cantrip is a staff smack, Minor Hex heals you, Enchantment is an arcane bolt, Ritual a dark ritual, Archmagic a meteor that splashes everyone. One in a Brawlogy takes half their health. Tap a mage to aim at them. Last mage standing wins, and every answer still scores its points.</li>
-        <li>Pick a theme pack, pick a mode, and cast smart.</li>
+      <ol class="steps help-quick">
+        <li>A prompt appears, like <b>"Name an animal"</b>. Type answers and press Enter. Each one is a <b>spell</b>.</li>
+        <li><b>Rare answers score more.</b> Everyone says "dog". Who says "pangolin"?</li>
+        <li>Play <b>solo</b>, or make a <b>room</b> with friends. Cast the same spell as someone and you <b>brawl</b>!</li>
       </ol>
       <div class="tier-table" id="tier-table"></div>
+      <details class="help-more">
+        <summary>MORE RULES</summary>
+        <ul class="steps">
+          <li><b>Solo:</b> your grimoire has 3 pages a round, and only the spells on them score. After each spell, CAST it onto a page or spend mana to RECAST and keep the page for something rarer.</li>
+          <li><b>Brawls:</b> if you and another mage cast the SAME spell, you duel for 15 seconds on a narrower prompt. The winner steals all the points.</li>
+          <li><b>Council mode</b> (3+ mages): mages take turns casting one spell, and everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is. Nobody knows it? One in a Brawlogy.</li>
+          <li><b>Combat mode</b> (2+ mages): everyone starts with 100 health. Each right answer charges a spell, and you can cast any spell at or below its rarity: Cantrip is a staff smack, Minor Hex heals you, Enchantment is an arcane bolt, Ritual a dark ritual, Archmagic a meteor that splashes everyone. One in a Brawlogy takes half their health. Tap a mage to aim at them. Last mage standing wins.</li>
+          <li><b>Public rooms:</b> PUBLIC ROOM drops you into a random open room. Hosts can switch their room between public and private in the lobby.</li>
+        </ul>
+      </details>
       <div class="center"><button class="btn primary" type="button" data-close>GOT IT</button></div>
     </div>
   </div>

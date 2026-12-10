@@ -182,7 +182,9 @@
     const m = $("#" + id);
     m.hidden = false;
     const b = $("[data-close]", m);
-    if (b) b.focus();
+    if (b) b.focus({ preventScroll: true });
+    const box = $(".modal-box", m);
+    if (box) box.scrollTop = 0;
   }
   function closeModals() { $$(".modal").forEach((m) => { m.hidden = true; }); }
   document.addEventListener("click", (e) => {
@@ -354,6 +356,7 @@
       case "solo-again": startSolo(solo ? solo.packKey : prefs.pack); break;
       case "create": openForm("create"); break;
       case "join": openForm("join"); break;
+      case "public": openForm("public"); break;
       case "resume":
         if (kind === "seat") { const s = freshSeat(); if (s) rejoin(s); } else resumeDraft();
         break;
@@ -855,9 +858,9 @@
   function openForm(mode, code) {
     formMode = mode;
     abandonSolo();
-    $("#form-title").textContent = mode === "create" ? "CREATE A ROOM" : "JOIN A ROOM";
-    $("#code-field").hidden = mode === "create";
-    $("#f-submit").textContent = mode === "create" ? "CREATE ROOM" : "JOIN";
+    $("#form-title").textContent = { create: "CREATE A ROOM", public: "PUBLIC ROOM" }[mode] || "JOIN A ROOM";
+    $("#code-field").hidden = mode !== "join";
+    $("#f-submit").textContent = { create: "CREATE ROOM", public: "FIND A ROOM" }[mode] || "JOIN";
     $("#f-code").value = code || (mode === "join" && CFG.room) || "";
     $("#f-name").value = prefs.name || "";
     $("#f-err").hidden = true;
@@ -914,12 +917,17 @@
     const body = { name, avatar: prefs.avatar };
     const seat = freshSeat();
     if (formMode === "join" && seat && seat.code === code) Object.assign(body, { pid: seat.pid, token: seat.token });
-    const r = await Net.api(BASE, formMode === "create" ? "/api/rooms" : `/api/rooms/${code}/join`, body);
+    const path = { create: "/api/rooms", public: "/api/rooms/public" }[formMode] || `/api/rooms/${code}/join`;
+    const r = await Net.api(BASE, path, body);
     btn.disabled = false;
     if (!r.ok) return formErr(r.error || "That didn't work. Try again.", r.field === "code" ? "#f-code" : r.field === "name" ? "#f-name" : null);
     prefs.name = name;
     savePrefs();
-    mp.created = formMode === "create" ? r.code : null;
+    mp.created = formMode === "create" || (formMode === "public" && r.created) ? r.code : null;
+    if (formMode === "public") {
+      if (r.created) toast("You're hosting", "No public rooms were open, so you made one. Other mages who tap PUBLIC ROOM will land here.");
+      else toast("Found a room", `You're in room ${r.code}. Have fun!`);
+    }
     Sfx.play("join");
     enterRoom({ code: r.code, pid: r.pid, token: r.token, name: r.name });
   });
@@ -1210,6 +1218,10 @@
     seg($("#set-rounds"), CFG.rounds || [3, 5, 7, 10], "rounds", "");
     seg($("#set-timer"), CFG.timers || [15, 25, 40], "timer", "s");
     $("#set-brawl").addEventListener("change", (e) => pushSettings({ brawl: e.target.checked }));
+    $("#set-public").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b) { Sfx.play("click"); send({ t: "settings", public: b.dataset.v === "1" }); }
+    });
     $("#set-mode").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (b) pushSettings({ mode: b.dataset.v });
@@ -1299,6 +1311,11 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $$("#set-rounds button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.rounds)));
     $$("#set-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.timer)));
     $("#set-brawl").checked = !!s.settings.brawl;
+    const pub = !!s.settings.public;
+    $$("#set-public button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === pub)));
+    $("#public-note").textContent = pub
+      ? "Public: anyone who taps PUBLIC ROOM can be dropped in here."
+      : "Private: only mages with the code can join.";
     const mode = MODE_NOTES[s.settings.mode] ? s.settings.mode : "classic";
     const council = mode === "council";
     $$("#set-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mode)));
@@ -2499,6 +2516,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     else openForm("join", CFG.room);
   } else if (CFG.action === "create") openForm("create");
   else if (CFG.action === "join") openForm("join");
+  else if (CFG.action === "public") openForm("public");
   requestAnimationFrame(frame);
 
   // For testing in the browser console.

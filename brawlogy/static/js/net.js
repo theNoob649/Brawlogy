@@ -154,8 +154,23 @@
   };
 
   // Plain JSON helpers for the solo API and joining rooms.
+  // A random id for this browser. The server's spam limits count per
+  // browser, so a whole school on one Wi-Fi address isn't one player.
+  function clientId() {
+    const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+    for (const store of ["localStorage", "sessionStorage"]) {
+      try {
+        let id = window[store].getItem("bl-client");
+        if (!/^[a-f0-9]{24}$/.test(id || "")) { id = make(); window[store].setItem("bl-client", id); }
+        return id;
+      } catch (_) { /* blocked: try the next store */ }
+    }
+    return (window.__blClient = window.__blClient || make());
+  }
+
   function api(base, path, body) {
-    const opts = body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const headers = { "X-BL-Client": clientId() };
+    const opts = body === undefined ? { cache: "no-store", headers } : { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) };
     return fetch(base + path, opts).then((r) => r.json().catch(() => ({ ok: false, error: "The server sent something odd. Try again." })).then((j) => {
       j.status = r.status;
       return j;

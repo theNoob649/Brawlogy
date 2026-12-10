@@ -17,7 +17,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import content, rarity, web
 
-GAME_GALAXY_URL = os.environ.get("GAME_GALAXY_URL", "https://gamegalaxy-3wrl.onrender.com/fun/brawlogy")
 
 
 def create_app():
@@ -31,7 +30,7 @@ def create_app():
         return render_template(template, c=web.cfg(), packs=packs, tiers=rarity.TIERS,
                                prompt_count=sum(len(p.prompts) + len(p.narrow) for p in packs),
                                answer_count=sum(len(q.answers) for p in packs for q in p.prompts + p.narrow),
-                               gg_url=GAME_GALAXY_URL, year=date.today().year, **kw)
+                               year=date.today().year, **kw)
 
     @app.route("/")
     def home():

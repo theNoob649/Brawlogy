@@ -46,10 +46,12 @@ Environment variables:
 |---|---|
 | `BRAWLOGY_SECRET` | Any long random string. Signs solo round tokens. Without it (or `SECRET_KEY`) the key is derived from `ANTHROPIC_API_KEY`, so rounds survive restarts and deploys; with neither, every restart expires open rounds. |
 | `DATABASE_URL` | A Postgres URL, so answer counts survive deploys. Without it they go to a SQLite file that Render's free tier wipes on every deploy. The game still works; rarity just falls back to the seeded values. `BRAWLOGY_DATABASE_URL` takes priority if both are set. |
-| `GAME_GALAXY_URL` | Optional. The "Also on Game Galaxy" footer link. |
 | `BRAWLOGY_WS_MAX` | Optional. Live WebSocket connections allowed (default 40). Past that, players fall back to HTTP polling. |
-| `GUNICORN_THREADS` | Optional. Threads in the one worker (default 64). |
+| `GUNICORN_THREADS` | Optional. Threads in the one worker (default 160; each AI answer check holds one while it waits). |
+| `BRAWLOGY_IP_FACTOR` | Optional. Spam limits count per browser; one IP address (a whole school's Wi-Fi) gets this many times a single browser's limit (default 25). |
 | `BRAWLOGY_DB_PATH` | Optional. Where the SQLite file goes when there's no database URL. |
+
+**Keeping it awake:** Render's free plan sleeps after 15 idle minutes, and the next visitor waits about 30 seconds. `.github/workflows/keep-awake.yml` pings `/healthz` every 10 minutes on weekdays from 14:00 to 23:59 UTC (US school hours), about 220 of the 750 free hours a month. Set a repository variable `BRAWLOGY_URL` if the site moves.
 
 Rooms live in memory, so the app must run as **one** worker process. `gunicorn.conf.py` does this, with threads for concurrency. A restart ends any open rooms, and players see "room closed".
 
@@ -59,6 +61,7 @@ Rooms live in memory, so the app must run as **one** worker process. `gunicorn.c
 |---|---|
 | `brawlogy/` | The game: a Flask package. `site.py` is the website, `web.py` the game blueprint, `rooms.py` multiplayer, `packs/` the theme packs. See [brawlogy/README.md](brawlogy/README.md). |
 | `gunicorn.conf.py` | One worker, many threads. |
+| `tools/load_test.py`, `tools/load_app.py` | A load test: many solo and room players against a server with a slow fake AI judge. See the top of each file. |
 | `tools/make_icons.py` | Redraws the favicon and app icons: `python tools/make_icons.py` (needs Pillow). |
 
 ## Game Galaxy

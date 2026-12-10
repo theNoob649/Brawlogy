@@ -91,8 +91,9 @@ def now_ms():
 
 
 class Player:
-    def __init__(self, name, avatar):
+    def __init__(self, name, avatar, client=""):
         self.id = secrets.token_hex(4)
+        self.client = client      # the browser's id (X-BL-Client), to keep kicked players out
         self.token = secrets.token_urlsafe(18)
         self.name = name
         self.avatar = avatar
@@ -122,7 +123,9 @@ class Room:
         self.lock = threading.RLock()
         self.players = {}
         self.host = None
-        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True, "mode": "classic"}
+        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True, "mode": "classic",
+                         "public": False}  # public: PUBLIC ROOM can drop strangers in
+        self.banned = set()       # browser ids the host kicked: they can't come back
         self.votes = {}  # pid -> pack key the player wants ("random" allowed)
         self.phase = "lobby"
         self.ends = 0
@@ -176,11 +179,13 @@ class Room:
                 return cand
         return name
 
-    def add(self, name, avatar):
+    def add(self, name, avatar, client=""):
         with self.lock:
+            if client and client in self.banned:
+                return None, "The host removed you from this room."
             if len(self.players) >= MAX_PLAYERS:
                 return None, "This room is full (20 mages)."
-            p = Player(self.unique_name(name), avatar % AVATARS)
+            p = Player(self.unique_name(name), avatar % AVATARS, client)
             self.players[p.id] = p
             if not self.host:
                 self.host = p.id
@@ -194,6 +199,8 @@ class Room:
             if not p:
                 return
             self.event("kick" if kicked else "leave", pid=pid, name=p.name)
+            if kicked and p.client:
+                self.banned.add(p.client)
             if self.host == pid:
                 self.pick_host()
             if self.votes.pop(pid, None) and self.phase == "lobby":
@@ -806,6 +813,8 @@ class Room:
                     s["timer"] = msg["timer"]
                 if isinstance(msg.get("brawl"), bool):
                     s["brawl"] = msg["brawl"]
+                if isinstance(msg.get("public"), bool):
+                    s["public"] = msg["public"]
                 if msg.get("mode") in MODES:
                     s["mode"] = msg["mode"]
                 self.bump()
@@ -945,7 +954,7 @@ class Rooms:
                     r.closed = True
                     del self.rooms[code]
 
-    def create(self, name, avatar):
+    def create(self, name, avatar, client=""):
         self.sweep()
         with self.lock:
             if len(self.rooms) >= MAX_ROOMS:
@@ -956,7 +965,27 @@ class Rooms:
                     break
             room = Room(code)
             self.rooms[code] = room
-        p, err = room.add(name, avatar)
+        p, err = room.add(name, avatar, client)
+        return room, p, err
+
+    def find_public(self, client=""):
+        """A random public room with space that this browser wasn't kicked
+        from. Rooms still in the lobby come first, then games in progress."""
+        self.sweep()
+        with self.lock:
+            open_rooms = [r for r in self.rooms.values()
+                          if not r.closed and r.settings.get("public") and len(r.players) < MAX_PLAYERS
+                          and r.online_players() and not (client and client in r.banned)]
+        for phases in (("lobby",), None):
+            cands = [r for r in open_rooms if phases is None or r.phase in phases]
+            if cands:
+                return random.choice(cands)
+        return None
+
+    def create_public(self, name, avatar, client=""):
+        room, p, err = self.create(name, avatar, client)
+        if room:
+            room.settings["public"] = True
         return room, p, err
 
     def get(self, code):
