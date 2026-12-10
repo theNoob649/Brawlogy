@@ -163,30 +163,29 @@
   <section class="screen" id="s-lobby" hidden aria-labelledby="lobby-title">
     <h2 class="sr-only" id="lobby-title">Lobby</h2>
     <div class="lobby">
-      <div class="lobby-main">
-        <div class="code-card panel hot">
-          <div class="code-k">ROOM CODE</div>
-          <div class="code-big" id="lb-code">----</div>
-          <div class="code-sub" id="lb-url"></div>
-          <img class="qr" id="lb-qr" alt="QR code to join this room" width="140" height="140" hidden>
-        </div>
-        <div class="vote-panel panel dim">
-          <div class="side-head"><span>VOTE FOR A THEME PACK</span><span id="vote-note">Most votes wins</span></div>
-          <div class="packs vote" id="lb-packs" role="radiogroup" aria-label="Vote for a theme pack"></div>
-          <p class="hint">Everyone gets one vote. Most votes wins; the host breaks ties.</p>
-        </div>
-        <div class="settings panel dim" id="lb-settings">
-          <div class="set mode"><span class="lbl">MODE</span><div class="seg" id="set-mode"><button type="button" data-v="classic">CLASSIC</button><button type="button" data-v="council">COUNCIL</button><button type="button" data-v="combat">COMBAT</button></div></div>
+      <div class="code-card panel hot neon">
+        <div class="code-k">ROOM CODE</div>
+        <div class="code-big" id="lb-code">----</div>
+        <div class="code-sub" id="lb-url"></div>
+        <img class="qr" id="lb-qr" alt="QR code to join this room" width="140" height="140" hidden>
+      </div>
+      <div class="deck panel dim neon" id="lb-settings">
+        <div class="deck-head"><span>MATCH SETTINGS</span><span class="set-lock" id="set-lock" hidden>🔒 HOST ONLY</span></div>
+        <div class="deck-grid">
+          <div class="set wide"><span class="lbl">MODE</span><div class="seg" id="set-mode"><button type="button" data-v="classic">CLASSIC</button><button type="button" data-v="council">COUNCIL</button><button type="button" data-v="combat">COMBAT</button></div></div>
           <div class="set"><span class="lbl">ROUNDS</span><div class="seg" id="set-rounds"></div></div>
           <div class="set"><span class="lbl">TIMER</span><div class="seg" id="set-timer"></div></div>
-          <label class="set check" id="set-brawl-row"><input type="checkbox" id="set-brawl" checked> <span>BRAWLS ON</span></label>
-          <div class="set"><span class="lbl">ROOM</span><div class="seg" id="set-public"><button type="button" data-v="0">PRIVATE</button><button type="button" data-v="1">PUBLIC</button></div></div>
-          <p class="mode-note" id="public-note"></p>
-          <p class="mode-note" id="mode-note"></p>
-          <p class="set-lock" id="set-lock" hidden>&#128274; Only the host can change these.</p>
+          <div class="set"><span class="lbl">ROOM</span><div class="seg" id="set-public"><button type="button" data-v="0">🔒 PRIVATE</button><button type="button" data-v="1">🌐 PUBLIC</button></div></div>
+          <label class="set" id="set-brawl-row"><span class="lbl">BRAWLS</span><span class="switch"><input type="checkbox" id="set-brawl" checked><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
         </div>
+        <div class="deck-notes"><p class="mode-note" id="mode-note"></p><p class="mode-note" id="public-note"></p></div>
       </div>
-      <div class="lobby-side panel">
+      <div class="vote-panel panel dim neon">
+        <div class="side-head"><span>VOTE FOR A THEME PACK</span><span id="vote-note">Most votes wins</span></div>
+        <div class="packs vote" id="lb-packs" role="radiogroup" aria-label="Vote for a theme pack"></div>
+        <p class="hint">Everyone gets one vote. Most votes wins; the host breaks ties.</p>
+      </div>
+      <div class="lobby-side panel neon">
         <div class="side-head"><span>MAGES</span><span id="lb-count">0 / 20</span></div>
         <ul class="mages" id="lb-players"></ul>
         <div class="lobby-actions">
