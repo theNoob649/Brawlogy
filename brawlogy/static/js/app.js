@@ -2021,7 +2021,9 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   }
   function flashBrawl() {
     const f = $("#br-flash");
-    f.textContent = mp.st && mp.st.brawl && mp.st.brawl.duelists.length > 2 ? "FREE-FOR-ALL!" : "BRAWL!";
+    const ffa = !!(mp.st && mp.st.brawl && mp.st.brawl.duelists.length > 2);
+    f.textContent = ffa ? "FREE-FOR-ALL!" : "BRAWL!";
+    f.classList.toggle("ffa", ffa);
     f.hidden = false;
     f.style.animation = "none";
     void f.offsetWidth;
