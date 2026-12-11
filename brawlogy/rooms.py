@@ -159,14 +159,17 @@ LOOKS = {
     "trim": [("gold", "Gold Trim", "#ffd447", "archmage"), ("frost", "Frost Trim", "#8fe9ff", "duelist"),
              ("ember", "Ember Trim", "#ff7a2f", "mana-master"), ("toxic", "Toxic Trim", "#7dff5a", "daily-3"),
              ("rose", "Rose Trim", "#ff3eb5", "decorated"), ("void", "Void Trim", "#8478e6", "chain"),
-             ("star", "Starlight Trim", "#ffffff", "one")],
+             ("star", "Starlight Trim", "#ffffff", "one"), ("brass", "Brass Trim", "#d9a441", "cp-atlas"),
+             ("laurel", "Laurel Trim", "#9ed36a", "cp-colosseum")],
     "orb": [("frost", "Frost Orb", "#8fe9ff", "enchanter"), ("ember", "Ember Orb", "#ff7a2f", "archmage"),
             ("toxic", "Toxic Orb", "#7dff5a", "jinxed"), ("rose", "Rose Orb", "#ff3eb5", "decorated"),
             ("gold", "Sun Orb", "#ffd447", "one"), ("void", "Void Orb", "#8478e6", "undefeated"),
-            ("star", "Star Orb", "#fff6c8", "daily-7")],
+            ("star", "Star Orb", "#fff6c8", "daily-7"), ("moss", "Moss Orb", "#a3e635", "cp-wilds"),
+            ("glitch", "Glitch Orb", "#39ff88", "cp-peaks")],
     "aura": [("spark", "Spark Aura", "#ffd447", "hall-of-fame"), ("frost", "Frost Aura", "#8fe9ff", "daily-7"),
              ("ember", "Ember Aura", "#ff7a2f", "chain"), ("void", "Void Aura", "#b98cff", "grimoire"),
-             ("prism", "Prism Aura", "#ff6ad5", "one")],
+             ("prism", "Prism Aura", "#ff6ad5", "one"), ("encore", "Encore Aura", "#ff9be0", "cp-stage"),
+             ("hollow", "Hollow Aura", "#2de2ff", "cp-spire")],
 }
 LOOK_KEYS = {slot: {k for k, *_ in items} for slot, items in LOOKS.items()}
 

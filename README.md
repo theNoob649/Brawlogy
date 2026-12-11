@@ -7,6 +7,7 @@ Rarity-scored spellcasting trivia. Every answer is a spell, and the rarer the an
 - **Solo:** 7 rounds of Cast or Recast. Only 3 spells (the grimoire's pages) score each round. After each answer you get a hint of its power; cast it onto a page, or spend mana to dispel it and keep the page for something rarer.
 - **Multiplayer rooms:** 2 to 20 mages join with a 4-letter code or a QR code. Everyone votes for the theme pack; the host sets rounds, timer and Brawls. Cast the same spell as someone else and you're both pulled into a 15-second **Brawl** on a narrower prompt. The winner steals the points.
 - **Modes:** Classic, Council (take turns; the others vote on whether they know your spell), Combat (answers charge attack spells, last mage standing wins) and Covens (Sun against Moon: share a spell with your coven and you split it, share one with the other coven and you Brawl).
+- **Campaign:** a solo story map of five regions and their guardians, with the Nullmancer waiting at the top of the Hollow Spire.
 - **Daily Spell:** three prompts a day, the same for everyone, one try, with a streak and an emoji card to share.
 - **In rooms:** a podium for the round's rarest spells (+500 to the very rarest), end-of-match awards, I'M DONE to end a round early, preset quick chat (no free text), optional Hexes for Brawl losers, custom prompts written by the host, and bots (the host can add them; a lone mage in a public room gets two).
 - **Wardrobe:** achievements unlock hats, robe trims, orbs and auras.

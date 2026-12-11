@@ -653,8 +653,94 @@
     blit(canvas, G, { glowSize: 1.9 });
   }
 
+  // ------------------------------------------------------------------
+  // Campaign bosses. The five region guardians are mages in their own
+  // colours; the Nullmancer at the top of the Hollow Spire is drawn by hand.
+  // ------------------------------------------------------------------
+  const GUARDIANS = {
+    thornback: { n: "Thornback", body: "frog", hat: "crown", hatC: "#e8c25a", robe: "#2f5a2d", skin: "#4f9a3a", hair: "#4f9a3a", hs: 2, orb: "#a3e635", acc: "#e8c25a", eyes: "#14321e" },
+    oracle: { n: "The Brass Oracle", body: "robot", hat: "top", hatC: "#3a2a14", robe: "#6b4a1f", skin: "#c9a26a", hair: "#c9a26a", hs: 2, orb: "#3ec7ff", acc: "#d9a441", eyes: "#ffd447" },
+    maestro: { n: "Maestro Phantasm", body: "ghost", hat: "top", hatC: "#1c1626", robe: "#d8c8ff", skin: "#d8c8ff", hair: "#d8c8ff", hs: 2, orb: "#ff9be0", acc: "#ff3eb5", eyes: "#2a1d38" },
+    glitchwyrm: { n: "Glitchwyrm", body: "dragon", hat: "horns", hatC: "#24123a", robe: "#1a3a5c", skin: "#2bd98a", hair: "#4dc3ff", hs: 2, orb: "#39ff88", acc: "#ff3eb5" },
+    champion: { n: "The Iron Champion", body: "human", hat: "crown", hatC: "#dfe6f2", robe: "#8a1c2a", skin: "#c98b5e", hair: "#1e1410", hs: 0, orb: "#ffd447", acc: "#ffd447", wraps: "#f3ecff" },
+  };
+  const VOID_EYES = ["#2de2ff", "#ff3eb5", "#ff4d4d"];
+  // The Nullmancer: a towering hooded void with a crown of floating shards and
+  // two detached spectral hands. `phase` (0-2) shifts its glow from cyan to
+  // pink to red; `f` is the idle frame; `cast` raises the hands.
+  function nullmancerGrid(phase, f, cast) {
+    const G = grid(44, 44);
+    const E = VOID_EYES[phase] || VOID_EYES[0];
+    const R1 = "#1c1030", R2 = "#2b1a46", R3 = "#120a1a", VOID = "#05020a";
+    const b = f % 2; // body bob
+    // robe: a tall bell that widens to the hem, tattered at the bottom
+    for (let y = 16; y < 40; y++) {
+      const half = 6 + Math.floor((y - 16) * 0.55);
+      G.px(22 - half, y + b, half * 2, 1, y % 5 === 0 ? R2 : R1);
+      G.px(22 - half, y + b, 2, 1, R2);
+      G.px(22 + half - 2, y + b, 2, 1, R3);
+    }
+    for (let x = 9; x < 35; x += 3) G.px(x, 40 + b, 2, 1 + ((x * 7 + f) % 3), R1);
+    // rune trim down the middle and along the hem
+    for (let y = 20; y < 39; y += 3) G.px(21, y + b, 2, 1, E);
+    for (let x = 10; x < 34; x += 4) G.px(x, 38 + b, 2, 1, shade(E, -0.25));
+    // shoulders, with spikes
+    G.px(11, 15 + b, 22, 4, R2);
+    G.px(9, 14 + b, 3, 2, R2); G.px(8, 13 + b, 2, 1, R2); G.px(32, 14 + b, 3, 2, R2); G.px(34, 13 + b, 2, 1, R2);
+    // hood
+    G.px(16, 4 + b, 12, 1, R1); G.px(14, 5 + b, 16, 2, R1); G.px(13, 7 + b, 18, 9, R1); G.px(12, 10 + b, 20, 6, R1);
+    G.px(14, 5 + b, 2, 9, R2); G.px(21, 2 + b, 2, 3, R1); G.px(22, 1 + b, 1, 1, R1);
+    // the void under the hood, and its eyes
+    G.px(16, 9 + b, 12, 7, VOID); G.px(17, 8 + b, 10, 1, VOID); G.px(17, 16 + b, 10, 1, VOID);
+    const blink = f === 5;
+    if (!blink) {
+      G.px(18, 11 + b, 3, 2, E); G.px(23, 11 + b, 3, 2, E);
+      G.px(18, 11 + b, 1, 1, "#ffffff"); G.px(23, 11 + b, 1, 1, "#ffffff");
+      G.glows.push([19.5, 12 + b, 3, E, 0.8], [24.5, 12 + b, 3, E, 0.8]);
+    }
+    // crown of floating shards
+    const sb = (f >> 1) % 2;
+    [[13, 1], [17, 0], [22, -1], [27, 0], [31, 1]].forEach(([x, y], i) => {
+      const yy = y + 1 + ((i + sb) % 2);
+      G.px(x, yy, 1, 3, E); G.px(x, yy, 1, 1, "#ffffff");
+    });
+    G.glows.push([22, 2, 6, E, 0.35]);
+    // spectral hands, each holding a void orb
+    const hy = cast ? 9 : 22 + ((f + 1) % 2);
+    const HAND = "#b9b0ff", HD = "#7a6fd0";
+    [[2, 1], [37, -1]].forEach(([hx]) => {
+      G.px(hx, hy, 5, 4, HAND); G.px(hx, hy + 3, 5, 1, HD);
+      G.px(hx + 1, hy - 2, 1, 2, HAND); G.px(hx + 3, hy - 2, 1, 2, HAND);
+      orb(G, hx, hy - 6, 5, E);
+    });
+    outline(G);
+    G.glows.unshift([22, 24, 16, E, 0.22]);
+    return G;
+  }
+  // A boss portrait. key: a guardian key or "nullmancer". o: {t, pose, phase}
+  function boss(canvas, key, o) {
+    o = o || {};
+    const t = o.t || 0;
+    if (key === "nullmancer") {
+      const f = Math.floor(t / 260) % 6;
+      const ck = `nm:${o.phase | 0}:${f}:${o.pose === 1 ? 1 : 0}`;
+      let G = cache.get(ck);
+      if (!G) { G = nullmancerGrid(o.phase | 0, f, o.pose === 1); cache.set(ck, G); }
+      blit(canvas, G, { glowSize: 1.9 });
+      return;
+    }
+    const P = GUARDIANS[key] || GUARDIANS.thornback;
+    const bob = Math.floor(t / 520) % 2;
+    const blink = (t % 3300) < 140;
+    const orbBob = Math.floor(t / 380) % 2;
+    const ck = `g:${key}:${o.pose | 0}:${bob}${blink ? 1 : 0}${orbBob}`;
+    let G = cache.get(ck);
+    if (!G) { G = drawMage(P, o.pose | 0, { bob, blink, orbBob, orbSize: 5 }); cache.set(ck, G); }
+    blit(canvas, G, { glowSize: 1.9 });
+  }
+
   window.Sprites = {
     COUNT: AV.length, AVATARS: AV.map((a) => a.n), TIER_COLORS, PRISM,
-    avatar, animatedAvatar, mascot, setLooks, sigil, packIcon, crown, grimoire, hourglass, brandOrb, brazier, shade,
+    avatar, animatedAvatar, mascot, setLooks, sigil, packIcon, crown, grimoire, hourglass, brandOrb, brazier, shade, boss,
   };
 })();

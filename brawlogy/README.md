@@ -71,6 +71,17 @@ A room setting (`mode: "combat"`, 2+ mages, no Brawls). One big brawl: everyone 
 - Answers are still graded: each valid answer scores its rarity points (as in Classic, but at once) as well as charging a spell. Final ranking: survivors by health, then the knocked out, last out first. The board shows each mage's points, damage dealt, KOs and health left.
 - Feed events `hit` (`sk` = spell kind, `splash`), `heal`, `ko` and `victory` drive the animations. The answer counts still go into rarity at the end of each wave.
 
+## Campaign
+
+A solo story map, all in the browser (`app.js`, "Campaign" section); the server only deals prompts and checks answers through the usual solo API, so nothing new is stored there. Progress lives in the save under `camp`: `xp` (every campaign point) and `nodes` (`"<region>:<0|1|g>"` -> `{stars, best, plays}`).
+
+- Five regions, two packs each (`REGIONS`): Whispering Wilds (Animals, Food), Sunken Atlas (Geography, Science), Starlight Stage (Movies & TV, Music), Pixel Peaks (Video Games, Minecraft), Colosseum of Legends (Sports, Classics). Then the Hollow Spire (`SPIRE`), prompts from every pack.
+- Each region: Stage I and Stage II (3 rounds of one pack, 3 mana; stars at `STAGE_STARS` points, 20% higher per region), then a guardian fight. Clearing a node opens the next; beating a guardian opens the next region; all five open the Spire.
+- Boss fights are solo rounds in waves (25 s, 3 pages). Each cast spell hits the boss (`BOSS_DMG`: 6, Minor Hex 4 and heals you 12, 14, 24, 30, One in a Brawlogy a quarter of its health). The boss attacks on a timer (`every` seconds, `dmg`); 0 health knocks you out, and surviving every wave without a kill also loses. Stars: a win, plus one at half health left, plus one at 80%.
+- The Nullmancer has three phases (at 2/3 and 1/3 health): it strikes faster, and the next waves are hexed (fog, then mirrored typing, reusing the room Hexes CSS).
+- Mage level: `xpNeed(l) = 1000 + 500 (l - 1)`. A guardian win adds a bonus of 500 per region number.
+- First guardian wins unlock achievements `cp-*`, which unlock wardrobe pieces (`rooms.LOOKS`): Moss Orb, Brass Trim, Encore Aura, Glitch Orb, Laurel Trim, and the Hollow Aura for the Nullmancer.
+
 ## AI answer check
 
 The lists can't hold every right answer, so an answer that matches nothing is sent to Claude (`claude-haiku-5-5`, low effort, structured output) to judge whether it fits the prompt. An accepted answer joins the prompt's list at tier line 5 (rare) and is scored like any other; once players start giving it, real counts take over. Every verdict, yes or no, is cached in memory and in the `bl_judged` table, so each answer is judged once per prompt.

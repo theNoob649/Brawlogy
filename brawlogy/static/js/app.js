@@ -90,7 +90,7 @@
       v: 1, spells: 0, points: 0, topTier: -1, ones: 0,
       solo: { games: 0, rounds: 0, best: 0, bestRound: 0, pure: 0, up: 0, down: 0, mana: 0, byPack: {} },
       mp: { games: 0, wins: 0, podiums: 0, brawls: 0, brawlsWon: 0, brawlsLost: 0, streak: 0, bestStreak: 0, chain: 0, hosted: 0, maxRoom: 0, awards: 0, packsWon: [] },
-      plays: {}, ach: {},
+      plays: {}, ach: {}, camp: { xp: 0, nodes: {} },
     };
   }
   function merge(base, extra) {
@@ -131,6 +131,13 @@
     { key: "daily-7", name: "Weekly Incantation", desc: "Play the Daily Spell 7 days in a row.", rule: (s) => !!s.daily && s.daily.best >= 7 },
     { key: "decorated", name: "Decorated", desc: "Win an end-of-match award in a room.", rule: (s) => s.mp.awards >= 1 },
     { key: "hall-of-fame", name: "Hall of Fame", desc: "Win 10 end-of-match awards.", rule: (s) => s.mp.awards >= 10 },
+    { key: "cp-wilds", name: "Wildwarden", desc: "Defeat Thornback in the Whispering Wilds." },
+    { key: "cp-atlas", name: "Cartomancer", desc: "Defeat the Brass Oracle in the Sunken Atlas." },
+    { key: "cp-stage", name: "Showstopper", desc: "Defeat Maestro Phantasm on the Starlight Stage." },
+    { key: "cp-peaks", name: "Bug Squasher", desc: "Defeat the Glitchwyrm in the Pixel Peaks." },
+    { key: "cp-colosseum", name: "Champion of Champions", desc: "Defeat the Iron Champion in the Colosseum of Legends." },
+    { key: "cp-spire", name: "Spellbreaker", desc: "Defeat the Nullmancer at the top of the Hollow Spire." },
+    { key: "cp-stars", name: "Starbound", desc: "Earn every star in the campaign.", rule: (s) => !!s.camp && ALL_REGIONS.every((_, i) => regionStars(i) === nodeCount(i) * 3) },
     { key: "secret", name: "Brews and Spells", desc: "Cast \"jinxed\" as a spell. A tip of the hat to the potion-makers.", secret: true },
   ];
   function unlock(key) {
@@ -207,12 +214,16 @@
   // ------------------------------------------------------------------
   // Screens + music
   // ------------------------------------------------------------------
-  const SCREENS = ["s-menu", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-council", "s-combat", "s-reveal", "s-brawl", "s-scores", "s-final"];
+  const SCREENS = ["s-menu", "s-camp", "s-camp-end", "s-solo-setup", "s-solo", "s-solo-sum", "s-solo-end", "s-form", "s-lobby", "s-mp", "s-council", "s-combat", "s-reveal", "s-brawl", "s-scores", "s-final"];
   let screen = "s-menu";
   let acted = false;
   function show(id) {
     SCREENS.forEach((s) => { const e = document.getElementById(s); if (e) e.hidden = s !== id; });
     screen = id;
+    // Boss fights dress the solo round: the boss panel, your health and its hexes.
+    const fight = (id === "s-solo" || id === "s-solo-sum") && !!(solo && solo.boss);
+    document.body.classList.toggle("bossfight", fight);
+    if (!fight && solo && solo.boss && !mp.link) delete document.body.dataset.hex;
     updateMusic();
     sceneFor(id);
     paintLeave();
@@ -228,9 +239,11 @@
   $("#btn-leave").addEventListener("click", () => {
     Sfx.play("click");
     const room = !!mp.link;
-    $("#leave-title").textContent = room ? "LEAVE THE ROOM?" : "QUIT THIS GAME?";
+    const camp = !room && !!(solo && solo.camp);
+    $("#leave-title").textContent = room ? "LEAVE THE ROOM?" : camp ? (solo.boss ? "FLEE THE FIGHT?" : "LEAVE THIS STAGE?") : "QUIT THIS GAME?";
     $("#leave-text").textContent = room
       ? "You'll give up your seat and your score. You can join again with the room code."
+      : camp ? "This attempt won't count. You can try again from the map any time."
       : "This round won't count, but finished rounds are saved. Resume from the menu any time.";
     $("#leave-yes").textContent = room ? "LEAVE ROOM" : "QUIT";
     openModal("m-leave");
@@ -239,6 +252,7 @@
     closeModals();
     Sfx.play("click");
     if (mp.link) leaveRoom();
+    else if (solo && solo.camp) { const ri = solo.camp.ri; openCamp(ri); }
     else go("menu");
   });
   // The backdrop follows the game: pack colour during rounds, a storm for
@@ -248,16 +262,19 @@
     // The room lobby is a cozy lounge; everything else happens in the arena.
     if (Scene.place) Scene.place(id === "s-lobby" ? "lounge" : "arena");
     document.body.dataset.place = id === "s-lobby" ? "lounge" : "arena";
-    Scene.mood(id === "s-brawl" || id === "s-combat" ? "storm" : id === "s-final" ? "gold" : "calm");
+    const fight = (id === "s-solo" || id === "s-solo-sum") && solo && solo.boss;
+    Scene.mood(id === "s-brawl" || id === "s-combat" || fight ? "storm" : id === "s-final" ? "gold" : "calm");
     let tint = "#B23CFF";
-    if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
+    if (fight) tint = solo.boss.key === "nullmancer" ? VOID_EYE[solo.boss.phase] : ALL_REGIONS[solo.camp.ri].color;
+    else if (id === "s-camp") tint = ALL_REGIONS[campSel].color;
+    else if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
     else if ((id === "s-mp" || id === "s-council" || id === "s-combat" || id === "s-reveal") && mp.st && mp.st.prompt) tint = mp.st.prompt.color || tint;
     else if (id === "s-brawl") tint = "#FF3EB5";
     else if (id === "s-final") tint = "#FFD447";
     Scene.tint(tint);
   }
   function updateMusic() {
-    const want = acted && prefs.music && ["s-menu", "s-solo-setup", "s-form", "s-lobby"].indexOf(screen) >= 0;
+    const want = acted && prefs.music && ["s-menu", "s-camp", "s-solo-setup", "s-form", "s-lobby"].indexOf(screen) >= 0;
     Sfx.music(want && Sfx.musicAllowed());
   }
   function firstAct() {
@@ -396,6 +413,7 @@
     watchLive();
     loadDaily();
     paintDaily();
+    paintCampCard();
     const chips = [];
     if (save.solo.best) chips.push(["BEST SOLO", fmt(save.solo.best)]);
     if (save.spells) chips.push(["SPELLS CAST", fmt(save.spells)]);
@@ -437,6 +455,7 @@
     switch (where) {
       case "menu": abandonSolo(); renderMenu(); show("s-menu"); break;
       case "solo": abandonSolo(); openSoloSetup(); break;
+      case "camp": openCamp(); break;
       case "solo-again": startSolo(solo ? solo.packKey : prefs.pack); break;
       case "daily": abandonSolo(); startDaily(); break;
       case "create": openForm("create"); break;
@@ -498,7 +517,7 @@
   let cur = null;  // the round being played
   let flip = null; // grimoire page turn: {at, color}
 
-  const runRounds = () => (solo && solo.daily ? DAILY_ROUNDS : SOLO_ROUNDS);
+  const runRounds = () => (solo && solo.camp ? (solo.boss ? solo.boss.g.waves : CAMP_ROUNDS) : solo && solo.daily ? DAILY_ROUNDS : SOLO_ROUNDS);
   function newRun(packKey) {
     return { packKey, mana: prefs.mana, round: 0, total: 0, rounds: [], used: [], best: -1, up: 0, down: 0, spent: 0, spells: 0 };
   }
@@ -530,10 +549,11 @@
     // Each pack is a shuffled deck: every prompt comes up once before any repeats.
     const r = solo.daily
       ? await Net.api(BASE, "/api/daily/round", { i: solo.round, date: solo.daily.date })
-      : await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300), decks: store.get("brawlogy:decks", {}) });
+      : await Net.api(BASE, "/api/solo/round", { pack: solo.camp ? campPack() : solo.packKey, exclude: seen.concat(solo.used).slice(-300), decks: store.get("brawlogy:decks", {}) });
     if (!r.ok) {
       if (solo.daily && r.stale) store.del("brawlogy:daily-draft");
       toast("Can't start the round", r.error || "Try again in a moment.", true);
+      if (solo.camp) { openCamp(solo.camp.ri); return; }
       renderMenu();
       show("s-menu");
       return;
@@ -550,7 +570,7 @@
     };
     const scr = $("#s-solo");
     scr.style.setProperty("--pack", r.pack.color);
-    $("#so-round").textContent = solo.daily ? `DAILY #${solo.daily.n} · ${solo.round} / ${runRounds()}` : `ROUND ${solo.round} / ${runRounds()}`;
+    $("#so-round").textContent = solo.camp ? campLabel(false) : solo.daily ? `DAILY #${solo.daily.n} · ${solo.round} / ${runRounds()}` : `ROUND ${solo.round} / ${runRounds()}`;
     $("#so-pack").textContent = r.pack.name;
     $(".prompt-text", $("#so-prompt")).textContent = r.prompt.text;
     clearCards($("#so-cards"));
@@ -563,14 +583,17 @@
     const inp = $("#so-input");
     inp.value = "";
     inp.disabled = true;
+    setupBossUi();
     show("s-solo");
-    soloReady(solo.daily ? `DAILY SPELL · ${solo.round} OF ${runRounds()}` : `ROUND ${solo.round} OF ${runRounds()}`, r.prompt.text, () => {
+    const ready = () => soloReady(solo.camp ? campLabel(true) : solo.daily ? `DAILY SPELL · ${solo.round} OF ${runRounds()}` : `ROUND ${solo.round} OF ${runRounds()}`, r.prompt.text, () => {
       if (cur !== round || screen !== "s-solo") return;
       round.started = true;
       round.endsAt = performance.now() + SOLO_SECS * 1000;
       inp.disabled = false;
       inp.focus();
     });
+    if (solo.boss && solo.round === 1) bossIntro(ready);
+    else ready();
   }
 
   function soloReady(k, p, done) {
@@ -717,6 +740,7 @@
   }
   function reenable() {
     if (!cur || cur.ended || screen !== "s-solo") return;
+    if (solo && solo.boss && solo.boss.done) return;
     if (cur.queue.length) { openWeave(cur.queue.shift()); return; }
     const inp = $("#so-input");
     inp.disabled = false;
@@ -742,6 +766,7 @@
     if (round.pending) { resolveTrade(round, round.pending, sp.tier); round.pending = null; }
     solo.total += sp.points;
     solo.best = Math.max(solo.best, sp.tier);
+    if (solo.boss && cur === round && screen === "s-solo") bossHit(sp.tier);
     if (cur === round && screen === "s-solo") {
       const d = addCard($("#so-cards"), card, $("#so-input"));
       setTimeout(() => {
@@ -823,7 +848,8 @@
     $("#so-input").disabled = true;
     if (round.weave) await castWeave(); // the open spell lands
     const full = () => round.filled >= SOLO_PAGES;
-    if (round.checks.size && !full()) {
+    const over = () => !!(solo && solo.boss && solo.boss.done);
+    if (round.checks.size && !full() && !over()) {
       // Answers cast before time ran out still count: wait for their checks,
       // however long they take (the server ends a broken one by itself).
       msg("so", "Time! Finishing the spellbook check...");
@@ -847,7 +873,7 @@
     await Promise.all(round.trades);
     $("#so-input").disabled = true;
     Sfx.play("gong");
-    msg("so", full() ? "Your grimoire is full! The round is over." : "Time! The round is over.");
+    if (!over()) msg("so", full() ? "Your grimoire is full! The round is over." : "Time! The round is over.");
     Net.api(BASE, "/api/solo/finish", { token: round.token, keys: round.spells.map((s) => s.key) });
     const pts = round.spells.reduce((a, s) => a + s.points, 0);
     solo.rounds.push({ prompt: round.prompt.text, pack: round.pack.name, points: pts, spells: round.spells.length,
@@ -864,7 +890,12 @@
     save.plays[round.pack.key] = (save.plays[round.pack.key] || 0) + 1;
     persist();
     checkAch();
-    if (solo.round < runRounds()) saveDraft();
+    if (solo.round < runRounds() && !solo.camp) saveDraft();
+    if (solo.boss && (over() || solo.round >= runRounds())) {
+      // The fight is over: straight to the result once the last blow has landed.
+      setTimeout(() => { if (cur === round) campEnd(); }, over() ? 1700 : 1100);
+      return;
+    }
     setTimeout(() => { if (cur === round) showSoloSummary(round, pts); }, 900);
   }
 
@@ -880,7 +911,7 @@
   }
 
   function showSoloSummary(round, pts) {
-    $("#sum-title").textContent = `ROUND ${solo.round} COMPLETE`;
+    $("#sum-title").textContent = solo.boss ? `WAVE ${solo.round} SURVIVED` : `ROUND ${solo.round} COMPLETE`;
     $("#sum-prompt").textContent = `"${round.prompt.text}"`;
     const list = $("#sum-list");
     list.innerHTML = "";
@@ -898,7 +929,10 @@
     const t = round.recasts
       ? `${pages} Recasts: ${round.recasts} (traded up ${round.ups}, down ${round.downs}). Mana left: ${round.mana}.`
       : `${pages} No recasts this round. Mana left: ${round.mana}.`;
-    $("#sum-trades").textContent = `${t} Total score: ${fmt(solo.total)}.`;
+    $("#sum-trades").textContent = solo.boss
+      ? `${t} ${solo.boss.g.name}: ${solo.boss.hp} of ${solo.boss.max} health left. You: ${solo.boss.you} of ${solo.boss.youMax}.`
+      : `${t} Total score: ${fmt(solo.total)}.`;
+    if (solo.boss) $("#sum-next").innerHTML = "NEXT WAVE &#9654;";
     $("#sum-next").innerHTML = solo.round < runRounds() ? "NEXT ROUND &#9654;" : "SEE RESULTS &#9654;";
     show("s-solo-sum");
     $("#sum-next").focus({ preventScroll: true });
@@ -907,6 +941,7 @@
     Sfx.play("click");
     if (!solo) return;
     if (solo.round < runRounds()) nextSoloRound();
+    else if (solo.camp) campEnd();
     else if (solo.daily) endDaily();
     else endSolo();
   });
@@ -1107,6 +1142,628 @@
         : "You're the first mage to finish today's Daily Spell!";
     } else {
       $("#end-rank").textContent = "Couldn't compare scores right now. Your result is saved.";
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Campaign: the Spellbook map. Five regions of two packs each: two stages
+  // (scored in stars), then a guardian fight. Beat all five guardians and
+  // the Hollow Spire opens, with the Nullmancer at the top.
+  // Boss fights reuse the solo round: waves of the usual 25 seconds and 3
+  // pages, where every spell you cast hits the boss and the boss hits back
+  // on a timer.
+  // ------------------------------------------------------------------
+  const CAMP_ROUNDS = 3, CAMP_MANA = 3, STAGE_STARS = [600, 1800, 4000];
+  // What each tier does to a boss (Minor Hex also heals you; One in a Brawlogy
+  // takes a quarter of the boss's health).
+  const BOSS_DMG = [6, 4, 14, 24, 30, 0], BOSS_HEAL = 12, BOSS_HIT_MS = [170, 200, 260, 520, 760, 1350];
+  const REGIONS = [
+    { key: "wilds", name: "Whispering Wilds", color: "#6FCF4A", packs: ["animals", "food"],
+      blurb: "Mossy hollows where every creature and every crumb has a name.",
+      g: { key: "thornback", name: "Thornback", title: "TOAD MONARCH OF THE WILDS", hp: 55, every: 9, dmg: 6, waves: 4, you: 100,
+        quote: "Croak all you like, little mage. The Wilds answer only to me." },
+      reward: { ach: "cp-wilds", slot: "orb", item: "moss" } },
+    { key: "atlas", name: "Sunken Atlas", color: "#3DB7FF", packs: ["geography", "science"],
+      blurb: "A drowned library of maps and formulas, still humming under the waves.",
+      g: { key: "oracle", name: "The Brass Oracle", title: "KEEPER OF THE DROWNED ATLAS", hp: 70, every: 8.5, dmg: 7, waves: 4, you: 100,
+        quote: "I have charted every answer. You will find nothing I have not foreseen." },
+      reward: { ach: "cp-atlas", slot: "trim", item: "brass" } },
+    { key: "stage", name: "Starlight Stage", color: "#FF5FD2", packs: ["movies-tv", "music"],
+      blurb: "An empty theatre where the spotlight never goes out.",
+      g: { key: "maestro", name: "Maestro Phantasm", title: "THE GHOST IN THE ORCHESTRA PIT", hp: 85, every: 8, dmg: 8, waves: 4, you: 100,
+        quote: "Encore? No. This is your final bow." },
+      reward: { ach: "cp-stage", slot: "aura", item: "encore" } },
+    { key: "peaks", name: "Pixel Peaks", color: "#39FF88", packs: ["video-games", "minecraft"],
+      blurb: "Blocky cliffs that flicker like a cartridge blown on one too many times.",
+      g: { key: "glitchwyrm", name: "Glitchwyrm", title: "THE BUG IN THE MOUNTAIN", hp: 100, every: 7.5, dmg: 9, waves: 4, you: 100,
+        quote: "ERR0R: M4GE N0T F0UND. D3L3TING..." },
+      reward: { ach: "cp-peaks", slot: "orb", item: "glitch" } },
+    { key: "colosseum", name: "Colosseum of Legends", color: "#FFB347", packs: ["sports", "classics"],
+      blurb: "Roaring stands, ancient stories and the toughest crowd in the Spellbook.",
+      g: { key: "champion", name: "The Iron Champion", title: "UNDEFEATED FOR TWELVE SEASONS", hp: 115, every: 7, dmg: 10, waves: 4, you: 100,
+        quote: "Twelve seasons undefeated. You will not be the thirteenth." },
+      reward: { ach: "cp-colosseum", slot: "trim", item: "laurel" } },
+  ];
+  const SPIRE = { key: "spire", name: "The Hollow Spire", color: "#2DE2FF", packs: ["random"],
+    blurb: "A tower of erased words. Something at the top is eating the Spellbook, one answer at a time.",
+    g: { key: "nullmancer", name: "The Nullmancer", title: "KEEPER OF THE HOLLOW SPIRE", hp: 170, waves: 6, you: 140, final: true,
+      quote: "Every word you know, I have unspoken. Let us see what you have left.",
+      phases: [
+        { every: 7.5, dmg: 8 },
+        { every: 6.5, dmg: 9, hex: "fog", name: "THE FOG RISES", sub: "From the next wave, the prompt hides in fog. It strikes faster!" },
+        { every: 5.5, dmg: 10, hex: "mirror", name: "THE MIRROR CRACKS", sub: "From the next wave, your runes run backwards. It's desperate!" },
+      ] },
+    reward: { ach: "cp-spire", slot: "aura", item: "hollow" } };
+  const ALL_REGIONS = REGIONS.concat([SPIRE]);
+  const ROMAN = ["I", "II"];
+  // Map positions in a 1000 x 300 box, left to right, the Spire last.
+  const MAP_AT = [[50, 222], [230, 112], [410, 218], [590, 106], [770, 214], [930, 104]];
+
+  function campSave() {
+    const c = save.camp || (save.camp = {});
+    if (typeof c.xp !== "number") c.xp = 0;
+    if (!c.nodes || typeof c.nodes !== "object") c.nodes = {};
+    return c;
+  }
+  const nodeId = (ri, n) => `${ALL_REGIONS[ri].key}:${n === 2 || ALL_REGIONS[ri] === SPIRE ? "g" : n}`;
+  const nodeRec = (ri, n) => campSave().nodes[nodeId(ri, n)] || null;
+  const cleared = (ri, n) => { const r = nodeRec(ri, n); return !!r && r.stars >= 1; };
+  const beaten = (ri) => cleared(ri, ALL_REGIONS[ri] === SPIRE ? 0 : 2);
+  function regionOpen(ri) {
+    if (ri === 0) return true;
+    if (ALL_REGIONS[ri] === SPIRE) return REGIONS.every((_, i) => beaten(i));
+    return beaten(ri - 1);
+  }
+  function nodeOpen(ri, n) { return regionOpen(ri) && (n === 0 || cleared(ri, n - 1)); }
+  const nodeCount = (ri) => (ALL_REGIONS[ri] === SPIRE ? 1 : 3);
+  function regionStars(ri) {
+    let s = 0;
+    for (let n = 0; n < nodeCount(ri); n++) { const r = nodeRec(ri, n); s += r ? r.stars : 0; }
+    return s;
+  }
+  const totalStars = () => ALL_REGIONS.reduce((a, _, i) => a + regionStars(i), 0);
+  const MAX_STARS = REGIONS.length * 9 + 3;
+  const stageGoals = (ri) => STAGE_STARS.map((v) => Math.round((v * (1 + 0.2 * ri)) / 50) * 50);
+  function stageStars(ri, pts) { return stageGoals(ri).filter((g) => pts >= g).length; }
+  // The furthest region you can play, which the map opens on.
+  function frontier() {
+    let ri = 0;
+    ALL_REGIONS.forEach((_, i) => { if (regionOpen(i)) ri = i; });
+    return ri;
+  }
+  // Mage level: every point scored in the campaign is XP.
+  const xpNeed = (l) => 1000 + 500 * (l - 1);
+  function lvInfo(xp) {
+    let l = 1, rest = Math.max(0, xp | 0);
+    while (rest >= xpNeed(l)) { rest -= xpNeed(l); l += 1; }
+    return { l, rest, need: xpNeed(l) };
+  }
+  function nodeName(ri, n) {
+    const R = ALL_REGIONS[ri];
+    if (R === SPIRE) return R.g.name;
+    return n === 2 ? R.g.name : `Stage ${ROMAN[n]}: ${(PACK[R.packs[n]] || {}).name || R.packs[n]}`;
+  }
+
+  // ---------------- the menu card ----------------
+  function paintCampCard() {
+    const c = campSave();
+    const lv = lvInfo(c.xp);
+    $("#mc-lv").textContent = `LV ${lv.l}`;
+    $("#mc-pips").innerHTML = ALL_REGIONS.map((R, i) =>
+      `<i class="${beaten(i) ? "on" : regionOpen(i) ? "open" : ""}${R === SPIRE ? " spire" : ""}" style="--c:${R.color}"></i>`).join("");
+    const ri = frontier(), R = ALL_REGIONS[ri];
+    let sub;
+    if (beaten(REGIONS.length)) sub = `The Spire has fallen! ${totalStars()} of ${MAX_STARS} stars. Go back for the rest.`;
+    else if (!c.xp && !Object.keys(c.nodes).length) sub = "Five regions, five guardians and a boss at the top of the Spire.";
+    else {
+      let n = 0;
+      while (n < nodeCount(ri) - 1 && cleared(ri, n)) n += 1;
+      sub = R === SPIRE ? "The Hollow Spire is open. The Nullmancer is waiting." : `Next: ${nodeName(ri, n)} in the ${R.name}.`;
+    }
+    $("#mc-sub").textContent = sub;
+    $("#menu-camp").dataset.boss = R.g.key;
+  }
+
+  // ---------------- the map ----------------
+  let campSel = 0;
+  function openCamp(ri) {
+    abandonSolo();
+    solo = null;
+    campSel = ri == null ? frontier() : ri;
+    renderCamp();
+    show("s-camp");
+  }
+  function segPath(a, b) {
+    const mx = (a[0] + b[0]) / 2;
+    return `M${a[0]} ${a[1]} C${mx} ${a[1]} ${mx} ${b[1]} ${b[0]} ${b[1]}`;
+  }
+  function renderCamp() {
+    const c = campSave();
+    const lv = lvInfo(c.xp);
+    $("#cp-lv").textContent = `MAGE LV ${lv.l}`;
+    $("#cp-xp").style.transform = `scaleX(${lv.rest / lv.need})`;
+    $("#cp-xp-t").textContent = `${fmt(lv.rest)} / ${fmt(lv.need)} XP`;
+    $("#cp-stars").innerHTML = `&#9733; <b>${totalStars()}</b> / ${MAX_STARS}`;
+    Sprites.avatar($("#cp-me"), prefs.avatar, 2, { look: myLook() });
+
+    // the trail: lit up to the furthest open region
+    const svg = $("#cp-path");
+    let paths = "";
+    for (let i = 0; i < MAP_AT.length - 1; i++) {
+      const d = segPath(MAP_AT[i], MAP_AT[i + 1]);
+      const lit = regionOpen(i + 1);
+      paths += `<path class="trail-bed" d="${d}" vector-effect="non-scaling-stroke"/>`;
+      paths += `<path class="trail${lit ? " lit" : ""}" d="${d}" style="--c:${ALL_REGIONS[i + 1].color}" vector-effect="non-scaling-stroke"/>`;
+    }
+    svg.innerHTML = paths;
+
+    const wrap = $("#cp-nodes");
+    wrap.innerHTML = "";
+    const here = frontier();
+    ALL_REGIONS.forEach((R, i) => {
+      const open = regionOpen(i), done = beaten(i);
+      const b = el("button", "cp-node" + (open ? "" : " locked") + (done ? " done" : "") + (i === here && !done ? " here" : "") + (i === campSel ? " sel" : "") + (R === SPIRE ? " spire" : ""));
+      b.type = "button";
+      b.style.left = MAP_AT[i][0] / 10 + "%";
+      b.style.top = MAP_AT[i][1] / 3 + "%";
+      b.style.setProperty("--c", R.color);
+      b.setAttribute("aria-pressed", String(i === campSel));
+      b.setAttribute("aria-label", `${R.name}${open ? "" : " (locked)"}, ${regionStars(i)} of ${nodeCount(i) * 3} stars`);
+      const disc = el("span", "cp-disc");
+      const ic = cnv(R === SPIRE ? 64 : 40, R === SPIRE ? 64 : 40);
+      if (R === SPIRE) { ic.dataset.boss = "nullmancer"; Sprites.boss(ic, "nullmancer", { t: 0 }); } else Sprites.packIcon(ic, (PACK[R.packs[0]] || {}).icon || "star", open ? R.color : "#5a4a6a");
+      disc.appendChild(ic);
+      if (!open) disc.appendChild(el("span", "cp-lock", "&#128274;"));
+      b.appendChild(disc);
+      b.appendChild(el("span", "cp-label", `<b>${esc(R.name)}</b><small>&#9733; ${regionStars(i)} / ${nodeCount(i) * 3}</small>`));
+      if (i === here && !done) {
+        const me = cnv(44, 44, "cp-me-mk");
+        me.dataset.me = "1";
+        b.appendChild(me);
+      }
+      b.addEventListener("click", () => { Sfx.play("click"); campSel = i; renderCamp(); });
+      wrap.appendChild(b);
+    });
+    renderRegion(campSel);
+    sceneFor("s-camp");
+  }
+
+  function renderRegion(ri) {
+    const R = ALL_REGIONS[ri];
+    const box = $("#cp-region");
+    box.style.setProperty("--c", R.color);
+    const open = regionOpen(ri);
+    const packs = R === SPIRE ? "Prompts from every pack" : R.packs.map((k) => esc((PACK[k] || {}).name || k)).join(" + ");
+    let html = `<div class="cr-head"><div><h3>${esc(R.name.toUpperCase())}</h3><p>${esc(R.blurb)}</p></div><span class="cr-packs">${packs}</span></div>`;
+    if (!open) {
+      const need = R === SPIRE ? "Defeat all five guardians to open the Spire." : `Defeat ${REGIONS[ri - 1].g.name} in the ${REGIONS[ri - 1].name} to open this region.`;
+      html += `<p class="cr-locked">&#128274; ${esc(need)}</p>`;
+    }
+    box.innerHTML = html;
+    const list = el("div", "cr-nodes");
+    for (let n = 0; n < nodeCount(ri); n++) {
+      const fight = n === 2 || R === SPIRE;
+      const can = nodeOpen(ri, n), rec = nodeRec(ri, n);
+      const row = el("div", "cr-node" + (fight ? " fight" : "") + (can ? "" : " locked") + (rec && rec.stars ? " cleared" : ""));
+      const ic = el("span", "cr-ic");
+      if (fight) {
+        const bc = cnv(64, 64);
+        bc.dataset.boss = R.g.key;
+        Sprites.boss(bc, R.g.key, { t: 0 });
+        ic.appendChild(bc);
+      } else {
+        const pc = cnv(30, 30);
+        const P = PACK[R.packs[n]] || {};
+        Sprites.packIcon(pc, P.icon || "star", can ? P.color || R.color : "#5a4a6a");
+        ic.appendChild(pc);
+      }
+      row.appendChild(ic);
+      let sub;
+      if (fight) {
+        const g = R.g;
+        sub = `${g.title} · ${g.hp} HP · ${g.waves} waves` + (g.final ? " · 3 phases" : "");
+      } else {
+        const goals = stageGoals(ri);
+        sub = `${CAMP_ROUNDS} rounds · &#9733; ${fmt(goals[0])} · &#9733;&#9733; ${fmt(goals[1])} · &#9733;&#9733;&#9733; ${fmt(goals[2])}`;
+      }
+      const kicker = fight ? (R === SPIRE ? "FINAL BOSS" : "GUARDIAN") : `STAGE ${ROMAN[n]}`;
+      row.appendChild(el("span", "cr-main", `<small class="cr-k">${kicker}</small><b>${esc(fight ? R.g.name : (PACK[R.packs[n]] || {}).name || "")}</b><small>${sub}</small>`));
+      const stars = rec ? rec.stars : 0;
+      row.appendChild(el("span", "cr-stars", `<span>${[0, 1, 2].map((k) => `<i class="${k < stars ? "on" : ""}">&#9733;</i>`).join("")}</span>` +
+        (rec && rec.best ? `<small>BEST ${fmt(rec.best)}</small>` : "")));
+      const btn = el("button", "btn small" + (can ? (rec && rec.stars ? "" : " primary glow") : ""), can ? (rec && rec.stars ? "REPLAY" : fight ? "FIGHT!" : "PLAY") : "&#128274;");
+      btn.type = "button";
+      btn.disabled = !can;
+      if (!can && open) btn.title = `Clear ${nodeName(ri, n - 1)} first.`;
+      btn.addEventListener("click", () => { Sfx.play("click"); startCampNode(ri, n); });
+      row.appendChild(btn);
+      list.appendChild(row);
+    }
+    box.appendChild(list);
+    if (open && R.reward && !beaten(ri)) {
+      const it = (LOOKS[R.reward.slot] || []).find((x) => x.key === R.reward.item);
+      if (it) box.appendChild(el("p", "cr-reward", `Defeat ${esc(R.g.name)} to win the <b style="color:${it.color || "#fff"}">${esc(it.name)}</b> for your wardrobe.`));
+    }
+  }
+
+  // ---------------- playing a node ----------------
+  function startCampNode(ri, n) {
+    if (!nodeOpen(ri, n)) return;
+    const R = ALL_REGIONS[ri];
+    const fight = n === 2 || R === SPIRE;
+    solo = newRun(fight ? R.packs[0] : R.packs[n]);
+    solo.mana = CAMP_MANA;
+    solo.camp = { ri, n, id: nodeId(ri, n), packs: fight ? R.packs : [R.packs[n]] };
+    solo.boss = fight ? makeBoss(R.g) : null;
+    nextSoloRound();
+  }
+  function makeBoss(g) {
+    return { g, key: g.key, hp: g.hp, max: g.hp, you: g.you, youMax: g.you, phase: 0, charge: 0, last: 0, wound: false,
+      shownHp: g.hp, done: false, dead: false, ko: false, pose: 0, intro: false };
+  }
+  const bossPhase = (b) => (b.g.phases ? b.g.phases[b.phase] : { every: b.g.every, dmg: b.g.dmg });
+  const campPack = () => {
+    const ps = solo.camp.packs;
+    return ps[(solo.round) % ps.length];
+  };
+  function campLabel(long) {
+    const R = ALL_REGIONS[solo.camp.ri];
+    if (solo.boss) return long ? `${solo.boss.g.name.toUpperCase()} · WAVE ${solo.round} OF ${runRounds()}` : `WAVE ${solo.round} / ${runRounds()}`;
+    return long ? `${R.name.toUpperCase()} · ROUND ${solo.round} OF ${runRounds()}` : `STAGE ${ROMAN[solo.camp.n]} · ${solo.round} / ${runRounds()}`;
+  }
+
+  // The boss panel: its name, health, attack charge and phase pips.
+  function setupBossUi() {
+    const b = solo && solo.boss;
+    $("#so-boss").hidden = !b;
+    $("#so-you").hidden = !b;
+    document.body.classList.toggle("bossfight", !!b);
+    if (!b) { if (!mp.link) delete document.body.dataset.hex; return; }
+    $("#bs-name").textContent = b.g.name;
+    $("#bs-title").textContent = b.g.title;
+    $("#s-solo").style.setProperty("--boss", b.key === "nullmancer" ? VOID_EYE[b.phase] : ALL_REGIONS[solo.camp.ri].color);
+    $("#bs-phase").innerHTML = b.g.phases ? b.g.phases.map((_, i) => `<i class="${i <= b.phase ? "on" : ""}"></i>`).join("") : "";
+    const hex = bossPhase(b).hex;
+    if (hex) document.body.dataset.hex = hex; else delete document.body.dataset.hex;
+    paintBossHp();
+    Sprites.avatar($("#so-you-c"), prefs.avatar, 0, { look: myLook() });
+  }
+  const VOID_EYE = ["#2de2ff", "#ff3eb5", "#ff4d4d"];
+  function paintBar(node, v, max) {
+    const frac = clamp(v / max, 0, 1);
+    $(".cur", node).style.transform = `scaleX(${frac})`;
+    $(".lag", node).style.transform = `scaleX(${frac})`;
+    $("b", node).textContent = `${Math.max(0, Math.round(v))} / ${max}`;
+    node.classList.toggle("low", frac <= 0.3);
+  }
+  function paintBossHp() {
+    const b = solo && solo.boss;
+    if (!b) return;
+    paintBar($("#bs-hp"), b.shownHp, b.max);
+    paintBar($("#so-you-hp"), b.you, b.youMax);
+  }
+
+  function bossIntro(done) {
+    const b = solo.boss;
+    const ov = $("#so-intro");
+    ov.hidden = false;
+    ov.style.setProperty("--boss", b.key === "nullmancer" ? VOID_EYE[0] : ALL_REGIONS[solo.camp.ri].color);
+    $("#bi-k").textContent = b.g.title;
+    $("#bi-n").textContent = b.g.name.toUpperCase();
+    $("#bi-q").textContent = `"${b.g.quote}"`;
+    ov.classList.remove("go");
+    void ov.offsetWidth;
+    ov.classList.add("go");
+    b.intro = true;
+    Sfx.play("roar");
+    if (window.Scene) { Scene.mood("storm"); setTimeout(() => Scene.flash(), 500); }
+    const close = () => {
+      if (!b.intro) return;
+      b.intro = false;
+      ov.hidden = true;
+      done();
+    };
+    ov.onclick = close;
+    setTimeout(close, 3600);
+  }
+
+  // Your spell lands on the boss.
+  function bossHit(tier) {
+    const b = solo && solo.boss;
+    if (!b || b.done) return;
+    let dmg = tier >= 5 ? Math.ceil(b.max / 4) : BOSS_DMG[tier] || 0;
+    let heal = tier === 1 ? BOSS_HEAL : 0;
+    b.hp = Math.max(0, b.hp - dmg);
+    if (heal) b.you = Math.min(b.youMax, b.you + heal);
+    let nextPhase = b.phase;
+    if (b.g.phases && b.hp > 0) {
+      const f = b.hp / b.max;
+      nextPhase = Math.max(b.phase, f <= 1 / 3 ? 2 : f <= 2 / 3 ? 1 : 0);
+    }
+    const killed = b.hp <= 0;
+    if (killed) { b.done = true; b.dead = true; $("#so-input").disabled = true; }
+    const delay = BOSS_HIT_MS[clamp(tier, 0, 5)];
+    const from = FX.center($("#so-input")), to = FX.center($("#bs-c"));
+    bossSpellFx(tier, from, to, () => {
+      b.shownHp = Math.max(b.hp, b.shownHp - dmg);
+      paintBossHp();
+      retrigger($("#so-boss"), "hurt", 380);
+      if (dmg) FX.text(to.x + (Math.random() - 0.5) * 40, to.y - 70, `-${dmg}`, tier >= 5 ? "#ff6ad5" : tier === 0 ? "#ffffff" : tierColor(tier), tier >= 4 ? 22 : 16);
+      if (heal) {
+        const y = FX.center($("#so-you-hp"));
+        FX.burst(y.x, y.y, ["#6FCF4A", "#c8ffb0", "#ffffff"], 20, { speed: 120, up: 160, gravity: -60 });
+        FX.text(y.x, y.y - 26, `+${heal}`, "#6FCF4A", 16);
+        Sfx.play("heal");
+      }
+      if (killed) bossDown();
+      else if (nextPhase > b.phase && !b.done) { b.phase = nextPhase; phaseFlash(b); }
+    }, delay);
+  }
+  function retrigger(node, cls, ms) {
+    if (!node) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+    clearTimeout(node["_" + cls]);
+    node["_" + cls] = setTimeout(() => node.classList.remove(cls), ms);
+  }
+  function bossSpellFx(k, a, b, land, delay) {
+    const col = tierColor(k);
+    if (k <= 1) {
+      FX.projectile(a, b, k ? "#6FCF4A" : "#ffffff", { time: 0.2, lift: 30, size: 6 });
+      setTimeout(() => { FX.burst(b.x, b.y, [col, "#fff"], 12, { speed: 180 }); Sfx.play(k ? "hit" : "melee"); land(); }, delay);
+    } else if (k === 2) {
+      FX.bolt(a, b, "#8fb6ff");
+      setTimeout(() => FX.bolt(a, b, col), 90);
+      FX.projectile(a, b, col, { time: 0.26, lift: 10, size: 7 });
+      Sfx.play("zap", 3);
+      setTimeout(() => { FX.ring(b.x, b.y, col, 50); FX.burst(b.x, b.y, [col, "#fff"], 18, { speed: 220 }); Sfx.play("hit"); land(); }, delay);
+    } else if (k === 3) {
+      FX.ring(a.x, a.y, col, 60);
+      FX.projectile(a, b, col, { time: 0.52, lift: 130, size: 12 });
+      Sfx.play("ritual");
+      setTimeout(() => { FX.ring(b.x, b.y, col, 80); FX.burst(b.x, b.y, [col, "#2a0b3d", "#fff"], 30, { speed: 260 }); Sfx.play("hit"); land(); }, delay);
+    } else if (k === 4) {
+      FX.projectile({ x: b.x + 240, y: -60 }, b, col, { time: 0.76, lift: 0, size: 20 });
+      Sfx.play("meteor");
+      setTimeout(() => {
+        FX.shake();
+        if (window.Scene) Scene.flash();
+        FX.ring(b.x, b.y, col, 130);
+        FX.burst(b.x, b.y, [col, "#FFD447", "#ff4d1a", "#fff"], 55, { speed: 380, up: 120 });
+        FX.smoke(b.x, b.y, 16);
+        land();
+      }, delay);
+    } else {
+      Sfx.play("brawlogy");
+      FX.confetti(40, Sprites.PRISM);
+      const P = Sprites.PRISM;
+      for (let i = 0; i < 6; i++) setTimeout(() => FX.bolt(a, b, P[i % P.length]), 950 + i * 55);
+      setTimeout(() => FX.projectile(a, b, "#ffffff", { time: 0.32, lift: 40, size: 22 }), 1020);
+      setTimeout(() => {
+        FX.shake();
+        if (window.Scene) Scene.flash();
+        FX.ring(b.x, b.y, "#ff6ad5", 160);
+        FX.ring(b.x, b.y, "#fff275", 100);
+        FX.burst(b.x, b.y, P, 90, { speed: 420, up: 160 });
+        land();
+      }, delay);
+    }
+  }
+  function phaseFlash(b) {
+    const ph = b.g.phases[b.phase];
+    $("#ph-t").textContent = `PHASE ${b.phase + 1}: ${ph.name}`;
+    $("#ph-s").textContent = ph.sub;
+    const f = $("#so-phase");
+    f.style.setProperty("--boss", VOID_EYE[b.phase]);
+    f.hidden = false;
+    retrigger(f, "go", 2600);
+    clearTimeout(f._t);
+    f._t = setTimeout(() => { f.hidden = true; }, 2600);
+    $("#s-solo").style.setProperty("--boss", VOID_EYE[b.phase]);
+    $("#bs-phase").innerHTML = b.g.phases.map((_, i) => `<i class="${i <= b.phase ? "on" : ""}"></i>`).join("");
+    Sfx.play("phase");
+    FX.shake();
+    if (window.Scene) { Scene.flash(); Scene.tint(VOID_EYE[b.phase]); }
+  }
+  function bossDown() {
+    const b = solo.boss;
+    const c = FX.center($("#bs-c"));
+    $("#so-boss").classList.add("down");
+    FX.smoke(c.x, c.y, 24);
+    FX.burst(c.x, c.y, [ALL_REGIONS[solo.camp.ri].color, "#FFD447", "#fff"], 70, { speed: 360, up: 140 });
+    FX.text(c.x, c.y - 90, b.g.final ? "THE NULLMANCER FALLS!" : "DEFEATED!", "#FFD447", 20);
+    FX.confetti(90, CONFETTI);
+    Sfx.play("ko");
+    msg("so", `${b.g.name} is defeated!`, "good");
+    setTimeout(() => endSoloRound(), 700);
+  }
+  // The boss strikes back.
+  function bossAttack() {
+    const b = solo.boss, round = cur;
+    const ph = bossPhase(b);
+    b.pose = performance.now() + 600;
+    const a = FX.center($("#bs-c")), t = FX.center($("#so-you-hp"));
+    const col = b.key === "nullmancer" ? VOID_EYE[b.phase] : ALL_REGIONS[solo.camp.ri].color;
+    FX.ring(a.x, a.y, col, 70);
+    FX.projectile(a, t, col, { time: 0.42, lift: 90, size: 12 });
+    Sfx.play("ritual");
+    setTimeout(() => {
+      if (cur !== round || round.ended || b.done) return;
+      b.you = Math.max(0, b.you - ph.dmg);
+      paintBossHp();
+      FX.burst(t.x, t.y, [col, "#ff5a6a", "#fff"], 24, { speed: 220 });
+      FX.text(t.x, t.y - 26, `-${ph.dmg}`, "#FF5A6A", 18);
+      FX.shake();
+      shakeCircle("so");
+      retrigger($("#so-you"), "hurt", 420);
+      Sfx.play("ouch");
+      if (b.you <= 0) {
+        b.done = true;
+        b.ko = true;
+        $("#so-input").disabled = true;
+        msg("so", `${b.g.name} knocked you out!`, "bad");
+        Sfx.play("brawlLose");
+        endSoloRound();
+      }
+    }, 450);
+  }
+  function bossFrame(t, now) {
+    const b = solo.boss;
+    Sprites.boss($("#bs-c"), b.key, { t, pose: b.pose > now ? 1 : b.done && !b.dead ? 2 : 0, phase: b.phase });
+    const live = cur.started && !cur.ended && !b.done;
+    if (live && b.last) {
+      const ph = bossPhase(b);
+      b.charge += (now - b.last) / (ph.every * 1000);
+      if (b.charge >= 0.8 && !b.wound) { b.wound = true; Sfx.play("windup"); }
+      if (b.charge >= 1) { b.charge = 0; b.wound = false; bossAttack(); }
+    }
+    b.last = now;
+    $("#bs-charge").style.transform = `scaleX(${clamp(b.charge, 0, 1)})`;
+    $("#bs-charge-w").classList.toggle("hot", live && b.charge >= 0.8);
+  }
+
+  // ---------------- the result ----------------
+  async function campEnd() {
+    const run = solo;
+    const cp = run.camp, R = ALL_REGIONS[cp.ri], b = run.boss;
+    cur = null;
+    const c = campSave();
+    const before = lvInfo(c.xp);
+    const wasBeaten = beaten(cp.ri);
+    let stars, win;
+    if (b) {
+      win = b.dead;
+      stars = win ? 1 + (b.you / b.youMax >= 0.5 ? 1 : 0) + (b.you / b.youMax >= 0.8 ? 1 : 0) : 0;
+    } else {
+      stars = stageStars(cp.ri, run.total);
+      win = stars >= 1;
+    }
+    const bonus = b && win ? 500 * (cp.ri + 1) : 0;
+    const gained = run.total + bonus;
+    c.xp += gained;
+    const rec = c.nodes[cp.id] || (c.nodes[cp.id] = { stars: 0, best: 0, plays: 0 });
+    const newBest = run.total > rec.best && run.total > 0;
+    rec.stars = Math.max(rec.stars, stars);
+    rec.best = Math.max(rec.best, run.total);
+    rec.plays += 1;
+    save.solo.up += run.up;
+    save.solo.down += run.down;
+    save.solo.mana += run.spent;
+    persist();
+    const firstWin = b && win && !wasBeaten;
+    if (firstWin && R.reward) unlock(R.reward.ach);
+    checkAch();
+    const after = lvInfo(c.xp);
+    document.body.classList.remove("bossfight");
+    if (!mp.link) delete document.body.dataset.hex;
+
+    // titles
+    let title, sub;
+    if (b) {
+      if (win) title = b.g.final ? "THE SPIRE FALLS" : "GUARDIAN DEFEATED";
+      else title = b.ko ? "KNOCKED OUT" : `${b.g.name.toUpperCase()} ENDURES`;
+      if (win && b.g.final) sub = "The Nullmancer's hold on the Spellbook is broken. Every word is free again.";
+      else if (win) sub = `${b.g.name} is beaten with ${b.you} of ${b.youMax} health left.`;
+      else sub = b.ko ? `${b.g.name} still had ${b.hp} of ${b.max} health. Rarer spells hit harder, and Minor Hexes heal you.`
+        : `You survived every wave, but ${b.g.name} still had ${b.hp} health. Fill your pages faster to take fewer hits.`;
+    } else {
+      const goals = stageGoals(cp.ri);
+      title = win ? "STAGE CLEARED" : "SO CLOSE";
+      sub = win ? `${R.name} · ${(PACK[cp.packs[0]] || {}).name}` + (stars < 3 ? `. ${fmt(goals[stars])} points for the next star.` : ". A perfect page!")
+        : `You need ${fmt(goals[0])} points to clear this stage. Rarer spells score far more.`;
+    }
+    const box = $("#ce-box");
+    box.classList.toggle("win", win);
+    box.style.setProperty("--c", b && b.key === "nullmancer" ? VOID_EYE[0] : R.color);
+    $("#ce-title").textContent = title;
+    $("#ce-title").classList.toggle("gold", win);
+    $("#ce-sub").textContent = sub;
+    $("#ce-boss-w").hidden = !b;
+    $("#ce-boss-w").classList.toggle("down", !!(b && win));
+    if (b) $("#ce-boss").dataset.boss = b.key; else delete $("#ce-boss").dataset.boss;
+    $$("#ce-stars i").forEach((s) => s.classList.remove("on", "had"));
+    $$("#ce-stars i").forEach((s, i) => { if (i < rec.stars && i >= stars) s.classList.add("had"); });
+    $("#ce-score").textContent = "0";
+    rollUp($("#ce-score"), 0, run.total, 1200);
+    $("#ce-best").textContent = newBest && rec.plays > 1 ? "NEW BEST!" : rec.plays > 1 ? `BEST ${fmt(rec.best)}` : "";
+    $("#ce-lv").textContent = `LV ${after.l}`;
+    $("#ce-xp-t").textContent = `+${fmt(gained)} XP` + (bonus ? ` (includes +${fmt(bonus)} victory bonus)` : "");
+    const bar = $("#ce-xpbar");
+    bar.style.transition = "none";
+    bar.style.transform = `scaleX(${after.l > before.l ? 0 : before.rest / before.need})`;
+    void bar.offsetWidth;
+    bar.style.transition = "";
+    setTimeout(() => { bar.style.transform = `scaleX(${after.rest / after.need})`; }, 500);
+
+    // rewards
+    const rw = [];
+    if (firstWin && R.reward) {
+      const it = (LOOKS[R.reward.slot] || []).find((x) => x.key === R.reward.item);
+      if (it) rw.push(`<div class="ce-rw" style="--c:${it.color}"><i class="sw"></i><span><small>NEW FOR YOUR WARDROBE</small><b>${esc(it.name)}</b></span></div>`);
+      const next = ALL_REGIONS[cp.ri + 1];
+      if (next && regionOpen(cp.ri + 1)) rw.push(`<div class="ce-rw" style="--c:${next.color}"><i class="sw map"></i><span><small>REGION UNLOCKED</small><b>${esc(next.name)}</b></span></div>`);
+    }
+    if (!b && win && !cleared(cp.ri, cp.n + 1) && nodeOpen(cp.ri, cp.n + 1) && rec.plays === 1) {
+      rw.push(`<div class="ce-rw" style="--c:${R.color}"><i class="sw map"></i><span><small>NOW OPEN</small><b>${esc(nodeName(cp.ri, cp.n + 1))}</b></span></div>`);
+    }
+    $("#ce-rewards").innerHTML = rw.join("");
+
+    // what CONTINUE does: the next node, else the map
+    const nxt = nextNode(cp.ri, cp.n);
+    const go = $("#ce-next");
+    go.innerHTML = !(win && nxt) ? "MAP &#9654;" : nxt[0] !== cp.ri ? `ON TO ${esc(ALL_REGIONS[nxt[0]].name.toUpperCase())} &#9654;` : `NEXT: ${esc(nodeName(nxt[0], nxt[1]).toUpperCase())} &#9654;`;
+    go.onclick = () => { Sfx.play("click"); if (win && nxt) { if (nxt[0] !== cp.ri) openCamp(nxt[0]); else startCampNode(nxt[0], nxt[1]); } else openCamp(cp.ri); };
+    $("#ce-retry").textContent = win ? "REPLAY" : "TRY AGAIN";
+    $("#ce-retry").onclick = () => { Sfx.play("click"); startCampNode(cp.ri, cp.n); };
+    $("#ce-map").hidden = !(win && nxt);
+
+    show("s-camp-end");
+    if (window.Scene) Scene.mood(win ? "gold" : "calm");
+    for (let i = 0; i < stars; i++) setTimeout(() => { const s = $$("#ce-stars i")[i]; if (s && screen === "s-camp-end") { s.classList.add("on"); Sfx.play("star", i); } }, 700 + i * 420);
+    if (win) {
+      Sfx.play(b && b.g.final ? "final" : "brawlWin");
+      FX.confetti(b ? (b.g.final ? 220 : 140) : 60 + stars * 30, b && b.g.final ? Sprites.PRISM : CONFETTI);
+      if (b && b.g.final) setTimeout(() => { if (screen === "s-camp-end") FX.confetti(160, CONFETTI); }, 1400);
+    } else Sfx.play("brawlLose");
+    if (after.l > before.l) setTimeout(() => levelUp(after.l), 1500 + stars * 420);
+    solo = null;
+  }
+  function nextNode(ri, n) {
+    if (ri < ALL_REGIONS.length && n + 1 < nodeCount(ri) && nodeOpen(ri, n + 1)) return [ri, n + 1];
+    if (ri + 1 < ALL_REGIONS.length && regionOpen(ri + 1)) {
+      let k = 0;
+      while (k < nodeCount(ri + 1) - 1 && cleared(ri + 1, k)) k += 1;
+      return [ri + 1, k];
+    }
+    return null;
+  }
+  function levelUp(l) {
+    const ov = $("#lvup");
+    $("#lvup-n").textContent = l;
+    ov.hidden = false;
+    retrigger(ov, "go", 2400);
+    clearTimeout(ov._t);
+    ov._t = setTimeout(() => { ov.hidden = true; }, 2400);
+    Sfx.play("levelUp");
+    FX.confetti(80, ["#FFD447", "#fff3b0", "#B23CFF", "#ffffff"]);
+  }
+  $("#lvup").addEventListener("click", () => { $("#lvup").hidden = true; });
+
+  // Bosses, the map marker and the menu card breathe with the animation loop.
+  function campFrame(t) {
+    if (screen === "s-solo" && solo && solo.boss && solo.boss.intro) {
+      Sprites.boss($("#bi-c"), solo.boss.key, { t, pose: Math.floor(t / 900) % 3 === 2 ? 1 : 0 });
+    } else if (screen === "s-camp") {
+      $$("#s-camp canvas[data-boss]").forEach((c, i) => Sprites.boss(c, c.dataset.boss, { t: t + i * 400 }));
+      const me = $("#s-camp canvas[data-me]");
+      if (me) Sprites.animatedAvatar(me, prefs.avatar, 0, t, myLook());
+    } else if (screen === "s-camp-end") {
+      const c = $("#ce-boss");
+      if (c.dataset.boss && !$("#ce-boss-w").hidden) Sprites.boss(c, c.dataset.boss, { t, pose: $("#ce-box").classList.contains("win") ? 0 : 2 });
+    } else if (screen === "s-menu") {
+      const k = $("#menu-camp").dataset.boss;
+      if (k) Sprites.boss($("#mc-boss"), k, { t });
     }
   }
 
@@ -3034,6 +3691,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       lbMascot.style.transform = `translateX(${Math.sin(t / 1400) * 60}px) scaleX(${Math.cos(t / 1400) >= 0 ? 1 : -1})`;
     }
     if (screen === "s-solo" && cur) soloFrame(t);
+    campFrame(t);
     if (mp.st && mp.link) mpFrame(t);
   }
 
@@ -3064,6 +3722,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       $("#so-weave-bar").style.transform = `scaleX(${clamp(wl / WEAVE_MS, 0, 1)})`;
       if (wl <= 0) castWeave();
     }
+    if (solo && solo.boss) bossFrame(t, now);
     if (cur.started && !cur.ended && left <= 0) endSoloRound();
   }
 
@@ -3204,5 +3863,5 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   requestAnimationFrame(frame);
 
   // For testing in the browser console.
-  window.Brawlogy = { get state() { return mp.st; }, get save() { return save; }, get screen() { return screen; } };
+  window.Brawlogy = { get state() { return mp.st; }, get save() { return save; }, get screen() { return screen; }, get solo() { return solo; } };
 })();

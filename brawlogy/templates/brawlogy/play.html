@@ -56,6 +56,12 @@
       <button class="btn small primary glow" type="button" id="dl-play" data-go="daily">PLAY</button>
       <button class="btn small" type="button" id="dl-share" hidden>SHARE</button>
     </div>
+    <button class="camp-card" type="button" data-go="camp" id="menu-camp">
+      <span class="mc-boss" aria-hidden="true"><canvas id="mc-boss" width="80" height="80"></canvas></span>
+      <span class="mc-main"><b class="mc-title">CAMPAIGN</b><small id="mc-sub">Five regions, five guardians and a boss at the top of the Spire.</small><span class="mc-pips" id="mc-pips" aria-hidden="true"></span></span>
+      <span class="mc-lv" id="mc-lv">LV 1</span>
+      <span class="btn small primary glow mc-go" aria-hidden="true">PLAY &#9654;</span>
+    </button>
     <p class="live-pill" id="menu-live" hidden><i aria-hidden="true"></i><span></span></p>
     <div class="menu-buttons">
       <button class="tablet" type="button" data-go="solo"><canvas data-icon="book" data-color="#B23CFF" width="28" height="28" aria-hidden="true"></canvas><span class="tt">SOLO</span><small>7 rounds. Cast or Recast.</small></button>
@@ -94,6 +100,15 @@
       <div class="hud-r plaque"><canvas class="hourglass" id="so-glass" width="40" height="56" aria-hidden="true"></canvas><span class="time" id="so-time">25</span><div class="mana" id="so-mana" aria-label="Mana"></div></div>
     </div>
     <div class="arena">
+      <div class="boss-wrap" id="so-boss" hidden>
+        <div class="boss-name"><b id="bs-name"></b><small id="bs-title"></small></div>
+        <div class="boss-stage"><canvas id="bs-c" width="176" height="176" aria-hidden="true"></canvas></div>
+        <div class="boss-bars">
+          <div class="cb-hp boss-hp" id="bs-hp" role="meter" aria-label="Boss health"><i class="lag"></i><i class="cur"></i><b></b></div>
+          <div class="boss-charge" id="bs-charge-w"><i id="bs-charge"></i><span>ATTACK</span></div>
+          <div class="boss-phase" id="bs-phase" aria-hidden="true"></div>
+        </div>
+      </div>
       <div class="grimoire-wrap" aria-hidden="true"><canvas class="grimoire" id="so-grimoire" width="128" height="96"></canvas><div class="lectern"></div></div>
       <div class="circle-wrap">
         <div class="weave" id="so-weave" hidden>
@@ -105,6 +120,7 @@
           </div>
           <div class="weave-bar"><i id="so-weave-bar"></i></div>
         </div>
+        <div class="you-hp" id="so-you" hidden><canvas id="so-you-c" width="32" height="32" aria-hidden="true"></canvas><span class="cb-hp" id="so-you-hp" role="meter" aria-label="Your health"><i class="lag"></i><i class="cur"></i><b></b></span></div>
         <form class="circle" id="so-form" autocomplete="off">
           <div class="runes" aria-hidden="true"></div>
           <input class="cast-input" id="so-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a spell, press Enter" aria-label="Your answer">
@@ -120,6 +136,8 @@
       <span>SCORE <b id="so-score">0</b></span>
       <span>BEST SPELL <b id="so-best">-</b></span>
     </div>
+    <div class="overlay boss-intro" id="so-intro" hidden><div class="bi-box"><canvas id="bi-c" width="220" height="220" aria-hidden="true"></canvas><div class="bi-k" id="bi-k"></div><div class="bi-n" id="bi-n"></div><p class="bi-q" id="bi-q"></p></div></div>
+    <div class="phase-flash" id="so-phase" hidden><b id="ph-t"></b><small id="ph-s"></small></div>
     <div class="overlay" id="so-ready" hidden><div class="ready-box"><div class="ready-k" id="so-ready-k">ROUND 1</div><div class="ready-p" id="so-ready-p"></div><div class="ready-n" id="so-ready-n">3</div></div></div>
   </section>
 
@@ -151,6 +169,42 @@
         <button class="btn primary glow" type="button" data-go="solo-again" id="end-again">PLAY AGAIN</button>
         <button class="btn" type="button" data-go="solo" id="end-pack">NEW PACK</button>
         <button class="btn ghost" type="button" data-go="menu">MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAMPAIGN MAP ============ -->
+  <section class="screen" id="s-camp" hidden aria-labelledby="cp-title">
+    <div class="camp-head">
+      <h2 class="ribbon" id="cp-title">THE SPELLBOOK</h2>
+      <div class="camp-lv">
+        <canvas id="cp-me" width="56" height="56" aria-hidden="true"></canvas>
+        <div class="cl-main"><b id="cp-lv">MAGE LV 1</b><div class="xpbar"><i id="cp-xp"></i></div><small id="cp-xp-t"></small></div>
+        <span class="cp-stars" id="cp-stars" title="Stars earned">&#9733; 0</span>
+      </div>
+    </div>
+    <div class="camp-map" id="cp-map">
+      <svg class="cp-path" id="cp-path" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="cp-nodes" id="cp-nodes"></div>
+    </div>
+    <div class="camp-region panel" id="cp-region"></div>
+    <div class="center row"><button class="btn ghost" type="button" data-go="menu">MENU</button></div>
+  </section>
+
+  <!-- ============ CAMPAIGN RESULT ============ -->
+  <section class="screen" id="s-camp-end" hidden aria-labelledby="ce-title">
+    <h2 class="ribbon gold" id="ce-title">STAGE CLEARED</h2>
+    <div class="panel sum-box narrow ce-box" id="ce-box">
+      <div class="ce-boss" id="ce-boss-w" hidden><canvas id="ce-boss" width="168" height="168" aria-hidden="true"></canvas></div>
+      <p class="ce-sub" id="ce-sub"></p>
+      <div class="ce-stars" id="ce-stars" aria-label="Stars"><i></i><i></i><i></i></div>
+      <div class="end-score"><span id="ce-score">0</span><small id="ce-best"></small></div>
+      <div class="ce-xp"><b id="ce-lv">LV 1</b><div class="xpbar"><i id="ce-xpbar"></i></div><small id="ce-xp-t"></small></div>
+      <div class="ce-rewards" id="ce-rewards"></div>
+      <div class="center row">
+        <button class="btn primary glow" type="button" id="ce-next">CONTINUE &#9654;</button>
+        <button class="btn" type="button" id="ce-retry">RETRY</button>
+        <button class="btn ghost" type="button" data-go="camp" id="ce-map">MAP</button>
       </div>
     </div>
   </section>
@@ -466,6 +520,7 @@
 </div>
 <div class="qc-feed" id="qc-feed" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="lvup" id="lvup" hidden aria-live="polite"><div class="lvup-box"><small>LEVEL UP!</small><b id="lvup-n">2</b><span>MAGE LEVEL</span></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script id="bl-config" type="application/json">{{ config|tojson }}</script>
 <script src="{{ c.prefix }}/assets/js/sprites.js?v={{ c.version }}"></script>

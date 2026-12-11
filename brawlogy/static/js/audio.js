@@ -201,6 +201,21 @@
       noise(0.08, { freq: 4000, filter: "highpass", vol: 0.05 });
     },
     hit() { noise(0.12, { freq: 1500, vol: 0.12 }); tone(160, 0.1, { type: "square", vol: 0.06, slide: 70 }); },
+    // Campaign: a boss's roar, its wind-up, a hit on you, a new phase, a level up
+    roar() {
+      tone(midi(38), 1.1, { type: "sawtooth", vol: 0.14, slide: midi(26), lp: 900, vib: 9 });
+      tone(midi(45), 1.0, { type: "square", vol: 0.06, slide: midi(31), lp: 700, at: 0.05 });
+      noise(1.0, { freq: 420, sweep: 140, vol: 0.3, verb: true });
+    },
+    windup() { tone(220, 0.5, { type: "sawtooth", vol: 0.05, slide: 660, lp: 1600 }); },
+    ouch() { noise(0.22, { freq: 700, vol: 0.22 }); tone(140, 0.22, { type: "square", vol: 0.08, slide: 55, lp: 1200 }); },
+    phase() {
+      noise(1.4, { freq: 300, vol: 0.4, verb: true });
+      [50, 53, 57, 62].forEach((m, i) => tone(midi(m), 0.5, { type: "sawtooth", vol: 0.08, lp: 1500, at: 0.1 + i * 0.16 }));
+      tone(midi(26), 1.4, { type: "sine", vol: 0.25, at: 0.1 });
+    },
+    levelUp() { arp([67, 71, 74, 79, 83, 86], 0.06, { type: "square", vol: 0.07, len: 0.25, lp: 3600 }); [79, 83, 86].forEach((m) => tone(midi(m), 0.9, { type: "triangle", vol: 0.08, at: 0.4 })); sparkle(0.4, 10, 0.05); },
+    star(n) { tone(midi(76 + (n | 0) * 4), 0.3, { type: "triangle", vol: 0.12 }); tone(midi(88 + (n | 0) * 4), 0.35, { type: "sine", vol: 0.06, at: 0.05 }); sparkle(0.05, 4, 0.04); },
     brawlWin() { arp([60, 64, 67, 72, 67, 72, 76], 0.08, { type: "square", vol: 0.08, len: 0.2, lp: 3200 }); [72, 76, 79].forEach((m) => tone(midi(m), 0.8, { type: "triangle", vol: 0.08, at: 0.56 })); sparkle(0.56, 10, 0.05); },
     brawlLose() { tone(392, 0.9, { type: "triangle", vol: 0.12, slide: 98, vib: 6 }); noise(0.5, { freq: 700, sweep: 200, vol: 0.12, at: 0.5 }); },
     // Combat mode spells
