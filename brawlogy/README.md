@@ -20,11 +20,12 @@ Saves, achievements and settings live in the player's browser. Inside Game Galax
 | `content.py` | Loads the theme packs in `packs/*.txt` and matches typed answers: case, accents, plurals, small typos, and a dropped title or part of a name on people and character prompts. |
 | `judge.py` | The AI check for answers that aren't on a list (see below). |
 | `rarity.py` | Answer counts per prompt and the tier they earn. Seeded from the pack files, replaced gradually by real plays; written in batches by a background thread. |
-| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls (with everyone's answers and up to `BRAWL_MISSED` unsaid ones shown at `brawl_end`), Council turns and votes, Combat waves, scores, final podium. |
-| `moderation.py` | Room name filter. |
+| `rooms.py` | Multiplayer rooms: lobby (pack voting, host-only settings), rounds, reveal, Brawls (with everyone's answers and up to `BRAWL_MISSED` unsaid ones shown at `brawl_end`), Council turns and votes, Combat waves, Covens teams, scores, final podium. Also the round's "Spells of the round" podium and end-of-match awards (`compute_awards`), bots (`add_bot`, `bot_plan`; bots never count toward rarity, never host and never keep a room open), Hexes, custom prompts (no Brawls, no rarity: a spell only you cast is a Ritual) and cosmetics (`LOOKS`; the browser keeps the achievements, the room only checks the item names). |
+| `daily.py` | The Daily Spell: three prompts a day picked by hashing the date (Pacific time) with each prompt id, and each browser's first score of the day, for the "better than N%" line. Scores go in the `bl_daily_scores` table next to the rarity counts. |
+| `moderation.py` | Name and custom-prompt filter. |
 | `web.py` | The blueprint: the game page, solo API, room API, WebSocket, QR codes. |
 | `site.py` | The standalone website around the game: landing page, how to play, packs, privacy, favicon and web manifest. |
-| `static/js/` | `app.js` (screens and game flow), `net.js` (WebSocket with polling fallback), `sprites.js` (all pixel art, drawn in code), `scene.js` (the animated night-sky backdrop), `audio.js` (synthesized sound), `fx.js` (particles). |
+| `static/js/` | `app.js` (screens and game flow), `net.js` (WebSocket with polling fallback), `sprites.js` (all pixel art, drawn in code), `scene.js` (the animated backdrops: the neon arena, and the cozy lounge for the room lobby), `audio.js` (synthesized sound), `fx.js` (particles). |
 | `static/img/` | Favicons and app icons (made by `tools/make_icons.py` in the Brawlogy repo) and the share image. |
 
 Add `?poll=1` to a game URL to force the HTTP polling fallback instead of the WebSocket.

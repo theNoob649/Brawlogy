@@ -46,8 +46,10 @@ PHASE_SECS = {"countdown": 3.5, "reveal": 9, "brawl_intro": 3.2, "brawl_end": 8,
 CASTING = ("round", "brawl", "c_cast", "fight")
 
 # Council mode: one mage casts, the others vote on whether they know it.
-MODES = ("classic", "council", "combat")
+MODES = ("classic", "council", "combat", "covens")
 COUNCIL_MIN = 3
+COVENS_MIN = 4
+TEAMS = ("sun", "moon")
 COUNCIL_VOTE_SECS = 12
 COUNCIL_RESULT_SECS = 6
 
@@ -83,7 +85,112 @@ def council_tier(unknown, voters):
         if share <= cap:
             return tier
     return 4
+# Quick chat: preset emotes and phrases only, so there is nothing to moderate.
+EMOTES = [
+    {"k": "lol", "e": "\U0001F602", "t": "LOL"}, {"k": "fire", "e": "\U0001F525", "t": "Fire"},
+    {"k": "wow", "e": "\U0001F631", "t": "Whoa"}, {"k": "clap", "e": "\U0001F44F", "t": "Clap"},
+    {"k": "dead", "e": "\U0001F480", "t": "I'm dead"}, {"k": "brain", "e": "\U0001F92F", "t": "Mind blown"},
+    {"k": "start", "t": "START!"}, {"k": "gg", "t": "GG"}, {"k": "noway", "t": "NO WAY"},
+    {"k": "nice", "t": "NICE ONE"}, {"k": "brawlme", "t": "BRAWL ME"}, {"k": "close", "t": "SO CLOSE"},
+]
+EMOTE_KEYS = {e["k"] for e in EMOTES}
 TITLES = ["Archmage", "Mage", "Apprentice"]
+# The round's rarest spell that nobody else cast earns its mage a bonus.
+TOP_BONUS = 500
+TOP_SHOWN = 3   # spells on the "Spells of the round" podium
+AWARDS_SHOWN = 4
+
+
+# Bots: stand-in mages so a lone player in a public room can still play. They
+# never count toward rarity, never host, and never keep a room open.
+BOT_NAMES = ["Bramble", "Cinder", "Wisp", "Quill", "Nettle", "Sable", "Ember", "Moss", "Pip", "Rook",
+             "Thistle", "Juniper", "Fennel", "Sorrel", "Tansy", "Wren"]
+MAX_BOTS = 5
+BOT_WAIT = 15        # seconds a lone mage waits in a public lobby before bots join
+BOT_AUTO = 2         # bots added to a lonely public lobby
+BOT_EMOTES = ("gg", "nice", "fire", "lol", "wow", "close")
+
+
+# Custom prompts: the host writes their own (Classic, Covens or Council).
+# There's no answer list, so the AI judge checks answers when it's on, and
+# any clean answer counts when it's off. A spell only you cast is a Ritual,
+# a shared one a Cantrip; custom rounds never Brawl and never touch rarity.
+CUSTOM_MAX = 20
+CUSTOM_LEN = (6, 80)
+CUSTOM_UNIQUE_TIER = 3
+CUSTOM_MODES = ("classic", "covens", "council")
+
+
+def custom_prompts(lines, code):
+    """(prompts, error). Each line is a prompt; blank lines are skipped."""
+    out, seen = [], set()
+    for line in lines if isinstance(lines, list) else []:
+        text = " ".join(str(line or "").split())
+        if not text:
+            continue
+        if not CUSTOM_LEN[0] <= len(text) <= CUSTOM_LEN[1]:
+            return None, f'"{text[:30]}" is too {"short" if len(text) < CUSTOM_LEN[0] else "long"}: prompts need {CUSTOM_LEN[0]}-{CUSTOM_LEN[1]} letters.'
+        if moderation.is_rude(text):
+            return None, "One of those prompts isn't allowed. Keep it friendly for everyone."
+        if text.lower() in seen:
+            continue
+        seen.add(text.lower())
+        out.append(content.Prompt("custom", f"{code.lower()}-{secrets.token_hex(3)}", text, False))
+        if len(out) >= CUSTOM_MAX:
+            break
+    return out, None
+
+
+def is_custom(prompt):
+    return bool(prompt) and prompt.pack == "custom"
+
+
+# Hexes (Classic, host's choice): losing a Brawl curses your next round.
+HEXES = ["mirror", "fog", "shaky", "hourglass", "tiny"]
+
+# Cosmetics earned through achievements: a hat, a robe trim, an orb colour and
+# an aura. The browser keeps the achievements; the room only checks that a
+# look names real items. (key, name, colour or None, achievement that earns it)
+LOOKS = {
+    "hat": [("point", "Pointed Hat", None, "apprentice"), ("witch", "Witch Hat", None, "enchanter"),
+            ("hood", "Deep Hood", None, "pure-cast"), ("band", "Brawler Band", None, "duelist"),
+            ("horns", "Imp Horns", None, "jinxed"), ("shroom", "Toadstool", None, "daily-3"),
+            ("top", "Top Hat", None, "host"), ("crown", "Crown", None, "undefeated")],
+    "trim": [("gold", "Gold Trim", "#ffd447", "archmage"), ("frost", "Frost Trim", "#8fe9ff", "duelist"),
+             ("ember", "Ember Trim", "#ff7a2f", "mana-master"), ("toxic", "Toxic Trim", "#7dff5a", "daily-3"),
+             ("rose", "Rose Trim", "#ff3eb5", "decorated"), ("void", "Void Trim", "#8478e6", "chain"),
+             ("star", "Starlight Trim", "#ffffff", "one")],
+    "orb": [("frost", "Frost Orb", "#8fe9ff", "enchanter"), ("ember", "Ember Orb", "#ff7a2f", "archmage"),
+            ("toxic", "Toxic Orb", "#7dff5a", "jinxed"), ("rose", "Rose Orb", "#ff3eb5", "decorated"),
+            ("gold", "Sun Orb", "#ffd447", "one"), ("void", "Void Orb", "#8478e6", "undefeated"),
+            ("star", "Star Orb", "#fff6c8", "daily-7")],
+    "aura": [("spark", "Spark Aura", "#ffd447", "hall-of-fame"), ("frost", "Frost Aura", "#8fe9ff", "daily-7"),
+             ("ember", "Ember Aura", "#ff7a2f", "chain"), ("void", "Void Aura", "#b98cff", "grimoire"),
+             ("prism", "Prism Aura", "#ff6ad5", "one")],
+}
+LOOK_KEYS = {slot: {k for k, *_ in items} for slot, items in LOOKS.items()}
+
+
+def clean_look(look):
+    """Only real items, one per slot. Anything else is dropped."""
+    if not isinstance(look, dict):
+        return {}
+    return {slot: look[slot] for slot in LOOK_KEYS if isinstance(look.get(slot), str) and look[slot] in LOOK_KEYS[slot]}
+
+
+def fresh_stats():
+    """What a mage did this game, for the end-of-match awards."""
+    return {"spells": 0, "unique": 0, "shared": 0, "best": None, "tops": 0,
+            "mystery": 0, "knew": 0}
+
+
+def better_spell(a, b):
+    """The rarer of two {"share", ...} spells (lower share wins; None loses)."""
+    if a is None:
+        return b
+    if b is None:
+        return a
+    return b if (b["share"], -b["points"]) < (a["share"], -a["points"]) else a
 
 
 def now_ms():
@@ -108,13 +215,29 @@ class Player:
         self.brawl_lost = 0
         self.best_tier = -1
         self.cast_times = deque(maxlen=12)
+        self.done = False         # tapped I'M DONE this round
+        self.stats = fresh_stats()
+        self.emotes = deque(maxlen=4)  # when this mage last used quick chat
+        self.look = {}            # cosmetics (see LOOKS)
+        self.team = None          # Covens: "sun" or "moon"
+        self.hex = None           # this round's hex (see HEXES)
+        self.hex_next = None      # earned by losing a Brawl: lands next round
+        self.bot = False
+        self.auto = False         # a bot the room added on its own (leaves when people arrive)
+        self.skill = 0.5          # bots: 0 casts the obvious answers, 1 digs deep
+        self.plan = []            # bots: [(when, action, arg)] for the current phase
+        self.plan_key = None
 
     def online(self):
+        if self.bot:
+            return True
         return self.conns > 0 or time.time() - self.seen < 8
 
     def public(self):
         return {"id": self.id, "name": self.name, "avatar": self.avatar, "score": self.score,
-                "online": self.online(), "count": sum(1 for s in self.spells if s["ok"])}
+                "online": self.online(), "count": sum(1 for s in self.spells if s["ok"]), "done": self.done,
+                "bot": self.bot, "look": self.look, "hex": self.hex,
+                "team": self.team}
 
 
 class Room:
@@ -123,7 +246,7 @@ class Room:
         self.lock = threading.RLock()
         self.players = {}
         self.host = None
-        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True, "mode": "classic",
+        self.settings = {"pack": "classics", "rounds": 5, "timer": 25, "brawl": True, "mode": "classic", "hexes": False, "custom": 0,
                          "public": False}  # public: PUBLIC ROOM can drop strangers in
         self.banned = set()       # browser ids the host kicked: they can't come back
         self.votes = {}  # pid -> pack key the player wants ("random" allowed)
@@ -142,6 +265,9 @@ class Room:
         self.gains = {}
         self.mvp = None
         self.final = None
+        self.top = None           # this round's "Spells of the round" podium
+        self.rivals = {}          # (pid, pid) -> Brawls those two fought this game
+        self.awards = None
         self.games = 0
         self.version = 1
         self.created = time.time()
@@ -150,6 +276,10 @@ class Room:
         self.feed = deque(maxlen=24)
         self.seq = 0
         self.rng = random.Random()
+        self.alone_since = None   # when the only mage in a public lobby got there
+        self.custom_order = []
+        self.custom = []          # the host's own prompts (content.Prompt, pack "custom")
+        self._bot = None
 
     # ---------------- helpers ----------------
     def bump(self):
@@ -162,6 +292,25 @@ class Room:
 
     def online_players(self):
         return [p for p in self.players.values() if p.online()]
+
+    def humans(self, online=False):
+        return [p for p in self.players.values() if not p.bot and (not online or p.online())]
+
+    def all_done(self):
+        """Every mage still here has tapped I'M DONE (bots never hold a round up)."""
+        people = self.humans(online=True)
+        return bool(people) and all(p.done for p in people)
+
+    def listing(self):
+        """How this room shows in the public room list."""
+        host = self.players.get(self.host)
+        pack = content.PACKS.get(self.settings["pack"])
+        return {"code": self.code, "host": host.name if host else "", "avatar": host.avatar if host else 0,
+                "players": len(self.players), "bots": sum(1 for p in self.players.values() if p.bot),
+                "max": MAX_PLAYERS, "mode": self.settings["mode"],
+                "pack": pack.name if pack else "Random", "color": pack.color if pack else "#8478E6",
+                "phase": "lobby" if self.phase == "lobby" else "playing", "round": self.round,
+                "rounds": self.settings["rounds"]}
 
     def set_phase(self, phase, secs=None):
         self.phase = phase
@@ -179,13 +328,20 @@ class Room:
                 return cand
         return name
 
-    def add(self, name, avatar, client=""):
+    def add(self, name, avatar, client="", look=None):
         with self.lock:
             if client and client in self.banned:
                 return None, "The host removed you from this room."
             if len(self.players) >= MAX_PLAYERS:
-                return None, "This room is full (20 mages)."
+                bot = next((q for q in self.players.values() if q.bot), None)
+                if not bot:
+                    return None, "This room is full (20 mages)."
+                self.remove(bot.id)  # a person always beats a bot to the seat
             p = Player(self.unique_name(name), avatar % AVATARS, client)
+            p.look = clean_look(look)
+            if self.settings["mode"] == "covens" and self.phase not in ("lobby", "final"):
+                sizes = {t: sum(1 for q in self.players.values() if q.team == t) for t in TEAMS}
+                p.team = min(TEAMS, key=lambda t: (sizes[t], TEAMS.index(t)))
             self.players[p.id] = p
             if not self.host:
                 self.host = p.id
@@ -210,7 +366,8 @@ class Room:
             if (self.combat and self.phase in ("countdown", "fight") and pid in self.combat["f"]
                     and self.combat["f"][pid]["alive"]):
                 self.knock_out(pid, None)  # leaving the fight counts as a knock-out
-            if not self.players:
+            if not self.humans():
+                self.players.clear()  # bots never keep a room open
                 self.closed = True
             elif self.phase not in ("lobby", "final") and len(self.players) < 2:
                 self.finish()
@@ -244,12 +401,140 @@ class Room:
         self.settings["pack"] = pick
 
     def pick_host(self):
-        cands = sorted(self.online_players(), key=lambda p: p.joined) or sorted(self.players.values(), key=lambda p: p.joined)
+        cands = (sorted(self.humans(online=True), key=lambda p: p.joined)
+                 or sorted(self.humans(), key=lambda p: p.joined))
         self.host = cands[0].id if cands else None
 
     def auth(self, pid, token):
         p = self.players.get(pid)
         return p if p and secrets.compare_digest(p.token, token or "") else None
+
+    # ---------------- bots ----------------
+    def add_bot(self, auto=False):
+        with self.lock:
+            bots = [p for p in self.players.values() if p.bot]
+            if len(self.players) >= MAX_PLAYERS or len(bots) >= MAX_BOTS:
+                return None
+            taken = {p.name.lower() for p in self.players.values()}
+            names = [n for n in BOT_NAMES if n.lower() not in taken] or BOT_NAMES
+            p = Player(self.unique_name(self.rng.choice(names)), self.rng.randrange(AVATARS))
+            p.bot, p.auto, p.skill = True, auto, round(self.rng.uniform(0.25, 0.8), 2)
+            p.look = {slot: self.rng.choice(sorted(keys)) for slot, keys in LOOK_KEYS.items() if self.rng.random() < 0.35}
+            self.players[p.id] = p
+            self.event("join", pid=p.id, name=p.name, bot=True)
+            self.bump()
+            return p
+
+    def auto_bots(self, t):
+        """A lone mage in a public lobby gets company after BOT_WAIT seconds;
+        those bots step out again once real mages fill the room."""
+        if not self.settings.get("public"):
+            self.alone_since = None
+            return
+        people = self.humans(online=True)
+        autos = [p for p in self.players.values() if p.auto]
+        if len(people) >= 3 and autos:
+            for b in autos:
+                self.remove(b.id)
+            return
+        if len(people) != 1 or any(p.bot for p in self.players.values()):
+            self.alone_since = None
+            return
+        if self.alone_since is None:
+            self.alone_since = t
+        elif t - self.alone_since >= BOT_WAIT:
+            self.alone_since = None
+            for _ in range(BOT_AUTO):
+                self.add_bot(auto=True)
+
+    def bot_answer(self, prompt, avoid):
+        """A right answer for a bot: mostly the obvious ones, deeper the
+        more skilled the bot."""
+        ans = sorted(prompt.answers, key=lambda a: a.line)
+        if not ans or is_custom(prompt):
+            return None  # a custom prompt has no list a bot could know
+        b = self._bot
+        exp = 3.4 - 2.4 * b.skill
+        for _ in range(8):
+            a = ans[min(len(ans) - 1, int(len(ans) * self.rng.random() ** exp))]
+            if a.key not in avoid:
+                return a
+        return None
+
+    def bot_plan(self, b, t):
+        """What bot `b` will do during the phase that just started, as a list
+        of (time, action) steps."""
+        rng, ph = self.rng, self.phase
+        secs = max(0.0, (self.ends - now_ms()) / 1000) if self.ends else 0.0
+        plan = []
+
+        def every(lo, hi, start=0.6, stop=0.92):
+            at = t + secs * 0.05 + rng.uniform(start, start + 1.2)
+            while at < t + secs * stop:
+                plan.append((at, "cast"))
+                at += rng.uniform(lo, hi) * (1.25 - 0.5 * b.skill)
+
+        if ph == "round":
+            n = rng.randint(2, 3 + int(b.skill * 4))
+            times = sorted(t + secs * rng.uniform(0.06, 0.7) for _ in range(n))
+            plan += [(x, "cast") for x in times]
+            if times and rng.random() < 0.6:
+                plan.append((times[-1] + rng.uniform(1, 4), "done"))
+        elif ph == "brawl" and self.brawl and b.id in self.brawl["duelists"]:
+            every(1.2, 2.8, start=0.8)
+        elif ph == "c_cast" and self.council and self.council["caster"] == b.id:
+            plan.append((t + rng.uniform(2.5, 6), "cast"))
+        elif ph == "c_vote" and self.council and b.id in self.council["voters"]:
+            plan.append((t + rng.uniform(1, 3.5), "cvote"))
+        elif ph == "fight" and self.combat and b.id in self.combat["f"]:
+            every(1.8, 3.4, start=1.0)
+        elif ph in ("reveal", "final") and rng.random() < (0.2 if ph == "reveal" else 0.5):
+            plan.append((t + rng.uniform(1.5, 4), "emote"))
+        return sorted(plan)
+
+    def bots_act(self, t):
+        bots = [p for p in self.players.values() if p.bot]
+        if not bots:
+            return
+        c = self.council
+        key = (self.games, self.round, self.phase, self.brawl_i, c["i"] if c else -1)
+        for b in bots:
+            if b.plan_key != key:
+                b.plan_key, b.plan = key, self.bot_plan(b, t)
+            while b.plan and b.plan[0][0] <= t:
+                _, act = b.plan.pop(0)
+                self.bot_do(b, act)
+                if b.id not in self.players or self.phase != key[2]:
+                    return  # the phase moved on; plan afresh next tick
+
+    def bot_do(self, b, act):
+        self._bot = b
+        ph = self.phase
+        if act == "cast":
+            if ph == "brawl" and self.brawl:
+                prompt, avoid = self.brawl["prompt"], self.brawl["cast"].get(b.id, set())
+            elif ph == "c_cast":
+                prompt, avoid = self.prompt, set(self.council["used"])
+            else:
+                prompt, avoid = self.prompt, b.keys
+            a = self.bot_answer(prompt, avoid) if prompt else None
+            if a:
+                self.cast(b, a.name)
+        elif act == "done" and ph == "round":
+            b.done = True
+            self.event("done", pid=b.id, done=True)
+            self.bump()
+        elif act == "cvote" and ph == "c_vote":
+            c = self.council
+            a = self.prompt.by_key.get(c["spell"]["key"]) if c["spell"] else None
+            tier = rarity.spell(self.prompt, a)[0] if a else 2
+            if b.id in c["voters"] and b.id not in c["votes"]:
+                c["votes"][b.id] = self.rng.random() < 0.88 - 0.14 * tier
+                self.bump()
+                self.votes_in()
+        elif act == "emote":
+            self.event("emote", pid=b.id, e="gg" if ph == "final" else self.rng.choice(BOT_EMOTES))
+            self.bump()
 
     # ---------------- clock ----------------
     def tick(self):
@@ -258,7 +543,7 @@ class Room:
             # Host hand-off and lobby clean-up.
             host = self.players.get(self.host)
             if host and not host.online() and t - host.seen > 30:
-                others = [p for p in self.online_players() if p.id != host.id]
+                others = [p for p in self.humans(online=True) if p.id != host.id]
                 if others:
                     self.host = sorted(others, key=lambda p: p.joined)[0].id
                     self.event("host", pid=self.host)
@@ -267,6 +552,10 @@ class Room:
                 gone = [p.id for p in self.players.values() if not p.online() and t - p.seen > 120]
                 for pid in gone:
                     self.remove(pid)
+                if self.closed:
+                    return
+                self.auto_bots(t)
+            self.bots_act(t)
             if self.phase == "fight" and self.combat:
                 for pid, f in list(self.combat["f"].items()):
                     while f["alive"] and f["charges"] and t - f["charges"][0]["at"] >= COMBAT_CHARGE_SECS:
@@ -320,10 +609,14 @@ class Room:
     def start(self):
         for p in self.players.values():
             p.score = 0
+            p.hex = p.hex_next = None
             p.brawl_won = p.brawl_lost = 0
             p.best_tier = -1
+            p.stats = fresh_stats()
         self.round = 0
         self.final = None
+        self.rivals = {}
+        self.awards = None
         self.games += 1
         self.combat = None
         if self.settings["mode"] == "combat":
@@ -331,17 +624,33 @@ class Room:
                                         "charges": [], "out": 0}
                                  for p in self.online_players()},
                            "seq": 0, "outs": 0, "winner": None}
+        self.custom_order = list(self.custom)
+        self.rng.shuffle(self.custom_order)
+        for p in self.players.values():
+            p.team = None
+        if self.settings["mode"] == "covens":
+            # Shuffle, then deal mages out to the two covens like cards.
+            ps = sorted(self.players.values(), key=lambda p: p.joined)
+            self.rng.shuffle(ps)
+            for i, p in enumerate(ps):
+                p.team = TEAMS[i % 2]
         self.event("start")
         self.next_round()
 
     def next_round(self):
         self.round += 1
-        self.prompt = content.deal(self.settings["pack"], self.decks, self.used, self.rng)
+        i = self.round - 1
+        if self.custom and self.settings["mode"] in CUSTOM_MODES and i < len(self.custom):
+            self.prompt = self.custom_order[i]
+        else:
+            self.prompt = content.deal(self.settings["pack"], self.decks, self.used, self.rng)
         self.used.append(self.prompt.id)
         del self.used[:-300]
         self.reveal, self.brawls, self.brawl_i, self.gains, self.mvp = None, [], -1, {}, None
+        self.top = None
         for p in self.players.values():
-            p.spells, p.keys, p.gain = [], set(), 0
+            p.spells, p.keys, p.gain, p.done = [], set(), 0, False
+            p.hex, p.hex_next = p.hex_next, None
         self.council = None
         if self.settings["mode"] == "council":
             # Everyone casts once per round; who goes first rotates.
@@ -393,6 +702,8 @@ class Room:
         a = self.prompt.by_key.get(spell["key"])
         if votes:
             tier, how = council_tier(unknown, len(votes)), "council"
+        elif is_custom(self.prompt):  # nobody voted, and there's no spellbook
+            tier, how = 2, "spellbook"
         else:  # nobody voted: the spellbook's rarity decides
             tier, how = (rarity.spell(self.prompt, a)[0] if a else 0), "spellbook"
         points = rarity.TIERS[tier]["points"]
@@ -400,7 +711,17 @@ class Room:
         if caster:
             caster.gain += points
             caster.best_tier = max(caster.best_tier, tier)
-        if a:
+            caster.stats["spells"] += 1
+            caster.stats["mystery"] += unknown
+            # In Council the votes set the rarity: fewer "I know it"s, rarer.
+            share = (1 - unknown / len(votes) if votes else
+                     rarity.store.share(self.prompt, a) if a and not is_custom(self.prompt) else 1)
+            caster.stats["best"] = better_spell(caster.stats["best"], {"share": share, "points": points,
+                                                                        "name": spell["name"], "tier": tier})
+        for pid, knew in votes.items():
+            if knew and pid in self.players:
+                self.players[pid].stats["knew"] += 1
+        if a and not (caster and caster.bot) and not is_custom(self.prompt):
             rarity.store.record(self.prompt, [a.key])
         c["result"] = {"caster": c["caster"], "spell": spell["name"], "tier": tier, "points": points,
                        "votes": [[pid, knew] for pid, knew in votes.items()], "unknown": unknown,
@@ -435,9 +756,11 @@ class Room:
             return {"ok": False, "reason": "already", "name": a.name, "combat": True}
         p.keys.add(a.key)
         p.spells.append({"text": text, "key": a.key, "name": a.name, "ok": True, "corrected": corrected})
-        tier, points, _ = rarity.spell(self.prompt, a)
+        tier, points, share = rarity.spell(self.prompt, a)
         p.best_tier = max(p.best_tier, tier)
         p.score += points  # answers are still graded: rarity points, as in Classic
+        p.stats["spells"] += 1
+        p.stats["best"] = better_spell(p.stats["best"], {"share": share, "points": points, "name": a.name, "tier": tier})
         self.combat["seq"] += 1
         ch = {"id": self.combat["seq"], "name": a.name, "tier": tier, "at": time.time()}
         reply = {"ok": True, "name": a.name, "corrected": corrected, "tier": tier, "points": points, "combat": True}
@@ -517,7 +840,8 @@ class Room:
                 ch = f["charges"].pop(0)
                 self.combat_fire(pid, ch, best_attack(ch["tier"]), None)
         for p in self.players.values():
-            rarity.store.record(self.prompt, [s["key"] for s in p.spells if s["ok"]])
+            if not p.bot:
+                rarity.store.record(self.prompt, [s["key"] for s in p.spells if s["ok"]])
             p.spells = []
         if self.phase != "fight":
             return  # the last knock-out already ended it
@@ -550,14 +874,30 @@ class Room:
             self.final.append({"id": pid, "place": place, "score": self.players[pid].score,
                                "title": TITLES[place - 1] if place <= len(TITLES) else "",
                                "won": 0, "lost": 0, "kos": f["kos"], "hp": f["hp"], "alive": f["alive"], "dmg": f["dmg"]})
+        self.compute_awards()
         self.set_phase("final")
         self.event("final")
+
+    def custom_answer(self, text):
+        """With the AI judge off, any clean answer to a custom prompt counts."""
+        if judge.enabled() or moderation.is_rude(text):
+            return None
+        key = content.normalize(text)
+        if len(key) < 2:
+            return None
+        a = self.prompt.lookup(key)
+        if not a:
+            self.prompt.add_live(content.Answer([text], 0, 1))
+            a = self.prompt.lookup(key)
+        return a
 
     def council_cast(self, p, text):
         c = self.council
         if p.id != c["caster"] or c["spell"]:
             return {"ok": False, "reason": "closed", "council": True}
         a, corrected = self.prompt.match(text)
+        if not a and is_custom(self.prompt):
+            a, corrected = self.custom_answer(text), False
         if not a:
             return {"ok": False, "reason": "not-accepted", "text": text, "council": True,
                     "why": judge.reason(self.prompt, text)}
@@ -584,20 +924,35 @@ class Room:
             keys = [s["key"] for s in p.spells if s["ok"]]
             for k in keys:
                 owners.setdefault(k, []).append(p.id)
-                if k not in tiers:
+                if k not in tiers and not is_custom(prompt):
                     a = prompt.by_key[k]
                     t, pts, share = rarity.spell(prompt, a)
-                    tiers[k] = {"tier": t, "points": pts, "pct": round(share * 100, 1)}
-        # Count this round only after scoring it, once per player.
+                    tiers[k] = {"tier": t, "points": pts, "pct": round(share * 100, 1), "share": share}
+        if is_custom(prompt):
+            # No spellbook to go by: what's rare is what only you thought of.
+            for k, who in owners.items():
+                t = CUSTOM_UNIQUE_TIER if len(who) == 1 else 0
+                tiers[k] = {"tier": t, "points": rarity.TIERS[t]["points"], "pct": None,
+                            "share": len(who) / max(1, len(self.players))}
+        # Count this round only after scoring it, once per player. Bots
+        # never count: they'd skew what real mages make rare.
         for p in self.players.values():
-            rarity.store.record(prompt, [s["key"] for s in p.spells if s["ok"]])
+            if not p.bot and not is_custom(prompt):
+                rarity.store.record(prompt, [s["key"] for s in p.spells if s["ok"]])
 
         disputes = {k: tuple(sorted(v)) for k, v in owners.items() if len(v) >= 2}
+        covens = self.settings["mode"] == "covens"
+        team_of = {p.id: p.team for p in self.players.values()}
+        # Covens: a spell only your own coven cast is split between you; a
+        # spell both covens cast is a Brawl.
+        coven_split = {k: len(v) for k, v in disputes.items() if covens and len({team_of[x] for x in v}) == 1}
         brawled = set()
         self.brawls = []
-        if self.settings["brawl"] and disputes:
+        if self.settings["brawl"] and disputes and not is_custom(prompt):
             groups = {}
             for k, pids in disputes.items():
+                if k in coven_split:
+                    continue
                 groups.setdefault(pids, []).append(k)
             ranked = sorted(groups.items(), key=lambda kv: -sum(tiers[k]["points"] * len(kv[0]) for k in kv[1]))
             for pids, keys in ranked[:MAX_BRAWLS]:
@@ -621,13 +976,48 @@ class Room:
                     continue
                 info = tiers[s["key"]]
                 dup = ("brawl" if (s["key"], p.id) in brawled else "shared") if s["key"] in disputes else None
-                out.append({"name": s["name"], "ok": True, "tier": info["tier"], "points": info["points"],
+                pts = info["points"]
+                if s["key"] in coven_split:
+                    dup, pts = "coven", info["points"] // coven_split[s["key"]]
+                out.append({"name": s["name"], "ok": True, "tier": info["tier"], "points": pts,
                             "pct": info["pct"], "dup": dup, "corrected": s["corrected"]})
                 if dup != "brawl":
-                    gain += info["points"]
+                    gain += pts
                 p.best_tier = max(p.best_tier, info["tier"])
             p.gain = gain
             self.reveal[p.id] = out
+            st = p.stats
+            for x in out:
+                if not x["ok"]:
+                    continue
+                st["spells"] += 1
+                st["shared" if x["dup"] else "unique"] += 1
+        # Spells of the round: the rarest spells nobody else cast. The very
+        # rarest earns its mage TOP_BONUS. Ties go to the answer further down
+        # the prompt's list (the list runs from common to obscure).
+        line = {a.key: a.line for a in self.prompt.answers}
+        solo_spells = []
+        for p in self.players.values():
+            for sp in p.spells:
+                if sp["ok"] and sp["key"] not in disputes:
+                    info = tiers[sp["key"]]
+                    solo_spells.append({"id": p.id, "name": sp["name"], "tier": info["tier"], "points": info["points"],
+                                        "pct": info["pct"], "share": info["share"], "line": line.get(sp["key"], 0)})
+                    p.stats["best"] = better_spell(p.stats["best"], {"share": info["share"], "points": info["points"],
+                                                                      "name": sp["name"], "tier": info["tier"]})
+        solo_spells.sort(key=lambda x: (x["share"], -x["points"], -x["line"]))
+        self.top = []
+        rank = lambda x: (x["share"], -x["points"], -x["line"])  # noqa: E731
+        # An exact tie for rarest (it happens on custom prompts) earns nobody the bonus.
+        clear = len(solo_spells) < 2 or rank(solo_spells[0]) != rank(solo_spells[1])
+        for i, x in enumerate(solo_spells[:TOP_SHOWN]):
+            bonus = TOP_BONUS if i == 0 and clear else 0
+            self.top.append({k: v for k, v in x.items() if k not in ("share", "line")} | {"bonus": bonus})
+        if self.top and self.top[0]["bonus"]:
+            p = self.players.get(self.top[0]["id"])
+            if p:
+                p.gain += TOP_BONUS
+                p.stats["tops"] += 1
 
     def next_brawl(self):
         self.brawl_i += 1
@@ -664,8 +1054,15 @@ class Room:
                     p.brawl_won += 1
                 else:
                     p.brawl_lost += 1
+                    if self.settings.get("hexes") and self.settings["mode"] in ("classic", "covens"):
+                        p.hex_next = self.rng.choice(HEXES)
+        for i, x in enumerate(duelists):
+            for y in duelists[i + 1:]:
+                pair = tuple(sorted((x, y)))
+                self.rivals[pair] = self.rivals.get(pair, 0) + 1
         for pid in duelists:
-            rarity.store.record(b["prompt"], b["cast"].get(pid, ()))
+            if pid in self.players and not self.players[pid].bot:
+                rarity.store.record(b["prompt"], b["cast"].get(pid, ()))
         self.event("brawl-end", i=self.brawl_i, winners=winners)
 
     def scores(self):
@@ -686,12 +1083,87 @@ class Room:
             self.final.append({"id": p.id, "place": i + 1, "score": p.score,
                                "title": TITLES[i] if i < len(TITLES) else "",
                                "won": p.brawl_won, "lost": p.brawl_lost})
+        self.compute_awards()
         self.set_phase("final")
         self.event("final")
+
+    def team_scores(self):
+        """Each coven's total. During "scores" a round's gains are already in."""
+        out = {t: 0 for t in TEAMS}
+        for p in self.players.values():
+            if p.team in out:
+                out[p.team] += p.score
+        return out
+
+    def compute_awards(self):
+        """Up to AWARDS_SHOWN end-of-match awards. Each candidate picks the mage
+        with the highest value (earliest joined on ties); a mage gets at most
+        one award while another qualifying mage is still empty-handed."""
+        ps = sorted(self.players.values(), key=lambda p: p.joined)
+        if len(ps) < 2:
+            self.awards = []
+            return
+        mode = self.settings["mode"]
+        fs = self.combat["f"] if self.combat else {}
+
+        def most(key, title, about, at_least=1, fmt=None):
+            vals = [(key(p), p) for p in ps]
+            vals = [(v, p) for v, p in vals if v is not None and v >= at_least]
+            if not vals:
+                return None
+            best = max(v for v, _ in vals)
+            who = [p for v, p in vals if v == best]
+            if len(who) > 2:   # a three-way tie isn't much of an award
+                return None
+            return {"key": title.lower().replace(" ", "-").replace("'", ""), "title": title,
+                    "about": about, "ids": [p.id for p in who], "value": fmt(best) if fmt else best}
+
+        def rarest():
+            got = [(p.stats["best"], p) for p in ps if p.stats["best"]]
+            if not got:
+                return None
+            sp, p = min(got, key=lambda x: (x[0]["share"], -x[0]["points"], x[1].joined))
+            return {"key": "rarest", "title": "RAREST SPELL", "about": sp["name"], "ids": [p.id],
+                    "value": sp["tier"], "tier": sp["tier"]}
+
+        cands = [rarest()]
+        if mode == "combat":
+            cands += [most(lambda p: fs.get(p.id, {}).get("dmg"), "HEAVY HITTER", "most damage dealt", 1),
+                      most(lambda p: fs.get(p.id, {}).get("kos"), "KO KING", "most knockouts", 1),
+                      most(lambda p: p.stats["spells"], "SPELL SLINGER", "most spells cast", 3)]
+        elif mode == "council":
+            cands += [most(lambda p: p.stats["mystery"], "MOST MYSTERIOUS", "stumped the most voters", 2),
+                      most(lambda p: p.stats["knew"], "KNOW-IT-ALL", "knew the most spells", 3),
+                      most(lambda p: p.stats["spells"], "SPELL SLINGER", "most spells cast", 3)]
+        else:
+            cands += [most(lambda p: p.stats["spells"], "SPELL SLINGER", "most spells cast", 3),
+                      most(lambda p: p.brawl_won, "BRAWL CHAMPION", "most Brawls won", 1)]
+            if self.rivals:
+                pair, n = max(self.rivals.items(), key=lambda kv: kv[1])
+                if n >= 2 and all(x in self.players for x in pair):
+                    cands.append({"key": "rivals", "title": "RIVALS", "about": f"met in {n} Brawls",
+                                  "ids": list(pair), "value": n})
+            cands += [most(lambda p: p.stats["unique"], "LONE MAGE", "most spells nobody else cast", 3),
+                      most(lambda p: p.stats["shared"], "HIVE MIND", "most spells shared with others", 2)]
+        cands = [c for c in cands if c]
+        out, honored = [], set()
+        # First pass: awards whose winners are all new faces; then the rest.
+        for c in cands:
+            if len(out) < AWARDS_SHOWN and not (set(c["ids"]) & honored):
+                out.append(c)
+                honored |= set(c["ids"])
+        for c in cands:
+            if len(out) < AWARDS_SHOWN and c not in out and all(set(c["ids"]) != set(o["ids"]) for o in out):
+                out.append(c)
+        order = {id(c): i for i, c in enumerate(cands)}
+        out.sort(key=lambda c: order[id(c)])
+        self.awards = out
 
     def back_to_lobby(self):
         for p in self.players.values():
             p.score, p.spells, p.keys, p.gain = 0, [], set(), 0
+            p.hex = p.hex_next = None
+            p.team = None
         self.round, self.prompt, self.reveal, self.brawls, self.final = 0, None, None, [], None
         self.council = None
         self.combat = None
@@ -716,7 +1188,10 @@ class Room:
         if self.phase == "fight":
             return self.combat_cast(p, text)
         if self.phase == "round":
+            p.done = False  # casting again means not done after all
             a, corrected = self.prompt.match(text)
+            if not a and is_custom(self.prompt):
+                a, corrected = self.custom_answer(text), False
             if not a:
                 p.spells.append({"text": text, "key": None, "name": text, "ok": False, "corrected": False})
                 self.bump()
@@ -811,6 +1286,8 @@ class Room:
                     s["rounds"] = msg["rounds"]
                 if msg.get("timer") in TIMER_CHOICES:
                     s["timer"] = msg["timer"]
+                if isinstance(msg.get("hexes"), bool):
+                    s["hexes"] = msg["hexes"]
                 if isinstance(msg.get("brawl"), bool):
                     s["brawl"] = msg["brawl"]
                 if isinstance(msg.get("public"), bool):
@@ -819,12 +1296,40 @@ class Room:
                     s["mode"] = msg["mode"]
                 self.bump()
                 return None
+            if t == "custom" and is_host and self.phase == "lobby":
+                prompts, problem = custom_prompts(msg.get("prompts"), self.code)
+                if problem:
+                    return {"t": "error", "error": problem}
+                self.custom = prompts
+                self.settings["custom"] = len(prompts)
+                self.bump()
+                return {"t": "custom-ok", "n": len(prompts)}
             if t == "start" and is_host and self.phase == "lobby":
                 if len(self.online_players()) < 2:
                     return {"t": "error", "error": "You need at least 2 mages to start."}
                 if self.settings["mode"] == "council" and len(self.online_players()) < COUNCIL_MIN:
                     return {"t": "error", "error": f"The Council needs at least {COUNCIL_MIN} mages."}
+                if self.settings["mode"] == "covens" and len(self.online_players()) < COVENS_MIN:
+                    return {"t": "error", "error": f"Covens needs at least {COVENS_MIN} mages (two per coven)."}
                 self.start()
+                return None
+            if t == "emote" and msg.get("e") in EMOTE_KEYS:
+                now = time.time()
+                if p.emotes and now - p.emotes[-1] < 0.6:
+                    return None
+                if len(p.emotes) == p.emotes.maxlen and now - p.emotes[0] < 6:
+                    return None  # 4 every 6 seconds at most
+                p.emotes.append(now)
+                self.event("emote", pid=p.id, e=msg["e"])
+                self.bump()
+                return None
+            if t == "done" and self.phase == "round" and p.id in self.players:
+                p.done = bool(msg.get("done", True))
+                self.event("done", pid=p.id, done=p.done)
+                if p.done and self.all_done() and self.ends > now_ms():
+                    self.ends = now_ms()  # everyone's done: end the round now
+                    self.tick()
+                self.bump()
                 return None
             if t == "spell" and self.phase == "fight" and self.combat:
                 return self.combat_spell(p, msg)
@@ -851,11 +1356,21 @@ class Room:
             if t == "end" and is_host and self.phase not in ("lobby", "final"):
                 self.finish()
                 return None
+            if t == "addbot" and is_host and self.phase == "lobby":
+                if not self.add_bot():
+                    return {"t": "error", "error": f"A room can have at most {MAX_BOTS} bots."}
+                return None
             if t == "kick" and is_host and msg.get("pid") in self.players and msg.get("pid") != p.id:
                 self.remove(msg["pid"], kicked=True)
                 return None
+            if t == "look":
+                p.look = clean_look(msg.get("look"))
+                self.bump()
+                return None
             if t == "avatar" and isinstance(msg.get("avatar"), int):
                 p.avatar = msg["avatar"] % AVATARS
+                if "look" in msg:
+                    p.look = clean_look(msg.get("look"))
                 self.bump()
                 return None
             if t == "leave":
@@ -880,7 +1395,8 @@ class Room:
             if self.prompt and self.phase != "lobby":
                 pack = content.PACKS.get(self.prompt.pack)
                 s["prompt"] = {"text": self.prompt.text, "pack": self.prompt.pack,
-                               "packName": pack.name if pack else "", "color": pack.color if pack else ""}
+                               "packName": pack.name if pack else "Custom" if is_custom(self.prompt) else "",
+                               "color": pack.color if pack else "#FF3EB5"}
             if me and self.phase in ("countdown", "round"):
                 s["mine"] = [{"name": x["name"], "ok": x["ok"], "corrected": x["corrected"]} for x in me.spells]
             if self.reveal is not None and self.phase in ("reveal", "brawl_intro", "brawl", "brawl_end", "scores"):
@@ -930,6 +1446,13 @@ class Room:
                 s["gains"], s["mvp"] = self.gains, self.mvp
             if self.phase == "final":
                 s["final"] = self.final
+                s["awards"] = self.awards or []
+            if self.settings["mode"] == "covens" and self.phase != "lobby":
+                s["teams"] = self.team_scores()
+            if self.top is not None and self.phase in ("reveal", "brawl_intro", "brawl", "brawl_end", "scores"):
+                s["top"] = self.top
+            if pid == self.host and self.phase == "lobby":
+                s["custom"] = [p.text for p in self.custom]
             if me:
                 s["me"] = {"bestTier": me.best_tier, "won": me.brawl_won, "lost": me.brawl_lost}
             return s
@@ -949,12 +1472,12 @@ class Rooms:
         with self.lock:
             for code, r in list(self.rooms.items()):
                 idle = t - r.touched
-                nobody = not any(p.online() for p in r.players.values())
+                nobody = not r.humans(online=True)
                 if r.closed or (nobody and idle > 600) or idle > 3 * 3600:
                     r.closed = True
                     del self.rooms[code]
 
-    def create(self, name, avatar, client=""):
+    def create(self, name, avatar, client="", look=None):
         self.sweep()
         with self.lock:
             if len(self.rooms) >= MAX_ROOMS:
@@ -965,7 +1488,7 @@ class Rooms:
                     break
             room = Room(code)
             self.rooms[code] = room
-        p, err = room.add(name, avatar, client)
+        p, err = room.add(name, avatar, client, look)
         return room, p, err
 
     def find_public(self, client=""):
@@ -975,15 +1498,32 @@ class Rooms:
         with self.lock:
             open_rooms = [r for r in self.rooms.values()
                           if not r.closed and r.settings.get("public") and len(r.players) < MAX_PLAYERS
-                          and r.online_players() and not (client and client in r.banned)]
+                          and r.humans(online=True) and not (client and client in r.banned)]
         for phases in (("lobby",), None):
             cands = [r for r in open_rooms if phases is None or r.phase in phases]
             if cands:
                 return random.choice(cands)
         return None
 
-    def create_public(self, name, avatar, client=""):
-        room, p, err = self.create(name, avatar, client)
+    def list_public(self, client="", limit=12):
+        """Open public rooms for the room list: lobbies first, then the
+        fullest games."""
+        self.sweep()
+        with self.lock:
+            rs = [r for r in self.rooms.values()
+                  if not r.closed and r.settings.get("public") and r.humans(online=True)
+                  and not (client and client in r.banned)]
+        rs.sort(key=lambda r: (r.phase != "lobby", len(r.players) >= MAX_PLAYERS, -len(r.players)))
+        return [r.listing() for r in rs[:limit]]
+
+    def playing(self):
+        """Mages online in any room right now (bots don't count)."""
+        with self.lock:
+            rs = list(self.rooms.values())
+        return sum(len(r.humans(online=True)) for r in rs if not r.closed)
+
+    def create_public(self, name, avatar, client="", look=None):
+        room, p, err = self.create(name, avatar, client, look)
         if room:
             room.settings["public"] = True
         return room, p, err

@@ -213,7 +213,8 @@ class Prompt:
         by_key[answer.key] = answer
         for k in answer.keys:
             index.setdefault(k, answer)
-            ANSWER_PROMPTS.setdefault(k, []).append(self.id)
+            if self.pack != "custom":  # a room's own prompt isn't in PROMPTS
+                ANSWER_PROMPTS.setdefault(k, []).append(self.id)
         self.answers = self.answers + [answer]
         self.index, self.by_key = index, by_key
         self._parts = None

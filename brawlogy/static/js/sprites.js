@@ -374,8 +374,46 @@
     }
   }
 
+  // Cosmetics: { hat, trim, orb, aura } keys from the catalog (setLooks).
+  let LOOKS = {};
+  function setLooks(cat) {
+    LOOKS = {};
+    Object.keys(cat || {}).forEach((slot) => { LOOKS[slot] = {}; cat[slot].forEach((it) => { LOOKS[slot][it.key] = it; }); });
+    cache.clear();
+  }
+  function lookItem(look, slot) { return look && look[slot] && LOOKS[slot] ? LOOKS[slot][look[slot]] : null; }
+  function dressed(P, look) {
+    if (!look) return P;
+    const Q = Object.assign({}, P);
+    const hat = lookItem(look, "hat"), trim = lookItem(look, "trim"), orbL = lookItem(look, "orb");
+    if (hat && hat.key !== P.hat) {
+      Q.hat = hat.key;
+      if (hat.key === "crown") Q.hatC = "#ffd447";
+      else if (P.hat === "crown" || P.hat === "none") Q.hatC = shade(P.robe, 0.1);
+      if (hat.key === "band" && P.hat !== "band") Q.hatC = P.acc;
+    }
+    if (trim) Q.acc = trim.color;
+    if (orbL) { Q.orb = orbL.color; Q.orb2 = orbL.color; }
+    return Q;
+  }
+  function drawAura(G, look, o) {
+    const a = lookItem(look, "aura");
+    if (!a) return;
+    const col = a.color;
+    G.glows.unshift([16, 19, 12, col, 0.5]);
+    // a few sparkles that twinkle with the idle bob
+    const L = shade(col, 0.5), ph = (o.bob || 0) + (o.orbBob || 0);
+    const pts = ph % 2 ? [[3, 9], [28, 14], [5, 27], [27, 26], [1, 18]] : [[4, 12], [29, 10], [3, 24], [28, 22], [30, 18]];
+    pts.forEach(([x, y], i) => {
+      const c = a.key === "prism" ? PRISM[i % PRISM.length] : i % 2 ? col : L;
+      G.px(x, y, 1, 1, c);
+      if (i < 2) { G.px(x - 1, y, 1, 1, rgba(c, 0.5)); G.px(x + 1, y, 1, 1, rgba(c, 0.5)); G.px(x, y - 1, 1, 1, rgba(c, 0.5)); G.px(x, y + 1, 1, 1, rgba(c, 0.5)); }
+    });
+  }
+
   function drawMage(P, pose, o) {
     o = o || {};
+    P = dressed(P, o.look);
     const G = grid(32, 32);
     const b = o.bob || 0;
     if (P.body === "dragon" || P.body === "cat") { /* tails etc. live in drawBody */ }
@@ -389,6 +427,7 @@
     }
     drawArms(G, P, pose, o);
     outline(G);
+    drawAura(G, o.look, o);
     return G;
   }
 
@@ -404,11 +443,13 @@
   }
 
   // Idle animation helper: bob, blink and orb float for any avatar canvas.
-  function animatedAvatar(canvas, idx, pose, t) {
+  function animatedAvatar(canvas, idx, pose, t, look) {
     const bob = Math.floor(t / 600) % 2;
     const blink = (t % 3700) < 140;
     const orbBob = Math.floor(t / 400) % 2;
-    avatar(canvas, idx, pose, { bob: pose === 0 ? bob : 0, blink, orbBob: pose === 0 ? orbBob : 0 });
+    const o = { bob: pose === 0 ? bob : 0, blink, orbBob: pose === 0 ? orbBob : 0 };
+    if (look && Object.keys(look).length) o.look = look;
+    avatar(canvas, idx, pose, o);
   }
 
   function mascot(canvas, t, opts) {
@@ -614,6 +655,6 @@
 
   window.Sprites = {
     COUNT: AV.length, AVATARS: AV.map((a) => a.n), TIER_COLORS, PRISM,
-    avatar, animatedAvatar, mascot, sigil, packIcon, crown, grimoire, hourglass, brandOrb, brazier, shade,
+    avatar, animatedAvatar, mascot, setLooks, sigil, packIcon, crown, grimoire, hourglass, brandOrb, brazier, shade,
   };
 })();

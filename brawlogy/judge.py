@@ -238,9 +238,11 @@ def ask(prompt, text):
     if not _spend():
         log.warning("Brawlogy judge: hourly limit of %d checks reached", PER_HOUR)
         raise CheckFailed(FAIL_LIMIT)
+    examples = _examples(prompt)
     user = (f"Prompt: {prompt.text}\n"
-            f"Some answers already on the game's list, to show what counts: {_examples(prompt)}\n"
-            f"Player's answer: <answer>{text}</answer>")
+            + (f"Some answers already on the game's list, to show what counts: {examples}\n" if examples else
+               "This prompt was written by the players for their own game; judge the answer on the prompt alone.\n")
+            + f"Player's answer: <answer>{text}</answer>")
     t = time.time()
     try:
         r = _get_client().messages.create(
@@ -581,8 +583,8 @@ def _warm():
 
 
 def _save(pid, key, verdict):
-    if _table is None or rarity.store.engine is None:
-        return
+    if _table is None or rarity.store.engine is None or pid.startswith("custom/"):
+        return  # a room's own prompt lives only as long as the room
     try:
         with rarity.store.engine.begin() as c:
             c.execute(_table.delete().where(_table.c.prompt_id == pid, _table.c.answer == key[:120]))

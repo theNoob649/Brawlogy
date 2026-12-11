@@ -17,7 +17,7 @@
   const RANDOM_PACK = { key: "random", name: "Random", color: "#8478E6", icon: "star", blurb: "A different pack every round." };
   // SOLO_PAGES: spells that count per solo round. The round ends when they're
   // all filled, so a weak spell takes a page a rarer one could have had.
-  const SOLO_ROUNDS = 7, SOLO_SECS = 25, SOLO_PAGES = 3, WEAVE_MS = 2000, BRAWL_MS = 15000;
+  const SOLO_ROUNDS = 7, DAILY_ROUNDS = 3, SOLO_SECS = 25, SOLO_PAGES = 3, WEAVE_MS = 2000, BRAWL_MS = 15000;
   const NAME_RE = /^[A-Za-z0-9 _.\-]{3,12}$/;
   const ELEMENTS = ["#8fe9ff", "#ff7a2f", "#fff275"]; // ice, fire, lightning
   const CONFETTI = ["#B23CFF", "#FF3EB5", "#FFD447", "#3D7BFF", "#6FCF4A", "#ffffff"];
@@ -50,13 +50,18 @@
     c.setAttribute("aria-hidden", "true");
     return c;
   }
-  function avatarCanvas(idx, size, pose, cls) {
+  // A mage's portrait. `who` is a player ({avatar, look}) or a bare avatar index.
+  function avatarCanvas(who, size, pose, cls) {
     const c = cnv(size, size, cls);
-    Sprites.avatar(c, idx, pose || 0);
+    if (who && typeof who === "object") Sprites.avatar(c, who.avatar | 0, pose || 0, who.look ? { look: who.look } : undefined);
+    else Sprites.avatar(c, who, pose || 0);
     return c;
   }
+  const lookOf = (node) => { try { return node.dataset.look ? JSON.parse(node.dataset.look) : null; } catch (_) { return null; } };
   const tierName = (t) => (TIERS[t] && TIERS[t].name) || "-";
   const tierColor = (t) => (t >= 5 ? "#ff6ad5" : (TIERS[t] && TIERS[t].color) || "#9AA0B4");
+  // A room code as shown on screen: dots while "Hide room codes" is on.
+  const shownCode = (code) => (prefs.hideCode ? "\u2022\u2022\u2022\u2022" : code);
 
   // ------------------------------------------------------------------
   // Preferences (this browser)
@@ -64,6 +69,10 @@
   const prefs = Object.assign({
     music: true, sound: true, mana: 3, pack: "classics", name: "", avatar: (Math.random() * Sprites.COUNT) | 0, tutorial: false,
     room: { pack: "classics", rounds: 5, timer: 25, brawl: true, mode: "classic" },
+    // Settings (the gear): volumes 0-100, screen flashes, calm mode, hidden
+    // room codes for streams and projectors, other mages' quick chat.
+    look: {},
+    vol: { music: 100, sfx: 100 }, flashes: true, calm: false, hideCode: false, chat: true,
   }, store.get("brawlogy:prefs", {}));
   function savePrefs() { store.set("brawlogy:prefs", prefs); }
   if (!prefs.name) {
@@ -80,7 +89,7 @@
     return {
       v: 1, spells: 0, points: 0, topTier: -1, ones: 0,
       solo: { games: 0, rounds: 0, best: 0, bestRound: 0, pure: 0, up: 0, down: 0, mana: 0, byPack: {} },
-      mp: { games: 0, wins: 0, podiums: 0, brawls: 0, brawlsWon: 0, brawlsLost: 0, streak: 0, bestStreak: 0, chain: 0, hosted: 0, maxRoom: 0, packsWon: [] },
+      mp: { games: 0, wins: 0, podiums: 0, brawls: 0, brawlsWon: 0, brawlsLost: 0, streak: 0, bestStreak: 0, chain: 0, hosted: 0, maxRoom: 0, awards: 0, packsWon: [] },
       plays: {}, ach: {},
     };
   }
@@ -118,6 +127,10 @@
     { key: "grimoire", name: "Grimoire", desc: "Cast 1,000 valid spells.", rule: (s) => s.spells >= 1000 },
     { key: "alexandria", name: "Library of Alexandria", desc: "Cast 10,000 valid spells.", rule: (s) => s.spells >= 10000 },
     { key: "chain", name: "Chain Duelist", desc: "Win 3 Brawls in one game.", rule: (s) => s.mp.chain >= 3 },
+    { key: "daily-3", name: "Ritual Habit", desc: "Play the Daily Spell 3 days in a row.", rule: (s) => !!s.daily && s.daily.best >= 3 },
+    { key: "daily-7", name: "Weekly Incantation", desc: "Play the Daily Spell 7 days in a row.", rule: (s) => !!s.daily && s.daily.best >= 7 },
+    { key: "decorated", name: "Decorated", desc: "Win an end-of-match award in a room.", rule: (s) => s.mp.awards >= 1 },
+    { key: "hall-of-fame", name: "Hall of Fame", desc: "Win 10 end-of-match awards.", rule: (s) => s.mp.awards >= 10 },
     { key: "secret", name: "Brews and Spells", desc: "Cast \"jinxed\" as a spell. A tip of the hat to the potion-makers.", secret: true },
   ];
   function unlock(key) {
@@ -203,6 +216,7 @@
     updateMusic();
     sceneFor(id);
     paintLeave();
+    paintQuickChat();
     if (!EMBED) window.scrollTo(0, 0);
   }
   // A LEAVE button in the top bar whenever you're in a room or a solo run.
@@ -231,6 +245,9 @@
   // Brawls, gold for the crowning, calm violet everywhere else.
   function sceneFor(id) {
     if (!window.Scene) return;
+    // The room lobby is a cozy lounge; everything else happens in the arena.
+    if (Scene.place) Scene.place(id === "s-lobby" ? "lounge" : "arena");
+    document.body.dataset.place = id === "s-lobby" ? "lounge" : "arena";
     Scene.mood(id === "s-brawl" || id === "s-combat" ? "storm" : id === "s-final" ? "gold" : "calm");
     let tint = "#B23CFF";
     if (id === "s-solo" && cur && cur.pack) tint = cur.pack.color;
@@ -280,6 +297,54 @@
   $("#btn-help").addEventListener("click", () => openModal("m-help"));
   $("#btn-ach").addEventListener("click", () => { renderAch(); openModal("m-ach"); });
 
+  // ---------------- settings (the gear) ----------------
+  function applySettings() {
+    Sfx.setVolume("music", prefs.vol.music / 100);
+    Sfx.setVolume("sfx", prefs.vol.sfx / 100);
+    FX.setFlash(prefs.flashes);
+    FX.setCalm(prefs.calm);
+    if (window.Scene) { Scene.setFlash(prefs.flashes); Scene.setCalm(prefs.calm); }
+    document.body.classList.toggle("calm", !!prefs.calm);
+    document.body.classList.toggle("no-flash", !prefs.flashes);
+  }
+  function paintSettings() {
+    ["music", "sfx"].forEach((k) => {
+      $(`#opt-${k}`).value = prefs.vol[k];
+      $(`#opt-${k}-v`).textContent = prefs.vol[k] + "%";
+      $(`#opt-${k}`).style.setProperty("--fill", prefs.vol[k] + "%");
+    });
+    $("#opt-flash").checked = !!prefs.flashes;
+    $("#opt-calm").checked = !!prefs.calm;
+    $("#opt-hide").checked = !!prefs.hideCode;
+    $("#opt-chat").checked = !!prefs.chat;
+  }
+  ["music", "sfx"].forEach((k) => {
+    $(`#opt-${k}`).addEventListener("input", (e) => {
+      prefs.vol[k] = clamp(Math.round(Number(e.target.value) || 0), 0, 100);
+      savePrefs();
+      applySettings();
+      paintSettings();
+    });
+  });
+  $("#opt-sfx").addEventListener("change", () => Sfx.play("click"));
+  [["#opt-flash", "flashes"], ["#opt-calm", "calm"], ["#opt-hide", "hideCode"], ["#opt-chat", "chat"]].forEach(([sel, key]) => {
+    $(sel).addEventListener("change", (e) => {
+      prefs[key] = e.target.checked;
+      savePrefs();
+      applySettings();
+      Sfx.play("click");
+      if (key === "hideCode") { hideCodeInUrl(); if (mp.st) { renderPhase(mp.st); if (mp.st.phase === "lobby") renderLobby(mp.st); } renderMenu(); }
+    });
+  });
+  $("#btn-settings").addEventListener("click", () => { paintSettings(); openModal("m-settings"); });
+  // With codes hidden, a join link in the address bar would give it away.
+  function hideCodeInUrl() {
+    if (!prefs.hideCode || EMBED) return;
+    if (/\/join\/|[?&]room=/.test(location.pathname + location.search)) {
+      try { history.replaceState(null, "", (BASE || "") + "/play"); } catch (_) { /* ignore */ }
+    }
+  }
+
   function renderTierTable() {
     const t = $("#tier-table");
     t.innerHTML = "";
@@ -311,7 +376,26 @@
     const s = store.get("brawlogy:seat", null);
     return s && s.code && Date.now() - (s.at || 0) < 3 * 3600 * 1000 ? s : null;
   }
+  // "38 mages playing now" on the menu, once there's a crowd worth showing.
+  const LIVE_MIN = 5;
+  let liveT = null;
+  async function loadLive() {
+    const r = await Net.api(BASE, "/api/public");
+    if (!r || !r.ok) return;
+    const n = r.playing || 0;
+    const pill = $("#menu-live");
+    pill.hidden = n < LIVE_MIN;
+    $("span", pill).innerHTML = `<b>${fmt(n)}</b> mages playing right now`;
+  }
+  function watchLive() {
+    loadLive();
+    clearInterval(liveT);
+    liveT = setInterval(() => { if (screen === "s-menu" && !document.hidden) loadLive(); else if (screen !== "s-menu") clearInterval(liveT); }, 20000);
+  }
   function renderMenu() {
+    watchLive();
+    loadDaily();
+    paintDaily();
     const chips = [];
     if (save.solo.best) chips.push(["BEST SOLO", fmt(save.solo.best)]);
     if (save.spells) chips.push(["SPELLS CAST", fmt(save.spells)]);
@@ -326,7 +410,7 @@
     const resumeBtn = $("[data-go=resume]", box), dropBtn = $("[data-go=discard]", box);
     if (seat) {
       box.dataset.kind = "seat";
-      $("#resume-text").textContent = `You still have a seat in room ${seat.code}.`;
+      $("#resume-text").textContent = `You still have a seat in room ${shownCode(seat.code)}.`;
       resumeBtn.textContent = "REJOIN";
       dropBtn.textContent = "FORGET";
       box.hidden = false;
@@ -354,6 +438,7 @@
       case "menu": abandonSolo(); renderMenu(); show("s-menu"); break;
       case "solo": abandonSolo(); openSoloSetup(); break;
       case "solo-again": startSolo(solo ? solo.packKey : prefs.pack); break;
+      case "daily": abandonSolo(); startDaily(); break;
       case "create": openForm("create"); break;
       case "join": openForm("join"); break;
       case "public": openForm("public"); break;
@@ -413,6 +498,7 @@
   let cur = null;  // the round being played
   let flip = null; // grimoire page turn: {at, color}
 
+  const runRounds = () => (solo && solo.daily ? DAILY_ROUNDS : SOLO_ROUNDS);
   function newRun(packKey) {
     return { packKey, mana: prefs.mana, round: 0, total: 0, rounds: [], used: [], best: -1, up: 0, down: 0, spent: 0, spells: 0 };
   }
@@ -430,7 +516,7 @@
     nextSoloRound();
   }
   function saveDraft() {
-    store.set("brawlogy:draft", Object.assign({ at: Date.now() }, solo));
+    store.set(solo.daily ? "brawlogy:daily-draft" : "brawlogy:draft", Object.assign({ at: Date.now() }, solo));
   }
   function abandonSolo() {
     if (cur && !cur.ended) cur.ended = true;
@@ -442,8 +528,11 @@
     // turn instead of repeating every few games.
     const seen = store.get("brawlogy:seen", []).filter((id) => solo.used.indexOf(id) < 0);
     // Each pack is a shuffled deck: every prompt comes up once before any repeats.
-    const r = await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300), decks: store.get("brawlogy:decks", {}) });
+    const r = solo.daily
+      ? await Net.api(BASE, "/api/daily/round", { i: solo.round, date: solo.daily.date })
+      : await Net.api(BASE, "/api/solo/round", { pack: solo.packKey, exclude: seen.concat(solo.used).slice(-300), decks: store.get("brawlogy:decks", {}) });
     if (!r.ok) {
+      if (solo.daily && r.stale) store.del("brawlogy:daily-draft");
       toast("Can't start the round", r.error || "Try again in a moment.", true);
       renderMenu();
       show("s-menu");
@@ -452,6 +541,7 @@
     if (r.decks && typeof r.decks === "object") store.set("brawlogy:decks", r.decks);
     solo.round += 1;
     solo.used.push(r.prompt.id);
+    if (solo.daily) solo.daily.tokens[solo.round - 1] = r.token;
     store.set("brawlogy:seen", store.get("brawlogy:seen", []).filter((id) => id !== r.prompt.id).concat(r.prompt.id).slice(-300));
     const round = cur = {
       token: r.token, prompt: r.prompt, pack: r.pack, spells: [], cards: [], keys: new Set(), mana: solo.mana,
@@ -460,7 +550,7 @@
     };
     const scr = $("#s-solo");
     scr.style.setProperty("--pack", r.pack.color);
-    $("#so-round").textContent = `ROUND ${solo.round} / ${SOLO_ROUNDS}`;
+    $("#so-round").textContent = solo.daily ? `DAILY #${solo.daily.n} · ${solo.round} / ${runRounds()}` : `ROUND ${solo.round} / ${runRounds()}`;
     $("#so-pack").textContent = r.pack.name;
     $(".prompt-text", $("#so-prompt")).textContent = r.prompt.text;
     clearCards($("#so-cards"));
@@ -474,7 +564,7 @@
     inp.value = "";
     inp.disabled = true;
     show("s-solo");
-    soloReady(`ROUND ${solo.round} OF ${SOLO_ROUNDS}`, r.prompt.text, () => {
+    soloReady(solo.daily ? `DAILY SPELL · ${solo.round} OF ${runRounds()}` : `ROUND ${solo.round} OF ${runRounds()}`, r.prompt.text, () => {
       if (cur !== round || screen !== "s-solo") return;
       round.started = true;
       round.endsAt = performance.now() + SOLO_SECS * 1000;
@@ -533,7 +623,7 @@
     else if (c.sealed) right = "SEALED";
     else if (c.dispelled) right = `DISPELLED<b>${esc(tierName(c.tier))}</b>`;
     else {
-      const badge = c.dup ? `<span class="dup ${c.dup}">${c.dup === "brawl" ? "BRAWL" : "SHARED"}</span>` : "";
+      const badge = c.dup ? `<span class="dup ${c.dup}">${c.dup === "brawl" ? "BRAWL" : c.dup === "coven" ? "COVEN" : "SHARED"}</span>` : "";
       right = `${esc(tierName(c.tier).toUpperCase())}${badge}<b>${c.dup === "brawl" ? "AT STAKE" : "+" + fmt(c.points)}</b>`;
     }
     d.appendChild(el("span", "ct", right));
@@ -760,7 +850,8 @@
     msg("so", full() ? "Your grimoire is full! The round is over." : "Time! The round is over.");
     Net.api(BASE, "/api/solo/finish", { token: round.token, keys: round.spells.map((s) => s.key) });
     const pts = round.spells.reduce((a, s) => a + s.points, 0);
-    solo.rounds.push({ prompt: round.prompt.text, pack: round.pack.name, points: pts, spells: round.spells.length });
+    solo.rounds.push({ prompt: round.prompt.text, pack: round.pack.name, points: pts, spells: round.spells.length,
+      tiers: round.spells.map((x) => x.tier) });
     solo.spells += round.spells.length;
     save.solo.rounds += 1;
     save.spells += round.spells.length;
@@ -773,7 +864,7 @@
     save.plays[round.pack.key] = (save.plays[round.pack.key] || 0) + 1;
     persist();
     checkAch();
-    if (solo.round < SOLO_ROUNDS) saveDraft();
+    if (solo.round < runRounds()) saveDraft();
     setTimeout(() => { if (cur === round) showSoloSummary(round, pts); }, 900);
   }
 
@@ -808,14 +899,15 @@
       ? `${pages} Recasts: ${round.recasts} (traded up ${round.ups}, down ${round.downs}). Mana left: ${round.mana}.`
       : `${pages} No recasts this round. Mana left: ${round.mana}.`;
     $("#sum-trades").textContent = `${t} Total score: ${fmt(solo.total)}.`;
-    $("#sum-next").innerHTML = solo.round < SOLO_ROUNDS ? "NEXT ROUND &#9654;" : "SEE RESULTS &#9654;";
+    $("#sum-next").innerHTML = solo.round < runRounds() ? "NEXT ROUND &#9654;" : "SEE RESULTS &#9654;";
     show("s-solo-sum");
     $("#sum-next").focus({ preventScroll: true });
   }
   $("#sum-next").addEventListener("click", () => {
     Sfx.play("click");
     if (!solo) return;
-    if (solo.round < SOLO_ROUNDS) nextSoloRound();
+    if (solo.round < runRounds()) nextSoloRound();
+    else if (solo.daily) endDaily();
     else endSolo();
   });
 
@@ -836,6 +928,10 @@
     checkAch();
     store.del("brawlogy:draft");
 
+    $("#end-title").textContent = "SPELLBOOK CLOSED";
+    $("#end-daily").hidden = true;
+    $("#end-share").hidden = true;
+    $("#end-again").hidden = $("#end-pack").hidden = false;
     $("#end-score").textContent = "0";
     rollUp($("#end-score"), 0, run.total, 1400);
     $("#end-best").textContent = newBest ? "NEW HIGH SCORE!" : `BEST ${fmt(save.solo.best)}`;
@@ -852,15 +948,227 @@
   }
 
   // ------------------------------------------------------------------
+  // Daily Spell: three prompts, the same for everyone, once a day
+  // ------------------------------------------------------------------
+  const DL_SQUARES = ["⬜", "\u{1F7E9}", "\u{1F7E6}", "\u{1F7EA}", "\u{1F7E7}", "\u{1F308}"];
+  let dailyInfo = null;
+  function dayBefore(iso) {
+    const d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function dailySave() {
+    return save.daily || (save.daily = { last: "", streak: 0, best: 0, plays: 0, history: {} });
+  }
+  function dailyStreak() {
+    // A streak lives while you played today or yesterday.
+    const d = dailySave();
+    if (!dailyInfo || !d.last) return 0;
+    return d.last === dailyInfo.date || d.last === dayBefore(dailyInfo.date) ? d.streak : 0;
+  }
+  async function loadDaily() {
+    const r = await Net.api(BASE, "/api/daily");
+    if (!r || !r.ok) return;
+    dailyInfo = r;
+    const h = dailySave().history[r.date];
+    if (h && r.played && r.pct != null) { h.pct = r.pct; h.others = Math.max(0, r.players - 1); persist(); }
+    paintDaily();
+  }
+  function paintDaily() {
+    const box = $("#daily");
+    if (!dailyInfo) { box.hidden = true; return; }
+    box.hidden = false;
+    const mine = dailySave().history[dailyInfo.date];
+    const draft = store.get("brawlogy:daily-draft", null);
+    const going = draft && draft.daily && draft.daily.date === dailyInfo.date && draft.round > 0;
+    $("#dl-n").textContent = "#" + dailyInfo.n;
+    const streak = dailyStreak();
+    $("#dl-streak").hidden = !streak;
+    $("#dl-streak").innerHTML = `\u{1F525} <b>${streak}</b>`;
+    $("#dl-streak").title = `${streak}-day streak`;
+    box.classList.toggle("done", !!mine);
+    if (mine) {
+      const pct = mine.pct == null ? "" : mine.others ? ` Better than ${mine.pct}% of today's mages.` : " First to finish today!";
+      $("#dl-sub").textContent = `Done: ${fmt(mine.score)} points.${pct}`;
+    } else if (going) {
+      $("#dl-sub").textContent = `${draft.round} of ${DAILY_ROUNDS} done, ${fmt(draft.total)} points so far.`;
+    } else {
+      $("#dl-sub").textContent = `${DAILY_ROUNDS} prompts. Same for everyone. ${dailyInfo.players ? fmt(dailyInfo.players) + " mages played today." : "Be the first today!"}`;
+    }
+    $("#dl-play").hidden = !!mine;
+    $("#dl-play").textContent = going ? "CONTINUE" : "PLAY";
+    $("#dl-share").hidden = !mine;
+  }
+  function startDaily() {
+    if (!dailyInfo) { toast("Daily Spell", "Still loading. Try again in a second.", true); loadDaily(); return; }
+    if (dailySave().history[dailyInfo.date]) { paintDaily(); return; }
+    const draft = store.get("brawlogy:daily-draft", null);
+    if (draft && draft.daily && draft.daily.date === dailyInfo.date && draft.round > 0) {
+      solo = Object.assign(newRun("daily"), draft);
+    } else {
+      store.del("brawlogy:daily-draft");
+      solo = newRun("daily");
+      solo.mana = 3;
+      solo.daily = { date: dailyInfo.date, n: dailyInfo.n, tokens: [] };
+    }
+    nextSoloRound();
+  }
+  function dailyGrid(rounds) {
+    return rounds.map((r) => {
+      const t = (r.tiers || []).slice().sort((a, b) => b - a);
+      let row = "";
+      for (let i = 0; i < SOLO_PAGES; i++) row += t[i] != null ? DL_SQUARES[t[i]] : "⬛";
+      return row;
+    });
+  }
+  function shareDaily(date) {
+    const h = dailySave().history[date];
+    if (!h) return;
+    const lines = [`Brawlogy Daily Spell #${h.n}`, ...h.grid, `${fmt(h.score)} points` + (h.streak > 1 ? ` · \u{1F525}${h.streak}` : ""),
+      location.origin + BASE + "/play"];
+    const text = lines.join("\n");
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ text }).catch(() => {});
+      return;
+    }
+    const done = () => toast("Copied!", "Your Daily Spell card is ready to paste.");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+    else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    const ta = el("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (_) { toast("Couldn't copy", text, true); }
+    ta.remove();
+  }
+  $("#dl-share").addEventListener("click", () => { Sfx.play("click"); if (dailyInfo) shareDaily(dailyInfo.date); });
+  $("#end-share").addEventListener("click", () => { Sfx.play("click"); shareDaily($("#end-share").dataset.date); });
+
+  async function endDaily() {
+    const run = solo;
+    cur = null;
+    const dl = run.daily;
+    const d = dailySave();
+    store.del("brawlogy:daily-draft");
+    const first = !d.history[dl.date];
+    if (first) {
+      d.streak = d.last === dayBefore(dl.date) ? d.streak + 1 : d.last === dl.date ? d.streak : 1;
+      d.last = dl.date;
+      d.best = Math.max(d.best, d.streak);
+      d.plays += 1;
+      d.history[dl.date] = { n: dl.n, score: run.total, grid: dailyGrid(run.rounds), streak: d.streak, pct: null };
+      const keys = Object.keys(d.history).sort();
+      keys.slice(0, -30).forEach((k) => delete d.history[k]);
+    }
+    save.solo.up += run.up;
+    save.solo.down += run.down;
+    save.solo.mana += run.spent;
+    persist();
+    checkAch();
+    const h = d.history[dl.date];
+    $("#end-title").textContent = `DAILY SPELL #${dl.n}`;
+    $("#end-score").textContent = "0";
+    rollUp($("#end-score"), 0, run.total, 1400);
+    $("#end-best").textContent = h.streak > 1 ? `\u{1F525} ${h.streak}-DAY STREAK` : "COME BACK TOMORROW FOR A NEW ONE";
+    $("#end-stats").innerHTML = [["SPELLS CAST", fmt(run.spells)], ["RAREST", run.best >= 0 ? tierName(run.best) : "-"], ["MANA SPENT", run.spent]]
+      .map(([k, v]) => `<span class="chip">${esc(k)} <b>${esc(v)}</b></span>`).join("");
+    const grid = $("#end-grid");
+    grid.innerHTML = "";
+    run.rounds.forEach((r, i) => {
+      const row = el("div", "dl-row");
+      row.style.animationDelay = (0.3 + i * 0.25).toFixed(2) + "s";
+      const t = (r.tiers || []).slice().sort((a, b) => b - a);
+      for (let k = 0; k < SOLO_PAGES; k++) row.appendChild(el("i", "sq" + (t[k] != null ? " t" + t[k] : " empty"), ""));
+      row.appendChild(el("span", "dl-p", esc(r.prompt)));
+      row.appendChild(el("b", null, fmt(r.points)));
+      grid.appendChild(row);
+    });
+    $("#end-rounds").innerHTML = "";
+    $("#end-rank").textContent = "Comparing with today's mages...";
+    $("#end-daily").hidden = false;
+    $("#end-share").hidden = false;
+    $("#end-share").dataset.date = dl.date;
+    $("#end-again").hidden = $("#end-pack").hidden = true;
+    show("s-solo-end");
+    Sfx.play("final");
+    FX.confetti(100, CONFETTI);
+    const r = await Net.api(BASE, "/api/daily/finish", { date: dl.date, score: run.total, tokens: dl.tokens });
+    if (r && r.ok && r.pct != null) {
+      const others = Math.max(0, (r.players || 1) - 1);
+      h.pct = r.pct;
+      h.others = others;
+      persist();
+      $("#end-rank").innerHTML = others
+        ? `Better than <b>${r.pct}%</b> of the ${fmt(others)} other mage${others > 1 ? "s" : ""} today.` + (r.score != null && r.score !== run.total ? ` Your first run (${fmt(r.score)}) is the one that counts.` : "")
+        : "You're the first mage to finish today's Daily Spell!";
+    } else {
+      $("#end-rank").textContent = "Couldn't compare scores right now. Your result is saved.";
+    }
+  }
+
+  // ------------------------------------------------------------------
   // Multiplayer: create / join
   // ------------------------------------------------------------------
   let formMode = "join";
+  let roomListT = 0;
+  // PUBLIC ROOM: the open public rooms, refreshed every few seconds.
+  const MODE_NAMES = { classic: "Classic", council: "Council", combat: "Combat", covens: "Covens" };
+  async function loadRoomList() {
+    const r = await Net.api(BASE, "/api/public");
+    if (!r || !r.ok || screen !== "s-form" || formMode !== "public") return;
+    renderRoomList(r.rooms || []);
+  }
+  function renderRoomList(rooms) {
+    const ul = $("#f-rooms");
+    const sig = JSON.stringify(rooms);
+    if (ul.dataset.sig === sig) return;
+    ul.dataset.sig = sig;
+    $("#f-rooms-n").textContent = rooms.length ? String(rooms.length) : "";
+    ul.innerHTML = "";
+    if (!rooms.length) {
+      ul.appendChild(el("li", "room-none", "No public rooms are open right now. <b>QUICK PLAY</b> starts one, and the next mages who tap PUBLIC ROOM land in it."));
+      return;
+    }
+    rooms.forEach((rm) => {
+      const li = el("li", "room-row" + (rm.players >= rm.max ? " full" : ""));
+      li.style.setProperty("--c", rm.color || "#B23CFF");
+      li.appendChild(avatarCanvas(rm.avatar, 64));
+      const where = rm.phase === "lobby" ? "IN THE LOBBY" : `ROUND ${rm.round} OF ${rm.rounds}`;
+      const bots = rm.bots ? ` · ${rm.bots} bot${rm.bots > 1 ? "s" : ""}` : "";
+      li.appendChild(el("span", "rr-main", `<b>${esc(rm.host)}'s room</b><small>${esc(MODE_NAMES[rm.mode] || "Classic")} · ${esc(rm.pack)} · ${rm.players}/${rm.max} mages${bots}</small>`));
+      li.appendChild(el("span", "rr-phase" + (rm.phase === "lobby" ? " open" : ""), where));
+      const b = el("button", "btn small" + (rm.phase === "lobby" ? " primary" : ""), rm.players >= rm.max ? "FULL" : "JOIN");
+      b.type = "button";
+      b.disabled = rm.players >= rm.max;
+      b.addEventListener("click", () => { Sfx.play("click"); joinListed(rm.code); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+  async function joinListed(code) {
+    const name = $("#f-name").value.trim().replace(/\s+/g, " ");
+    if (!NAME_RE.test(name)) return formErr("Pick your mage name first: 3 to 12 letters or numbers.", "#f-name");
+    const r = await Net.api(BASE, `/api/rooms/${code}/join`, Object.assign({ name, avatar: prefs.avatar }, lookBody()));
+    if (!r.ok) { loadRoomList(); return formErr(r.error || "That room just closed. Try another.", r.field === "name" ? "#f-name" : null); }
+    prefs.name = name;
+    savePrefs();
+    mp.created = null;
+    Sfx.play("join");
+    enterRoom({ code: r.code, pid: r.pid, token: r.token, name: r.name });
+  }
   function openForm(mode, code) {
     formMode = mode;
     abandonSolo();
     $("#form-title").textContent = { create: "CREATE A ROOM", public: "PUBLIC ROOM" }[mode] || "JOIN A ROOM";
     $("#code-field").hidden = mode !== "join";
-    $("#f-submit").textContent = { create: "CREATE ROOM", public: "FIND A ROOM" }[mode] || "JOIN";
+    $("#f-submit").textContent = { create: "CREATE ROOM", public: "QUICK PLAY" }[mode] || "JOIN";
+    $("#f-rooms-wrap").hidden = mode !== "public";
+    clearInterval(roomListT);
+    if (mode === "public") { $("#f-rooms").innerHTML = ""; loadRoomList(); roomListT = setInterval(() => { if (screen === "s-form" && formMode === "public") loadRoomList(); else clearInterval(roomListT); }, 5000); }
     $("#f-code").value = code || (mode === "join" && CFG.room) || "";
     $("#f-name").value = prefs.name || "";
     $("#f-err").hidden = true;
@@ -869,6 +1177,92 @@
     const first = mode === "join" && !$("#f-code").value ? $("#f-code") : $("#f-name");
     first.focus({ preventScroll: true });
   }
+  // What the server needs to show this mage's wardrobe (see the wardrobe section).
+  // ---------------- wardrobe (cosmetics earned through achievements) ----------------
+  const LOOKS = CFG.looks || {};
+  const SLOTS = [["hat", "HAT"], ["trim", "ROBE TRIM"], ["orb", "ORB"], ["aura", "AURA"]];
+  Sprites.setLooks(LOOKS);
+  const owns = (it) => !it.ach || !!save.ach[it.ach];
+  function myLook() {
+    // Only pieces this browser has earned (an achievement can't be lost, but a cleared save can).
+    const out = {};
+    SLOTS.forEach(([slot]) => {
+      const it = (LOOKS[slot] || []).find((x) => x.key === prefs.look[slot]);
+      if (it && owns(it)) out[slot] = it.key;
+    });
+    return out;
+  }
+  function lookBody() { return { look: myLook() }; }
+  function ownedCount() {
+    return SLOTS.reduce((n, [slot]) => n + (LOOKS[slot] || []).filter(owns).length, 0);
+  }
+  function paintWardrobeBtns() {
+    const n = ownedCount();
+    $("#f-wardrobe-n").textContent = n ? `(${n})` : "";
+  }
+  let wdT = 0;
+  function openWardrobe() {
+    renderWardrobe();
+    openModal("m-wardrobe");
+    cancelAnimationFrame(wdT);
+    const c = $("#wd-mage");
+    const loop = (t) => {
+      if ($("#m-wardrobe").hidden) return;
+      Sprites.animatedAvatar(c, prefs.avatar, 0, t, myLook());
+      wdT = requestAnimationFrame(loop);
+    };
+    wdT = requestAnimationFrame(loop);
+  }
+  function renderWardrobe() {
+    $("#wd-name").textContent = Sprites.AVATARS[prefs.avatar] || "";
+    const wrap = $("#wd-slots");
+    wrap.innerHTML = "";
+    const look = myLook();
+    SLOTS.forEach(([slot, label]) => {
+      const items = LOOKS[slot] || [];
+      const row = el("div", "wd-slot");
+      const got = items.filter(owns).length;
+      row.appendChild(el("div", "wd-head", `<b>${label}</b><span>${got} / ${items.length}</span>`));
+      const opts = el("div", "wd-opts");
+      const mk = (it) => {
+        const on = it ? look[slot] === it.key : !look[slot];
+        const locked = it && !owns(it);
+        const b = el("button", "wd-opt" + (on ? " on" : "") + (locked ? " locked" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(on));
+        const ach = it && it.ach ? ACH.find((a) => a.key === it.ach) : null;
+        b.title = !it ? "Your mage's own" : locked ? `Locked: ${ach ? ach.name + " (" + ach.desc + ")" : "keep playing"}` : it.name;
+        const sw = el("span", "sw");
+        if (!it) sw.classList.add("none");
+        else if (it.color) sw.style.setProperty("--c", it.color);
+        else {
+          const hc = cnv(40, 40);
+          Sprites.avatar(hc, prefs.avatar, 0, { look: { hat: it.key } });
+          sw.appendChild(hc);
+          sw.classList.add("hat");
+        }
+        if (it && it.key === "prism") sw.classList.add("prism");
+        b.appendChild(sw);
+        b.appendChild(el("span", "nm", !it ? (slot === "aura" ? "NONE" : "OWN") : locked ? "&#128274;" : esc(it.name)));
+        b.addEventListener("click", () => {
+          if (locked) { toast("Locked", ach ? `Unlock "${ach.name}": ${ach.desc}` : "Keep playing to earn it.", true); return; }
+          Sfx.play("click");
+          if (it) prefs.look[slot] = it.key; else delete prefs.look[slot];
+          savePrefs();
+          renderWardrobe();
+          paintAvatars();
+          if (mp.link) send({ t: "look", look: myLook() });
+        });
+        opts.appendChild(b);
+      };
+      mk(null);
+      items.forEach(mk);
+      row.appendChild(opts);
+      wrap.appendChild(row);
+    });
+  }
+  $("#f-wardrobe").addEventListener("click", () => { Sfx.play("click"); openWardrobe(); });
+  $("#ach-wardrobe").addEventListener("click", () => { Sfx.play("click"); $("#m-ach").hidden = true; openWardrobe(); });
   function renderAvatarPicker() {
     const wrap = $("#f-avatars");
     if (!wrap.childElementCount) {
@@ -882,7 +1276,7 @@
         b.appendChild(c);
         b.addEventListener("click", () => { prefs.avatar = i; savePrefs(); paintAvatars(); Sfx.play("click"); });
         b.addEventListener("mouseenter", () => { if (prefs.avatar !== i) Sprites.avatar(c, i, 1); });
-        b.addEventListener("mouseleave", () => { Sprites.avatar(c, i, prefs.avatar === i ? 2 : 0); });
+        b.addEventListener("mouseleave", () => { Sprites.avatar(c, i, prefs.avatar === i ? 2 : 0, prefs.avatar === i ? { look: myLook() } : undefined); });
         wrap.appendChild(b);
       }
     }
@@ -891,8 +1285,9 @@
   function paintAvatars() {
     $$(".av", $("#f-avatars")).forEach((b, i) => {
       b.setAttribute("aria-checked", String(i === prefs.avatar));
-      Sprites.avatar($("canvas", b), i, i === prefs.avatar ? 2 : 0);
+      Sprites.avatar($("canvas", b), i, i === prefs.avatar ? 2 : 0, i === prefs.avatar ? { look: myLook() } : undefined);
     });
+    paintWardrobeBtns();
   }
   $("#f-code").addEventListener("input", (e) => {
     const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
@@ -914,7 +1309,7 @@
     if (!NAME_RE.test(name)) return formErr("Names are 3 to 12 letters or numbers (spaces, dots, dashes and underscores are fine too).", "#f-name");
     const btn = $("#f-submit");
     btn.disabled = true;
-    const body = { name, avatar: prefs.avatar };
+    const body = Object.assign({ name, avatar: prefs.avatar }, lookBody());
     const seat = freshSeat();
     if (formMode === "join" && seat && seat.code === code) Object.assign(body, { pid: seat.pid, token: seat.token });
     const path = { create: "/api/rooms", public: "/api/rooms/public" }[formMode] || `/api/rooms/${code}/join`;
@@ -926,7 +1321,7 @@
     mp.created = formMode === "create" || (formMode === "public" && r.created) ? r.code : null;
     if (formMode === "public") {
       if (r.created) toast("You're hosting", "No public rooms were open, so you made one. Other mages who tap PUBLIC ROOM will land here.");
-      else toast("Found a room", `You're in room ${r.code}. Have fun!`);
+      else toast("Found a room", `You're in room ${shownCode(r.code)}. Have fun!`);
     }
     Sfx.play("join");
     enterRoom({ code: r.code, pid: r.pid, token: r.token, name: r.name });
@@ -956,8 +1351,9 @@
     Object.assign(mp, { seat, st: null, phaseKey: "", feedN: -1, applied: false, mineN: 0, brawlMineN: 0, streak: {}, counts: {} });
     const pill = $("#room-pill");
     pill.hidden = false;
-    pill.textContent = "ROOM " + seat.code;
-    $("#lb-code").textContent = seat.code;
+    pill.textContent = "ROOM " + shownCode(seat.code);
+    $("#lb-code").textContent = shownCode(seat.code);
+    hideCodeInUrl();
     $("#lb-players").innerHTML = "";
     $("#lb-players").dataset.sig = "";
     show("s-lobby");
@@ -993,7 +1389,14 @@
   function onMsg(m) {
     switch (m.t) {
       case "cast": onCastReply(m); break;
-      case "error": toast("Hold on", m.error || "", true); break;
+      case "error":
+        if (!$("#m-custom").hidden) { $("#cu-err").textContent = m.error || ""; $("#cu-err").hidden = false; Sfx.play("fizzle"); }
+        else toast("Hold on", m.error || "", true);
+        break;
+      case "custom-ok":
+        $("#m-custom").hidden = true;
+        toast("Custom prompts", m.n ? `${m.n} prompt${m.n > 1 ? "s" : ""} saved. They're played first.` : "Cleared. Prompts come from the theme pack.");
+        break;
       case "kicked": exitRoom(["Removed", "The host removed you from the room."]); break;
       case "gone": exitRoom(["Room closed", "That room has closed."]); break;
       default: break;
@@ -1052,6 +1455,7 @@
     else if (ev.k === "hit") cbHitFx(ev, s);
     else if (ev.k === "heal") cbHealFx(ev, s);
     else if (ev.k === "ko") cbKoFx(ev, s);
+    else if (ev.k === "emote") showEmote(ev, s);
   }
 
   // ------------------------------------------------------------------
@@ -1066,7 +1470,7 @@
         if (isHost && mp.created === s.code && !mp.applied) {
           mp.applied = true;
           const r = prefs.room;
-          send({ t: "settings", pack: r.pack, rounds: r.rounds, timer: r.timer, brawl: r.brawl, mode: r.mode || "classic" });
+          send({ t: "settings", pack: r.pack, rounds: r.rounds, timer: r.timer, brawl: r.brawl, mode: r.mode || "classic", hexes: !!r.hexes });
         }
         break;
       case "countdown":
@@ -1174,12 +1578,58 @@
     }
   }
 
+  function judgeNote() {
+    return CFG.judge
+      ? "The AI spell checker decides which answers count. A spell only you thought of is a Ritual; a shared one is a Cantrip."
+      : "Any friendly answer counts. A spell only you thought of is a Ritual; a shared one is a Cantrip. No Brawls on custom prompts.";
+  }
+  // Covens: the Sun and Moon totals.
+  const TEAM_NAME = { sun: "SUN COVEN", moon: "MOON COVEN" };
+  function paintTeams(box, s) {
+    const t = s.teams;
+    box.hidden = !t;
+    if (!t) return;
+    const me = (s.players || []).find((p) => p.id === s.you);
+    const total = (t.sun || 0) + (t.moon || 0);
+    const sunPct = total ? Math.round((100 * t.sun) / total) : 50;
+    const sig = [t.sun, t.moon, me && me.team].join(":");
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = `<span class="tb-side sun${me && me.team === "sun" ? " mine" : ""}"><i>\u2600\uFE0F</i><b>${TEAM_NAME.sun}</b><em>${fmt(t.sun)}</em></span>`
+      + `<span class="tb-meter"><span class="tb-fill" style="width:${sunPct}%"></span></span>`
+      + `<span class="tb-side moon${me && me.team === "moon" ? " mine" : ""}"><em>${fmt(t.moon)}</em><b>${TEAM_NAME.moon}</b><i>\u{1F319}</i></span>`;
+  }
+
+  // Hexes: lose a Brawl and your next round is cursed.
+  const HEX = {
+    mirror: ["MIRROR RUNE", "Your typing shows up backwards."],
+    fog: ["FOG OF WORDS", "The prompt is hidden in fog for a few seconds."],
+    shaky: ["SHAKY CIRCLE", "Your casting circle won't sit still."],
+    hourglass: ["HIDDEN HOURGLASS", "You can't see the timer this round."],
+    tiny: ["TINY RUNES", "Your spells are written very, very small."],
+  };
+  function paintHex(s) {
+    const me = (s.players || []).find((p) => p.id === s.you);
+    const hex = me && !s.council && !s.combat && (s.phase === "countdown" || s.phase === "round") ? me.hex : null;
+    if ((document.body.dataset.hex || "") !== (hex || "")) {
+      if (hex) document.body.dataset.hex = hex; else delete document.body.dataset.hex;
+    }
+    const tag = $("#mp-hex");
+    tag.hidden = !hex || !HEX[hex];
+    if (hex && HEX[hex]) tag.innerHTML = `<b>HEXED: ${HEX[hex][0]}</b>${esc(HEX[hex][1])}`;
+    const rh = $("#mp-ready-hex");
+    rh.hidden = tag.hidden;
+    if (!tag.hidden) rh.innerHTML = tag.innerHTML;
+  }
   function renderPhase(s) {
     const isHost = s.host === s.you;
+    paintHex(s);
+    paintTeams($("#mp-teams"), s);
     if (s.phase === "lobby") renderLobby(s);
     if (s.phase === "countdown" || s.phase === "round") {
       renderPlayers(s, $("#mp-players"), true);
       renderMine(s);
+      renderDone(s);
     }
     if (s.phase.indexOf("brawl") === 0 && s.brawl) renderBrawl(s);
     if (s.council && screen === "s-council") renderCouncil(s);
@@ -1191,7 +1641,7 @@
     $("#br-skip").hidden = !isHost || s.phase !== "brawl_end";
     $("#fn-again").hidden = !isHost;
     $("#fn-hint").textContent = isHost ? "Play again keeps everyone in this room. You can change the pack first." : "Waiting for the host to start another game...";
-    $("#room-pill").textContent = `ROOM ${s.code}` + (isHost ? " (HOST)" : "");
+    $("#room-pill").textContent = `ROOM ${shownCode(s.code)}` + (isHost ? " (HOST)" : "");
   }
 
   function onGameStart(s) {
@@ -1201,6 +1651,88 @@
     save.mp.maxRoom = Math.max(save.mp.maxRoom, s.players.length);
     persist();
     checkAch();
+  }
+
+  // ---------------- quick chat: preset emotes and phrases ----------------
+  // Presets only, so there's nothing to moderate. The server checks the key
+  // and rate-limits each mage; everyone in the room sees a bubble over the
+  // sender's mage (or in the feed at the bottom when the mage isn't on screen).
+  const QC = CFG.emotes || [];
+  const QC_BY = {};
+  QC.forEach((q) => { QC_BY[q.k] = q; });
+  const ROOM_SCREENS = ["s-lobby", "s-mp", "s-council", "s-combat", "s-reveal", "s-brawl", "s-scores", "s-final"];
+  function buildQuickChat() {
+    const tray = $("#qc-tray");
+    tray.innerHTML = "";
+    const emo = el("div", "qc-emo"), say = el("div", "qc-say");
+    QC.forEach((q) => {
+      const b = el("button", q.e ? "qc-e" : "qc-p", esc(q.e || q.t));
+      b.type = "button";
+      b.dataset.k = q.k;
+      b.title = q.t;
+      b.setAttribute("aria-label", q.t);
+      (q.e ? emo : say).appendChild(b);
+    });
+    tray.appendChild(emo);
+    tray.appendChild(say);
+  }
+  function paintQuickChat() {
+    $("#qc").hidden = !mp.link || ROOM_SCREENS.indexOf(screen) < 0;
+    if ($("#qc").hidden) $("#qc-tray").hidden = true;
+  }
+  $("#qc-btn").addEventListener("click", () => {
+    const t = $("#qc-tray");
+    t.hidden = !t.hidden;
+    $("#qc-btn").setAttribute("aria-expanded", String(!t.hidden));
+    Sfx.play("click");
+  });
+  $("#qc-tray").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (!b || !mp.link) return;
+    const now = Date.now();
+    if (now - (mp.qcAt || 0) < 700) return;
+    mp.qcAt = now;
+    send({ t: "emote", e: b.dataset.k });
+    $("#qc-tray").hidden = true;
+    $("#qc-btn").setAttribute("aria-expanded", "false");
+    $("#qc-btn").classList.add("cool");
+    setTimeout(() => $("#qc-btn").classList.remove("cool"), 700);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!$("#qc-tray").hidden && !e.target.closest("#qc")) { $("#qc-tray").hidden = true; $("#qc-btn").setAttribute("aria-expanded", "false"); }
+  });
+  function emoteAnchor(pid) {
+    const scr = document.getElementById(screen);
+    if (!scr) return null;
+    const hits = $$(`[data-pid="${pid}"]`, scr).filter((x) => x.offsetParent !== null);
+    const elx = hits[0];
+    if (!elx) return null;
+    return $("canvas", elx) || elx;
+  }
+  function showEmote(ev, s) {
+    const q = QC_BY[ev.e];
+    if (!q || (!prefs.chat && ev.pid !== s.you)) return;
+    const p = player(s, ev.pid);
+    const anchor = emoteAnchor(ev.pid);
+    if (anchor) {
+      const r = anchor.getBoundingClientRect();
+      const b = el("div", "qc-bubble" + (q.e ? " big" : ""), esc(q.e || q.t));
+      b.style.left = Math.round(r.left + r.width / 2) + "px";
+      b.style.top = Math.round(r.top) + "px";
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 2300);
+    } else {
+      const feed = $("#qc-feed");
+      const row = el("div", "qc-row");
+      row.appendChild(avatarCanvas(p, 32));
+      row.appendChild(el("span", "qc-who", esc(p.name)));
+      row.appendChild(el("span", q.e ? "qc-what big" : "qc-what", esc(q.e || q.t)));
+      feed.appendChild(row);
+      while (feed.childElementCount > 4) feed.firstChild.remove();
+      setTimeout(() => row.classList.add("out"), 3800);
+      setTimeout(() => row.remove(), 4300);
+    }
+    if (ev.pid !== s.you) Sfx.play("pop");
   }
 
   // ---------------- lobby ----------------
@@ -1218,6 +1750,23 @@
     seg($("#set-rounds"), CFG.rounds || [3, 5, 7, 10], "rounds", "");
     seg($("#set-timer"), CFG.timers || [15, 25, 40], "timer", "s");
     $("#set-brawl").addEventListener("change", (e) => pushSettings({ brawl: e.target.checked }));
+    $("#set-hexes").addEventListener("change", (e) => pushSettings({ hexes: e.target.checked }));
+    $("#set-custom").addEventListener("click", () => {
+      Sfx.play("click");
+      const have = (mp.st && mp.st.custom) || [];
+      $("#cu-text").value = have.join("\n");
+      $("#cu-err").hidden = true;
+      $("#cu-note").textContent = judgeNote();
+      openModal("m-custom");
+      $("#cu-text").focus();
+    });
+    $("#cu-save").addEventListener("click", () => {
+      const lines = $("#cu-text").value.split("\n").map((x) => x.trim()).filter(Boolean);
+      if (lines.length > 20) { $("#cu-err").textContent = "Up to 20 prompts, please."; $("#cu-err").hidden = false; return; }
+      $("#cu-err").hidden = true;
+      send({ t: "custom", prompts: lines });
+    });
+    $("#cu-clear").addEventListener("click", () => { $("#cu-text").value = ""; $("#cu-text").focus(); });
     $("#set-public").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (b) { Sfx.play("click"); send({ t: "settings", public: b.dataset.v === "1" }); }
@@ -1230,6 +1779,7 @@
   const MODE_NOTES = {
     classic: "Classic: everyone casts at once. Rarity comes from every mage who ever played.",
     council: "Council: mages take turns casting one spell, and the rest vote on whether they know it. The fewer who know it, the rarer it is.",
+    covens: "Covens: two teams, the Sun and the Moon. Share a spell with your own coven and you split its points; cast the same spell as the other coven and you Brawl. The coven with the most points wins.",
     combat: "Combat: one big brawl with 100 health each. Every right answer charges a spell; the rarer the answer, the stronger the spells you can pick. Each round is a new wave. Last mage standing wins.",
   };
   function pushSettings(change) {
@@ -1279,7 +1829,7 @@
       b.classList.toggle("winner", s.settings.pack === k);
       const v = $(".voters", b);
       v.innerHTML = "";
-      who.slice(0, 4).forEach((pid) => v.appendChild(avatarCanvas(player(s, pid).avatar, 32)));
+      who.slice(0, 4).forEach((pid) => v.appendChild(avatarCanvas(player(s, pid), 32)));
       if (who.length > 4) v.appendChild(el("span", "more", "+" + (who.length - 4)));
       $(".count", b).textContent = who.length ? String(who.length) : "";
       const pk = PACK[k] || RANDOM_PACK;
@@ -1292,10 +1842,16 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   }
   function renderLobby(s) {
     const isHost = s.host === s.you;
-    $("#lb-code").textContent = s.code;
+    const peek = mp.peek && mp.peek > Date.now();
+    const masked = prefs.hideCode && !peek;
+    $("#lb-code").textContent = masked ? shownCode(s.code) : s.code;
+    $(".code-card").classList.toggle("masked", masked);
+    $("#lb-peek").hidden = !prefs.hideCode;
+    $("#lb-peek").textContent = peek ? "HIDE" : "SHOW";
     const url = location.origin + (CFG.joinPath || "/join/{code}").replace("{code}", s.code);
-    $("#lb-url").textContent = "Join at " + url.replace(/^https?:\/\//, "");
+    $("#lb-url").textContent = masked ? "Code hidden. Tap SHOW to see it." : "Join at " + url.replace(/^https?:\/\//, "");
     const qr = $("#lb-qr");
+    qr.classList.toggle("masked", masked);
     if (qr.dataset.code !== s.code) {
       qr.dataset.code = s.code;
       qr.hidden = true;
@@ -1311,6 +1867,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $$("#set-rounds button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.rounds)));
     $$("#set-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.settings.timer)));
     $("#set-brawl").checked = !!s.settings.brawl;
+    $("#set-hexes").checked = !!s.settings.hexes;
     const pub = !!s.settings.public;
     $$("#set-public button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === pub)));
     $("#public-note").textContent = pub
@@ -1319,7 +1876,16 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     const mode = MODE_NOTES[s.settings.mode] ? s.settings.mode : "classic";
     const council = mode === "council";
     $$("#set-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mode)));
-    $("#set-brawl-row").hidden = mode !== "classic";
+    const nCustom = s.settings.custom || 0;
+    $("#set-custom-row").hidden = mode === "combat";
+    $("#set-custom").hidden = !isHost;
+    $("#set-custom").innerHTML = nCustom ? "&#9998; EDIT" : "&#9998; WRITE YOUR OWN";
+    $("#set-custom-n").textContent = nCustom
+      ? `${nCustom} custom prompt${nCustom > 1 ? "s" : ""}, played first.`
+      : "Off: prompts come from the theme pack.";
+    const classicish = mode === "classic" || mode === "covens";
+    $("#set-brawl-row").hidden = !classicish;
+    $("#set-hexes-row").hidden = !classicish || !s.settings.brawl;
     $("#mode-note").textContent = MODE_NOTES[mode];
     paintVotes(s);
     renderPlayers(s, $("#lb-players"), false);
@@ -1327,24 +1893,34 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $("#lb-count").textContent = `${s.players.length} / ${CFG.maxPlayers || 20}`;
     const start = $("#lb-start");
     start.hidden = !isHost;
-    const need = council ? (CFG.councilMin || 3) : 2;
+    const need = council ? (CFG.councilMin || 3) : mode === "covens" ? (CFG.covensMin || 4) : 2;
     start.disabled = online < need;
+    const bots = s.players.filter((p) => p.bot).length;
+    const addBot = $("#lb-addbot");
+    addBot.hidden = !isHost || bots >= (CFG.maxBots || 5) || s.players.length >= (CFG.maxPlayers || 20);
+    const people = s.players.filter((p) => !p.bot && p.online).length;
     $("#lb-hint").textContent = isHost
-      ? (online < need ? `Share the code. ${council ? "The Council needs" : "You need"} at least ${need} mages to start.` : `${online} mages ready. Start when you like!`)
+      ? (online < need
+        ? (pub && people === 1 && !bots ? "Waiting for mages to drop in. If nobody comes soon, bots will join you."
+          : `Share the code or add a bot. ${council ? "The Council needs" : mode === "covens" ? "Covens needs" : "You need"} at least ${need} mages to start.`)
+        : `${online} mages ready. Start when you like!`)
       : "The host starts the game.";
   }
   function renderPlayers(s, ul, compact) {
     const isHost = s.host === s.you;
-    const sig = JSON.stringify(s.players.map((p) => [p.id, p.name, p.avatar, p.online, compact ? p.count : 0])) + s.host + (mp.kickArm || "");
+    const sig = JSON.stringify(s.players.map((p) => [p.id, p.name, p.avatar, p.online, compact ? p.count : 0, compact && p.done, p.bot, p.look, p.team, compact && p.hex])) + s.host + (mp.kickArm || "") + (s.settings.mode === "covens");
     if (ul.dataset.sig === sig) return;
     ul.dataset.sig = sig;
     ul.innerHTML = "";
     s.players.forEach((p) => {
-      const li = el("li", "mage" + (p.id === s.you ? " me" : "") + (p.online ? "" : " off"));
-      li.appendChild(avatarCanvas(p.avatar, 64));
-      li.appendChild(el("span", "nm", esc(p.name)));
+      const li = el("li", "mage" + (p.id === s.you ? " me" : "") + (p.online ? "" : " off") + (p.team ? " team-" + p.team : ""));
+      li.dataset.pid = p.id;
+      li.appendChild(avatarCanvas(p, 64));
+      const hexed = compact && p.hex && (s.phase === "countdown" || s.phase === "round");
+      li.appendChild(el("span", "nm", esc(p.name) + (p.bot ? ' <i class="bot-b">BOT</i>' : "") + (hexed ? ' <i class="hex-b" title="Hexed">HEX</i>' : "")));
+      if (p.bot) li.classList.add("bot");
       if (compact) {
-        li.appendChild(el("span", "num", String(p.count)));
+        li.appendChild(el("span", "num" + (p.done ? " done" : ""), p.done ? `${p.count}<i aria-label="done">&#10003;</i>` : String(p.count)));
       } else {
         const tags = [];
         if (p.id === s.host) tags.push("HOST");
@@ -1357,7 +1933,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
           k.title = "Remove " + p.name;
           k.setAttribute("aria-label", "Remove " + p.name);
           k.addEventListener("click", () => {
-            if (mp.kickArm === p.id) { mp.kickArm = null; send({ t: "kick", pid: p.id }); return; }
+            if (mp.kickArm === p.id || p.bot) { mp.kickArm = null; send({ t: "kick", pid: p.id }); return; }
             mp.kickArm = p.id;
             renderPlayers(mp.st, ul, false);
             setTimeout(() => { if (mp.kickArm === p.id) { mp.kickArm = null; if (mp.st) renderPlayers(mp.st, ul, false); } }, 3000);
@@ -1370,13 +1946,21 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     });
   }
   $("#lb-start").addEventListener("click", () => { Sfx.play("click"); send({ t: "start" }); });
+  $("#lb-addbot").addEventListener("click", () => { Sfx.play("click"); send({ t: "addbot" }); });
+  $("#lb-peek").addEventListener("click", () => {
+    Sfx.play("click");
+    mp.peek = mp.peek && mp.peek > Date.now() ? 0 : Date.now() + 8000;
+    if (mp.st) renderLobby(mp.st);
+    clearTimeout(mp.peekT);
+    if (mp.peek) mp.peekT = setTimeout(() => { mp.peek = 0; if (mp.st && mp.st.phase === "lobby") renderLobby(mp.st); }, 8000);
+  });
   $("#lb-leave").addEventListener("click", () => { Sfx.play("click"); leaveRoom(); });
 
   // ---------------- round ----------------
   function setupRound(s) {
     $("#s-mp").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
     $("#mp-round").textContent = `ROUND ${s.round} / ${s.settings.rounds}`;
-    $("#mp-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $("#mp-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${shownCode(s.code)}`;
     $(".prompt-text", $("#mp-prompt")).textContent = s.prompt ? s.prompt.text : "";
     clearCards($("#mp-cards"));
     $("#mp-input").value = "";
@@ -1393,6 +1977,25 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     }
     mp.mineN = mine.length;
   }
+  // I'M DONE: when every mage taps it, the round ends early.
+  function renderDone(s) {
+    const btn = $("#mp-done");
+    const me = s.players.find((p) => p.id === s.you);
+    const people = s.players.filter((p) => p.online && !p.bot);
+    const n = people.filter((p) => p.done).length;
+    btn.hidden = s.phase !== "round";
+    const done = !!(me && me.done);
+    btn.setAttribute("aria-pressed", String(done));
+    btn.innerHTML = done ? "&#10003; DONE" : "I'M DONE";
+    btn.title = done ? "Tap to keep casting" : "End the round early once every mage is done";
+    $("#mp-done-n").textContent = s.phase === "round" && n ? `${n} of ${people.length} done` : "";
+  }
+  $("#mp-done").addEventListener("click", () => {
+    if (!mp.st || mp.st.phase !== "round") return;
+    const me = mp.st.players.find((p) => p.id === mp.st.you);
+    Sfx.play("click");
+    send({ t: "done", done: !(me && me.done) });
+  });
   $("#mp-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const inp = $("#mp-input");
@@ -1407,7 +2010,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   function setupCouncil(s) {
     $("#s-council").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
     $("#cn-round").textContent = `ROUND ${s.round} / ${s.settings.rounds}`;
-    $("#cn-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $("#cn-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${shownCode(s.code)}`;
     $(".prompt-text", $("#cn-prompt")).textContent = s.prompt ? s.prompt.text : "";
     $("#cn-order").dataset.sig = "";
     msg("cn", "");
@@ -1478,7 +2081,8 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
         const r = done[pid];
         const now = pid === c.caster && s.phase !== "c_result";
         const li = el("li", "mage" + (pid === s.you ? " me" : "") + (now ? " now" : "") + (r ? " done" : "") + (p.online === false ? " off" : ""));
-        li.appendChild(avatarCanvas(p.avatar, 64));
+        li.dataset.pid = pid;
+        li.appendChild(avatarCanvas(p, 64));
         li.appendChild(el("span", "nm", esc(p.name)));
         let right = "";
         if (r && r.spell) right = `<span class="t${r.tier}">${esc(tierName(r.tier).toUpperCase())}</span><b>+${fmt(r.points)}</b>`;
@@ -1504,7 +2108,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
         tally.dataset.sig = tsig;
         tally.innerHTML = "";
         tally.appendChild(el("span", null, `${voted.length} of ${voters.length} voted`));
-        voted.forEach((pid) => tally.appendChild(avatarCanvas(player(s, pid).avatar, 32)));
+        voted.forEach((pid) => tally.appendChild(avatarCanvas(player(s, pid), 32)));
       }
     }
   }
@@ -1532,7 +2136,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     const ul = el("ul", "cn-votes");
     (r.votes || []).forEach(([pid, knew]) => {
       const li = el("li", knew ? "knew" : "new");
-      li.appendChild(avatarCanvas(player(s, pid).avatar, 64));
+      li.appendChild(avatarCanvas(player(s, pid), 64));
       li.appendChild(el("span", "vn", esc(player(s, pid).name)));
       li.appendChild(el("span", "vv", knew ? "KNEW IT" : "NEVER HEARD"));
       ul.appendChild(li);
@@ -1599,7 +2203,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   function setupCombat(s) {
     $("#s-combat").style.setProperty("--pack", (s.prompt && s.prompt.color) || "#B23CFF");
     $("#cb-round").textContent = `WAVE ${s.round} / ${s.settings.rounds}`;
-    $("#cb-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${s.code}`;
+    $("#cb-pack").textContent = `${s.prompt ? s.prompt.packName : ""} · ROOM ${shownCode(s.code)}`;
     $(".prompt-text", $("#cb-prompt")).textContent = s.prompt ? s.prompt.text : "";
     $("#cb-input").value = "";
     $("#cb-input").disabled = true;
@@ -1628,6 +2232,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       d.type = "button";
       d.dataset.pid = f.id;
       d.dataset.av = p.avatar;
+      d.dataset.look = p.look ? JSON.stringify(p.look) : "";
       d.title = f.id === s.you ? "You" : `Aim at ${p.name}`;
       d.appendChild(cnv(24, 18, "crown"));
       d.appendChild(el("span", "cb-aim", "TARGET"));
@@ -1917,7 +2522,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       let pose = 0;
       if (s.phase === "fight_end" && cb.winner === f.id) pose = 2;
       else if ((mp.cb.pose[f.id] || 0) > now) pose = 1;
-      Sprites.animatedAvatar($("canvas.mage-c", d), Number(d.dataset.av), pose, t + i * 333);
+      Sprites.animatedAvatar($("canvas.mage-c", d), Number(d.dataset.av), pose, t + i * 333, lookOf(d));
     });
   }
   $("#cb-form").addEventListener("submit", (e) => {
@@ -1946,11 +2551,12 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     order.forEach((p, i) => {
       const spells = byId[p.id];
       if (!spells) return;
-      const col = el("div", "rv-col" + (p.id === s.you ? " me" : ""));
+      const col = el("div", "rv-col" + (p.id === s.you ? " me" : "") + (p.team ? " team-" + p.team : ""));
+      col.dataset.pid = p.id;
       col.style.animationDelay = (i * 0.07).toFixed(2) + "s";
       const pts = spells.filter((x) => x.ok && x.dup !== "brawl").reduce((a, x) => a + x.points, 0);
       const who = el("div", "rv-who");
-      who.appendChild(avatarCanvas(p.avatar, 64));
+      who.appendChild(avatarCanvas(p, 64));
       who.appendChild(el("span", "nm", esc(p.name)));
       who.appendChild(el("b", null, "+" + fmt(pts)));
       col.appendChild(who);
@@ -1962,10 +2568,39 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       });
       grid.appendChild(col);
     });
+    renderTop(s);
     const n = s.brawlCount || 0;
-    $("#rv-note").textContent = n ? `Duplicate spells found! ${n} BRAWL${n > 1 ? "S" : ""} incoming...` : (s.settings.brawl ? "No duplicate spells this round." : "Brawls are off in this room.");
+    if (s.prompt && s.prompt.pack === "custom") $("#rv-note").textContent = "Custom prompt: no Brawls. A spell only you thought of scores as a Ritual.";
+    else $("#rv-note").textContent = n ? `Duplicate spells found! ${n} BRAWL${n > 1 ? "S" : ""} incoming...` : (s.settings.brawl ? "No duplicate spells this round." : "Brawls are off in this room.");
     if (myTop >= 0) setTimeout(() => Sfx.play("cast", myTop), 700);
     if (myTop >= 5) setTimeout(() => FX.confetti(80, Sprites.PRISM), 700);
+  }
+  // Spells of the round: the rarest spells nobody else cast, #1 in the middle.
+  function renderTop(s) {
+    const top = s.top || [];
+    const box = $("#rv-top"), row = $("#rv-top-row");
+    row.innerHTML = "";
+    box.hidden = !top.length;
+    if (!top.length) return;
+    const slots = top.length >= 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
+    slots.forEach((idx, k) => {
+      const x = top[idx];
+      const p = player(s, x.id);
+      if (!p) return;
+      const d = el("div", `rv-spot r${idx + 1}` + (x.id === s.you ? " me" : "") + (x.bonus ? " bonus" : ""));
+      d.dataset.pid = x.id;
+      d.style.animationDelay = (0.25 + (idx === 0 ? 0.5 : k * 0.15)).toFixed(2) + "s";
+      const who = el("div", "who");
+      who.appendChild(avatarCanvas(p, 64));
+      who.appendChild(el("span", "nm", esc(p.name)));
+      who.appendChild(el("span", "rk", "#" + (idx + 1)));
+      d.appendChild(who);
+      d.appendChild(cardEl({ name: x.name, tier: x.tier, points: x.points, pct: x.pct }));
+      if (x.bonus) d.appendChild(el("span", "tag", `+${fmt(x.bonus)} RAREST SPELL`));
+      row.appendChild(d);
+    });
+    const mine = top.find((x) => x.id === s.you && x.bonus);
+    if (mine) setTimeout(() => { Sfx.play("award"); FX.confetti(50, CONFETTI); }, 900);
   }
   $("#rv-skip").addEventListener("click", () => { Sfx.play("click"); send({ t: "skip" }); });
 
@@ -2003,6 +2638,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       const f = el("div", "fighter" + (pid === s.you ? " me" : ""));
       f.dataset.pid = pid;
       f.dataset.av = p.avatar;
+      f.dataset.look = p.look ? JSON.stringify(p.look) : "";
       f.dataset.flip = i > 0 && b.duelists.length === 2 ? "1" : "";
       f.appendChild(cnv(24, 18, "crown"));
       f.appendChild(cnv(128, 128, "mage-c"));
@@ -2142,7 +2778,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       const list = b.answers[pid] || [];
       const row = el("div", "bra-row" + (winners.length === 1 && winners[0] === pid ? " win" : "") + (pid === s.you ? " me" : ""));
       row.style.animationDelay = (0.15 + i * 0.12).toFixed(2) + "s";
-      row.appendChild(avatarCanvas(p.avatar, 32));
+      row.appendChild(avatarCanvas(p, 32));
       row.appendChild(el("span", "bra-name", esc(p.name) + `<b>${list.length}</b>`));
       const chips = el("span", "bra-chips");
       if (list.length) list.forEach((n) => chips.appendChild(el("span", "bra-chip", esc(n))));
@@ -2195,6 +2831,8 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   // ---------------- scores ----------------
   function renderScores(s) {
     const gains = s.gains || {};
+    $("#sc-teams").dataset.sig = "";
+    paintTeams($("#sc-teams"), s);
     const mvpBox = $("#sc-mvp");
     if (s.mvp) {
       const p = player(s, s.mvp);
@@ -2202,7 +2840,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       const cr = cnv(24, 18);
       Sprites.crown(cr, 1);
       mvpBox.appendChild(cr);
-      mvpBox.appendChild(avatarCanvas(p.avatar, 64, 2));
+      mvpBox.appendChild(avatarCanvas(p, 64, 2));
       mvpBox.appendChild(el("span", null, `MAGE OF THE ROUND: ${esc(p.name)}`));
       mvpBox.hidden = false;
       Sfx.play("mvp");
@@ -2215,10 +2853,11 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     let sounds = 0;
     ranked.forEach((p, i) => {
       const g = gains[p.id] || 0;
-      const li = el("li", p.id === s.you ? "me" : "");
+      const li = el("li", (p.id === s.you ? "me" : "") + (p.team ? " team-" + p.team : ""));
+      li.dataset.pid = p.id;
       li.style.animationDelay = (i * 0.06).toFixed(2) + "s";
       li.appendChild(el("span", "pl", String(i + 1)));
-      li.appendChild(avatarCanvas(p.avatar, 64, p.id === s.mvp ? 2 : 0));
+      li.appendChild(avatarCanvas(p, 64, p.id === s.mvp ? 2 : 0));
       li.appendChild(el("span", "nm", esc(p.name) + (p.id === s.you ? " <small>you</small>" : "")));
       li.appendChild(el("span", "gain", g ? "+" + fmt(g) : ""));
       const sc = el("span", "sc", fmt(p.score - g));
@@ -2243,10 +2882,11 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       if (!f) return;
       const p = player(s, f.id);
       const d = el("div", `pod p${f.place}`);
+      d.dataset.pid = f.id;
       const cr = cnv(24, 18, "crown");
       Sprites.crown(cr, f.place);
       d.appendChild(cr);
-      d.appendChild(avatarCanvas(p.avatar, 128, f.place === 1 ? 2 : 0, "mage-big"));
+      d.appendChild(avatarCanvas(p, 128, f.place === 1 ? 2 : 0, "mage-big"));
       d.appendChild(el("span", "pn", esc(p.name)));
       d.appendChild(el("span", "pt", esc((f.title || "").toUpperCase())));
       d.appendChild(el("span", "ps", fmt(f.score)));
@@ -2257,10 +2897,11 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     board.innerHTML = "";
     fin.forEach((f, i) => {
       const p = player(s, f.id);
-      const li = el("li", f.id === s.you ? "me" : "");
+      const li = el("li", (f.id === s.you ? "me" : "") + (p.team ? " team-" + p.team : ""));
+      li.dataset.pid = f.id;
       li.style.animationDelay = (0.3 + i * 0.05).toFixed(2) + "s";
       li.appendChild(el("span", "pl", String(f.place)));
-      li.appendChild(avatarCanvas(p.avatar, 64));
+      li.appendChild(avatarCanvas(p, 64));
       const sub = (combat
         ? [f.title, f.alive ? `${f.hp} health left` : "Knocked out", `${f.dmg || 0} damage`, f.kos ? `${f.kos} KO${f.kos > 1 ? "s" : ""}` : ""]
         : [f.title, (f.won || f.lost) ? `Brawls ${f.won}W ${f.lost}L` : ""]).filter(Boolean).join(" · ");
@@ -2273,14 +2914,53 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
     $("#fn-title").textContent = combat
       ? (me && me.place === 1 ? "YOU WON THE BRAWL!" : "THE LAST MAGE STANDING")
       : (me && me.place === 1 ? "YOU ARE THE ARCHMAGE!" : "THE ARCHMAGE IS CROWNED");
+    $("#fn-teams").dataset.sig = "";
+    paintTeams($("#fn-teams"), s);
+    if (s.teams) {
+      const t = s.teams, mine = me && player(s, me.id).team;
+      const win = t.sun === t.moon ? null : t.sun > t.moon ? "sun" : "moon";
+      $("#fn-title").textContent = !win ? "THE COVENS TIE!" : win === mine ? `YOUR COVEN WINS!` : `THE ${TEAM_NAME[win]} WINS!`;
+    }
     FX.confetti(160, CONFETTI);
     Sfx.play("final");
+    renderAwards(s);
     recordFinal(s, me);
+  }
+  const AWARD_ICON = { rarest: "\u{1F48E}", "spell-slinger": "\u{1FA84}", "brawl-champion": "\u{1F94A}", rivals: "\u2694\uFE0F",
+    "lone-mage": "\u{1F319}", "hive-mind": "\u{1F41D}", "heavy-hitter": "\u{1F4A5}", "ko-king": "\u{1F451}",
+    "most-mysterious": "\u{1F52E}", "know-it-all": "\u{1F4DA}" };
+  function renderAwards(s) {
+    const box = $("#fn-awards");
+    box.innerHTML = "";
+    const aw = s.awards || [];
+    box.hidden = !aw.length;
+    aw.forEach((a, i) => {
+      const mine = a.ids.indexOf(s.you) >= 0;
+      const d = el("div", "award" + (mine ? " me" : ""));
+      d.style.animationDelay = (1.2 + i * 0.35).toFixed(2) + "s";
+      d.appendChild(el("span", "ic", AWARD_ICON[a.key] || "\u2728"));
+      d.appendChild(el("b", "tt", esc(a.title)));
+      const who = el("div", "aw-who");
+      a.ids.forEach((pid) => {
+        const p = player(s, pid);
+        if (!p) return;
+        const w = el("span", "aw-mage");
+        w.appendChild(avatarCanvas(p, 48));
+        w.appendChild(el("span", "nm", esc(p.name)));
+        who.appendChild(w);
+      });
+      d.appendChild(who);
+      const about = a.key === "rarest" ? `<span class="t${a.tier}">${esc(a.about)}</span>` : esc(a.about);
+      d.appendChild(el("span", "ab", about));
+      box.appendChild(d);
+      setTimeout(() => { if (mp.st && mp.st.phase === "final") Sfx.play("award"); }, (1.2 + i * 0.35) * 1000);
+    });
   }
   function recordFinal(s, me) {
     if (!me || !once(`${s.code}:${s.games}:final`)) return;
     save.mp.games += 1;
     save.points += me.score;
+    if ((s.awards || []).some((a) => a.ids.indexOf(s.you) >= 0)) save.mp.awards += 1;
     if (me.place === 1 && s.players.length >= 2) {
       save.mp.wins += 1;
       if (PACK[s.settings.pack] && save.mp.packsWon.indexOf(s.settings.pack) < 0) save.mp.packsWon.push(s.settings.pack);
@@ -2431,7 +3111,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
       const mc = $("#cn-mage");
       if (caster) {
         const pose = s.phase === "c_result" && s.council.result && s.council.result.tier >= 3 ? 2 : s.phase === "c_cast" ? 1 : 0;
-        Sprites.animatedAvatar(mc, caster.avatar, pose, t);
+        Sprites.animatedAvatar(mc, caster.avatar, pose, t, caster.look);
       }
       mc.style.visibility = caster ? "visible" : "hidden";
     }
@@ -2474,7 +3154,7 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
         let pose = 0;
         if (winners.length === 1 && winners[0] === pid) pose = 2;
         else if ((mp.castPose[pid] || 0) > performance.now()) pose = 1;
-        Sprites.animatedAvatar(c, Number(f.dataset.av), pose, t + i * 333);
+        Sprites.animatedAvatar(c, Number(f.dataset.av), pose, t + i * 333, lookOf(f));
         c.style.transform = f.dataset.flip ? "scaleX(-1)" : "";
       });
       // ambient crackle between the duelists
@@ -2498,11 +3178,13 @@ Votes: ${who.map((pid) => player(s, pid).name).join(", ")}` : "");
   // ------------------------------------------------------------------
   // Boot
   // ------------------------------------------------------------------
+  applySettings();
   if (window.Scene) Scene.start($("#scene"));
   Sfx.init({ embed: EMBED, sound: prefs.sound, music: prefs.music });
   paintToggles();
   renderTierTable();
   buildSettingsForm();
+  buildQuickChat();
   if (EMBED) Object.keys(save.ach).forEach((k) => window.GG.unlock(k));
   checkAch();
   renderMenu();

@@ -9,7 +9,12 @@
   "use strict";
 
   let ctx = null, master = null, sfxBus = null, musicBus = null, verb = null;
-  const st = { embed: false, sound: true, music: true };
+  const st = { embed: false, sound: true, music: true, vol: { music: 1, sfx: 1 } };
+  const MUSIC_LEVEL = 0.2; // the lobby theme sits at 20% of full volume
+  function applyVol() {
+    if (sfxBus) sfxBus.gain.value = st.vol.sfx;
+    if (musicBus) musicBus.gain.value = MUSIC_LEVEL * st.vol.music;
+  }
 
   function ggSettings() {
     try { return JSON.parse(localStorage.getItem("gg:settings:v1") || "{}") || {}; } catch (_) { return {}; }
@@ -43,8 +48,8 @@
     sfxBus = ctx.createGain();
     sfxBus.connect(master);
     musicBus = ctx.createGain();
-    musicBus.gain.value = 0.2; // the lobby theme sits at 20%
     musicBus.connect(master);
+    applyVol();
     // A small generated reverb for gongs and bells.
     verb = ctx.createConvolver();
     const len = Math.floor(ctx.sampleRate * 2.4);
@@ -136,6 +141,8 @@
   // ------------------------------------------------------------------
   const FX = {
     click() { tone(880, 0.05, { type: "square", vol: 0.06 }); },
+    pop() { tone(620, 0.07, { type: "sine", vol: 0.08, slide: 940 }); tone(1240, 0.06, { type: "triangle", vol: 0.03, at: 0.04 }); },
+    award() { arp([72, 79, 84], 0.07, { type: "triangle", vol: 0.1, len: 0.35 }); sparkle(0.18, 6, 0.045); },
     type() { tone(1400 + Math.random() * 500, 0.025, { type: "triangle", vol: 0.025 }); },
     reveal() { arp([67, 72, 76], 0.09, { type: "triangle", vol: 0.14, len: 0.3 }); sparkle(0.25, 5, 0.04); },
     tick(urgent) {
@@ -290,6 +297,8 @@
     play, music,
     setSound(on) { st.sound = !!on; },
     setMusic(on) { st.music = !!on; },
+    // 0 to 1 each, from the settings sliders.
+    setVolume(kind, v) { if (kind in st.vol) { st.vol[kind] = Math.max(0, Math.min(1, Number(v) || 0)); applyVol(); } },
     musicAllowed, sfxAllowed,
     get ready() { return !!ctx; },
   };

@@ -12,11 +12,14 @@
    Scene.start(canvas)   begin drawing
    Scene.tint(color)     tint the neon, the ring and the sparks (pack colour)
    Scene.mood(name)      "calm" | "storm" (Brawls) | "gold" (winners)
-   Scene.flash()         one lightning flash */
+   Scene.flash()         one lightning flash
+   Scene.place(name)     "arena" (everywhere) | "lounge" (the room lobby: a cozy
+                         backstage lounge with a fireplace and a rainy window) */
 (function () {
   "use strict";
 
-  const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mqReduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let reduced = mqReduced, noFlash = false; // calm mode and the flash setting (app.js)
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const CYAN = "#2de2ff", PINK = "#ff3eb5", AMBER = "#ffb347";
 
@@ -28,6 +31,8 @@
   let bolt = null, nextBolt = 0, flashes = [];
   let tintCol = "#B23CFF", moodName = "calm", flashLevel = 0;
   let last = 0, lastT = 0, running = false, dirty = true;
+  let place = "arena";
+  let lounge = null;        // the lounge's static layer and what animates on it
 
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -276,6 +281,7 @@
   }
 
   function draw(t) {
+    if (place === "lounge") { drawLounge(t); return; }
     if (dirty || !base) paintBase();
     const dt = Math.min(0.1, (t - lastT) / 1000 || 0);
     lastT = t;
@@ -386,6 +392,367 @@
     }
   }
 
+  // ------------------------------------------------------------------
+  // The lounge: the room lobby's backdrop. A warm backstage room under the
+  // arena: plum wallpaper, a stone fireplace, string lights, a reading lamp,
+  // a rug on wooden boards, and a tall window onto the rainy neon city.
+  // ------------------------------------------------------------------
+  const WARM = ["#ffd447", "#ffb347", "#ff8fd2", "#fff3d6", "#8fe9ff"];
+  function paintLounge() {
+    seed = 11;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const portrait = H > W * 1.3;
+    const floorY = Math.round(H * (portrait ? 0.8 : 0.74));
+    const fh = H - floorY;
+    const Lg = { floorY, bulbs: [], cityLights: [], candles: [] };
+
+    // Wallpaper: warm plum, darker up top, with a faint diamond print.
+    dither(g, 0, 0, W, floorY, ["#1c0e20", "#27132c", "#331b37", "#40223f", "#4d2a45"].map(hex));
+    for (let y = 4; y < floorY; y += 10) {
+      for (let x = (y / 10) % 2 ? 4 : 0; x < W; x += 8) {
+        g.fillStyle = "rgba(255,190,150,.07)";
+        g.fillRect(x, y, 1, 1);
+        g.fillStyle = "rgba(255,190,150,.035)";
+        g.fillRect(x - 1, y + 1, 3, 1);
+        g.fillRect(x, y + 2, 1, 1);
+      }
+    }
+    // Wainscot: wooden panelling along the lower wall.
+    const wainH = Math.max(8, Math.round(H * 0.11));
+    const wainY = floorY - wainH;
+    g.fillStyle = "#2c1912"; g.fillRect(0, wainY, W, wainH);
+    g.fillStyle = "#5a3424"; g.fillRect(0, wainY, W, 2);
+    g.fillStyle = "#7d4c33"; g.fillRect(0, wainY, W, 1);
+    const panelW = Math.max(18, Math.round(W / 11));
+    for (let x = 3; x < W - 6; x += panelW) {
+      g.fillStyle = "#24140e"; g.fillRect(x, wainY + 4, panelW - 6, wainH - 7);
+      g.fillStyle = "#3b2318"; g.fillRect(x, wainY + 4, panelW - 6, 1); g.fillRect(x, wainY + 4, 1, wainH - 7);
+    }
+    g.fillStyle = "#1a0d08"; g.fillRect(0, floorY - 2, W, 2);
+
+    // Floor: warm boards, the seams closer together toward the wall.
+    g.fillStyle = "#35200f"; g.fillRect(0, floorY, W, fh);
+    const rows = Math.max(5, Math.round(fh / 7));
+    let prev = floorY;
+    for (let i = 1; i <= rows; i++) {
+      const y = floorY + Math.round(fh * Math.pow(i / rows, 1.5));
+      g.fillStyle = "#1c0f08"; g.fillRect(0, y, W, 1);
+      g.fillStyle = "#3a2013"; g.fillRect(0, prev + 1, W, 1);
+      // board ends, staggered
+      const step = 26 + i * 6;
+      for (let x = Math.round(rnd() * step); x < W; x += step + Math.round(rnd() * 14)) {
+        g.fillStyle = "#1c0f08"; g.fillRect(x, prev + 1, 1, y - prev - 1);
+      }
+      prev = y;
+    }
+    // Light falling on the boards in front of the fireplace and the lamp.
+    // (The flicker animates; this is the steady part.)
+
+    // A round rug in the middle of the room.
+    const rcx = Math.round(W / 2), rcy = Math.round(floorY + fh * 0.56);
+    const rx = Math.round(Math.min(W * 0.34, fh * 3)), ry = Math.max(4, Math.round(fh * 0.3));
+    const rings = [["#3a0f2a", 1], ["#c4902a", 0.95], ["#6a1f48", 0.9], ["#8a2c5c", 0.72], ["#c4902a", 0.66], ["#5a1a3e", 0.6], ["#7a2a52", 0.4]];
+    rings.forEach(([col, k]) => { g.fillStyle = col; ellipse(g, rcx, rcy, rx * k, ry * k); });
+    for (let i = 0; i < 28; i++) { // little gold diamonds round the border
+      const th = (i / 28) * Math.PI * 2;
+      const x = Math.round(rcx + Math.cos(th) * rx * 0.81), y = Math.round(rcy + Math.sin(th) * ry * 0.81);
+      g.fillStyle = "#e8b84a"; g.fillRect(x, y, 1, 1);
+    }
+
+    // String lights swagged across the top of the wall.
+    const swags = portrait ? 2 : 4;
+    const top = Math.round(H * 0.06);
+    for (let i = 0; i < swags; i++) {
+      const x0 = (W * i) / swags, x1 = (W * (i + 1)) / swags, sag = H * 0.05;
+      for (let x = Math.floor(x0); x < x1; x++) {
+        const k = (x - x0) / (x1 - x0);
+        const y = Math.round(top + Math.sin(k * Math.PI) * sag);
+        g.fillStyle = "#120a10"; g.fillRect(x, y, 1, 1);
+        if ((x - Math.floor(x0)) % 7 === 3) Lg.bulbs.push({ x, y: y + 1, col: WARM[(rnd() * WARM.length) | 0], ph: rnd() * 6.3, sp: 0.6 + rnd() * 1.4 });
+      }
+    }
+
+    // The fireplace (left), stone with a wooden mantel.
+    const fw = Math.max(30, Math.round(W * (portrait ? 0.34 : 0.17)));
+    const fhh = Math.max(34, Math.round(H * (portrait ? 0.2 : 0.3)));
+    const fx = Math.round(W * 0.03), fy = floorY - fhh;
+    g.fillStyle = "#3e313a"; g.fillRect(fx, fy, fw, fhh);
+    for (let y = fy, r = 0; y < floorY; y += 4, r++) { // stone courses
+      g.fillStyle = "#2a2029"; g.fillRect(fx, y, fw, 1);
+      for (let x = fx + (r % 2 ? 3 : 0); x < fx + fw; x += 7) {
+        g.fillStyle = "#2a2029"; g.fillRect(x, y, 1, 4);
+        g.fillStyle = rnd() < 0.5 ? "#4a3c46" : "#463842"; g.fillRect(x + 1, y + 1, 5, 2);
+      }
+    }
+    // the firebox: an arched opening
+    const bw = Math.round(fw * 0.58), bh = Math.round(fhh * 0.5);
+    const bx = fx + Math.round((fw - bw) / 2), by = floorY - bh;
+    g.fillStyle = "#0e0604";
+    g.fillRect(bx, by + 3, bw, bh - 3);
+    g.fillRect(bx + 2, by + 1, bw - 4, 2);
+    g.fillRect(bx + 4, by, bw - 8, 1);
+    g.fillStyle = "#1c0d08"; g.fillRect(bx, floorY - 3, bw, 3); // grate
+    g.fillStyle = "#3a1d10";
+    g.fillRect(bx + 3, floorY - 5, bw - 6, 2); // logs
+    g.fillStyle = "#5a2e18"; g.fillRect(bx + 5, floorY - 6, bw - 12, 1);
+    Lg.fire = { x: bx + 2, y: by + 2, w: bw - 4, h: bh - 7, cx: bx + bw / 2, cy: floorY - 6 };
+    // the mantel and what's on it
+    const my = fy - 3;
+    g.fillStyle = "#5a3424"; g.fillRect(fx - 3, my, fw + 6, 3);
+    g.fillStyle = "#7d4c33"; g.fillRect(fx - 3, my, fw + 6, 1);
+    g.fillStyle = "#2c1912"; g.fillRect(fx - 3, my + 3, fw + 6, 1);
+    // a gold trophy cup
+    const tx = fx + Math.round(fw * 0.42);
+    g.fillStyle = "#c4902a"; g.fillRect(tx - 1, my - 2, 5, 2); g.fillRect(tx, my - 4, 3, 2);
+    g.fillStyle = "#ffd447"; g.fillRect(tx - 2, my - 9, 7, 5); g.fillRect(tx - 3, my - 9, 1, 3); g.fillRect(tx + 5, my - 9, 1, 3);
+    g.fillStyle = "#fff3b0"; g.fillRect(tx - 1, my - 8, 1, 3);
+    // two candles
+    [fx + 4, fx + fw - 7].forEach((cx2, i) => {
+      const ch = 5 + i * 2;
+      g.fillStyle = "#efe2c8"; g.fillRect(cx2, my - ch, 2, ch);
+      g.fillStyle = "#c9b898"; g.fillRect(cx2 + 1, my - ch, 1, ch);
+      Lg.candles.push({ x: cx2, y: my - ch - 1, ph: rnd() * 6.3 });
+    });
+    // a little stack of spellbooks
+    const sx = fx + Math.round(fw * 0.68);
+    [["#6a2bbf", 6], ["#2f7a3d", 7], ["#a8243f", 5]].forEach(([col, w], i) => {
+      g.fillStyle = col; g.fillRect(sx, my - 2 * (i + 1), w, 2);
+      g.fillStyle = "#e8d9b0"; g.fillRect(sx + w - 1, my - 2 * (i + 1), 1, 2);
+    });
+    // a framed picture above: the arena's duel ring
+    const pw2 = Math.round(fw * 0.5), ph2 = Math.round(pw2 * 0.62);
+    const px2 = fx + Math.round((fw - pw2) / 2), py2 = my - 14 - ph2;
+    if (py2 > top + 12) {
+      g.fillStyle = "#c4902a"; g.fillRect(px2 - 2, py2 - 2, pw2 + 4, ph2 + 4);
+      g.fillStyle = "#7a5410"; g.fillRect(px2 - 1, py2 - 1, pw2 + 2, ph2 + 2);
+      dither(g, px2, py2, pw2, ph2, ["#0c0716", "#1a0e2e", "#3a1a55"].map(hex));
+      g.fillStyle = "#ff3eb5";
+      ellipse(g, px2 + pw2 / 2, py2 + ph2 * 0.72, pw2 * 0.36, ph2 * 0.16, true);
+      g.fillStyle = "#2de2ff"; g.fillRect(px2 + 2, py2 + Math.round(ph2 * 0.5), pw2 - 4, 1);
+    }
+
+    // The window (right): rain on the glass, the neon city outside.
+    const ww = Math.max(34, Math.round(W * (portrait ? 0.4 : 0.17)));
+    const wh = Math.round((portrait ? H * 0.3 : H * 0.44));
+    const wx = W - Math.round(W * 0.05) - ww, wy = Math.round(H * (portrait ? 0.14 : 0.13));
+    dither(g, wx, wy, ww, wh, ["#07040d", "#120a20", "#26123f", toHex(mix("#3a1a55", tintCol, 0.35))].map(hex));
+    // the city in the window
+    let bxx = wx - 2;
+    while (bxx < wx + ww) {
+      const bw2 = 4 + Math.round(rnd() * 7), bh2 = Math.round(wh * (0.25 + rnd() * 0.5));
+      const btop = wy + wh - bh2;
+      g.fillStyle = rnd() < 0.5 ? "#140b22" : "#1b0f2c";
+      g.fillRect(Math.max(wx, bxx), btop, Math.min(bw2, wx + ww - Math.max(wx, bxx)), bh2);
+      const wcol = rnd() < 0.4 ? CYAN : rnd() < 0.5 ? PINK : AMBER;
+      for (let yy = btop + 2; yy < wy + wh - 1; yy += 3) {
+        for (let xx = bxx + 1; xx < bxx + bw2 - 1; xx += 2) {
+          if (xx < wx || xx >= wx + ww || rnd() < 0.7) continue;
+          Lg.cityLights.push({ x: xx, y: yy, col: wcol, ph: rnd() * 6.3, sp: 0.2 + rnd() });
+        }
+      }
+      bxx += bw2 + Math.round(rnd() * 2);
+    }
+    Lg.win = { x: wx, y: wy, w: ww, h: wh };
+    // frame, mullions and sill
+    g.fillStyle = "#4a2a1c";
+    g.fillRect(wx - 3, wy - 3, ww + 6, 3); g.fillRect(wx - 3, wy + wh, ww + 6, 3);
+    g.fillRect(wx - 3, wy, 3, wh); g.fillRect(wx + ww, wy, 3, wh);
+    g.fillRect(wx + Math.round(ww / 2) - 1, wy, 2, wh);
+    g.fillRect(wx, wy + Math.round(wh * 0.45), ww, 2);
+    g.fillStyle = "#6e4029"; g.fillRect(wx - 3, wy - 3, ww + 6, 1);
+    g.fillStyle = "#7d4c33"; g.fillRect(wx - 6, wy + wh + 3, ww + 12, 2);
+    g.fillStyle = "#2c1912"; g.fillRect(wx - 6, wy + wh + 5, ww + 12, 1);
+    // curtains, tied back
+    const cw = Math.max(5, Math.round(ww * 0.16));
+    [[wx - 3 - cw, 1], [wx + ww + 3, -1]].forEach(([cx3, dir]) => {
+      for (let y = wy - 6; y < wy + wh + 10; y++) {
+        const tie = wy + wh * 0.62;
+        const pinch = y > tie - 3 && y < tie + 3 ? 2 : 0;
+        const w3 = cw - pinch + (y > tie ? Math.round((y - tie) / 6) : 0);
+        const x3 = dir > 0 ? cx3 + cw - w3 : cx3;
+        g.fillStyle = "#5a1530"; g.fillRect(x3, y, w3, 1);
+        g.fillStyle = "#7a2244"; g.fillRect(x3 + (dir > 0 ? 1 : w3 - 2), y, 1, 1);
+        g.fillStyle = "#3a0c20"; g.fillRect(x3 + Math.round(w3 / 2), y, 1, 1);
+      }
+      g.fillStyle = "#c4902a"; g.fillRect(cx3, Math.round(wy + wh * 0.62), cw, 1);
+    });
+    g.fillStyle = "#2c1912"; g.fillRect(wx - cw - 8, wy - 8, ww + cw * 2 + 16, 2); // rod
+    g.fillStyle = "#c4902a"; g.fillRect(wx - cw - 9, wy - 9, 3, 4); g.fillRect(wx + ww + cw + 6, wy - 9, 3, 4);
+
+    // A reading lamp and a potted plant on the floor by the window.
+    const lx = Math.round(wx - (portrait ? -ww * 0.15 : W * 0.06));
+    const lampTop = Math.round(floorY - fh * 0.1 - H * (portrait ? 0.16 : 0.27));
+    if (!portrait) {
+      g.fillStyle = "#2a1a12"; g.fillRect(lx, lampTop + 6, 1, floorY + 3 - lampTop - 6);
+      g.fillStyle = "#1a0f0a"; g.fillRect(lx - 4, floorY + 2, 9, 2);
+      for (let i = 0; i < 7; i++) { g.fillStyle = i < 2 ? "#f6c46a" : "#e0a040"; g.fillRect(lx - 3 - Math.floor(i / 2), lampTop + i, 7 + Math.floor(i / 2) * 2, 1); }
+      g.fillStyle = "#fff3d6"; g.fillRect(lx - 5, lampTop + 6, 11, 1);
+      Lg.lamp = { x: lx, y: lampTop + 7 };
+    }
+    const plx = portrait ? Math.round(W * 0.82) : Math.round(W * 0.965), ply = floorY + 3;
+    g.fillStyle = "#a0522d"; g.fillRect(plx - 4, ply - 6, 9, 6); g.fillStyle = "#c46a3a"; g.fillRect(plx - 5, ply - 7, 11, 2);
+    const leaves = [[0, -18], [-5, -15], [5, -14], [-8, -10], [8, -11], [-3, -12], [3, -16]];
+    leaves.forEach(([dx, dy]) => {
+      g.fillStyle = "#1f5a2a"; g.fillRect(plx, ply - 7 + Math.round(dy / 3), 1, -Math.round(dy / 3) + 1);
+      g.fillStyle = "#2f7a3d"; g.fillRect(plx + dx - 1, ply + dy, 3, 2);
+      g.fillStyle = "#4fa85a"; g.fillRect(plx + dx, ply + dy, 1, 1);
+    });
+
+    // A wingback armchair by the fire, angled toward it.
+    if (!portrait) {
+      const ax = fx + fw + Math.round(W * 0.03), ay = floorY + 2;
+      const C1 = "#5c1f44", C2 = "#7a2e5a", C3 = "#3e1230", C4 = "#8e3c6a";
+      // back, with rounded shoulders and wings
+      g.fillStyle = C1; g.fillRect(ax + 3, ay - 30, 18, 20); g.fillRect(ax + 4, ay - 31, 16, 1); g.fillRect(ax + 6, ay - 32, 12, 1);
+      g.fillStyle = C2; g.fillRect(ax + 5, ay - 30, 1, 18); g.fillRect(ax + 6, ay - 31, 12, 1);
+      g.fillStyle = C3; g.fillRect(ax + 19, ay - 29, 1, 17);
+      for (let i = 0; i < 6; i++) { g.fillStyle = C3; g.fillRect(ax + 9 + (i % 3) * 3, ay - 26 + Math.floor(i / 3) * 6, 1, 1); } // buttons
+      g.fillStyle = C1; g.fillRect(ax, ay - 26, 4, 10); g.fillRect(ax + 20, ay - 26, 4, 10); // wings
+      g.fillStyle = C2; g.fillRect(ax, ay - 26, 1, 10);
+      // seat cushion and rolled arms
+      g.fillStyle = C2; g.fillRect(ax + 3, ay - 13, 18, 4);
+      g.fillStyle = C4; g.fillRect(ax + 3, ay - 13, 18, 1);
+      g.fillStyle = C1; g.fillRect(ax - 1, ay - 16, 5, 10); g.fillRect(ax + 20, ay - 16, 5, 10);
+      g.fillStyle = C4; g.fillRect(ax - 1, ay - 16, 5, 2); g.fillRect(ax + 20, ay - 16, 5, 2);
+      g.fillStyle = C3; g.fillRect(ax - 1, ay - 9, 26, 3);
+      // skirt and legs
+      g.fillStyle = "#2a0c20"; g.fillRect(ax, ay - 6, 24, 2);
+      g.fillStyle = "#1a0d08"; g.fillRect(ax + 1, ay - 4, 2, 4); g.fillRect(ax + 21, ay - 4, 2, 4);
+      // a knitted throw over one arm
+      g.fillStyle = "#c4902a"; g.fillRect(ax + 19, ay - 17, 6, 7);
+      g.fillStyle = "#e8b84a"; for (let y = ay - 17; y < ay - 10; y += 2) g.fillRect(ax + 19, y, 6, 1);
+    }
+
+    // Warm vignette from the corners.
+    const vg = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.2, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(8,3,6,.4)");
+    g.fillStyle = vg;
+    g.fillRect(0, 0, W, H);
+
+    Lg.base = c;
+    Lg.motes = [];
+    Lg.drops = [];
+    lounge = Lg;
+  }
+
+  function ellipse(g, cx, cy, rx, ry, outline) {
+    for (let y = -Math.ceil(ry); y <= ry; y++) {
+      const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+      if (outline) { g.fillRect(Math.round(cx - w), Math.round(cy + y), 1, 1); g.fillRect(Math.round(cx + w), Math.round(cy + y), 1, 1); }
+      else g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1);
+    }
+  }
+
+  function drawLounge(t) {
+    if (dirty || !lounge) { paintLounge(); dirty = false; }
+    const Lg = lounge;
+    const dt = Math.min(0.1, (t - lastT) / 1000 || 0);
+    lastT = t;
+    const s = t / 1000;
+    ctx.drawImage(Lg.base, 0, 0);
+    const flick = reduced ? 0.8 : 0.72 + 0.18 * Math.sin(s * 9.1) * Math.sin(s * 3.7 + 1) + 0.1 * Math.sin(s * 17.3);
+
+    // Firelight on the room.
+    const F = Lg.fire;
+    const glow = ctx.createRadialGradient(F.cx, F.cy, 2, F.cx, F.cy, Math.max(W, H) * 0.42);
+    glow.addColorStop(0, `rgba(255,150,60,${(0.42 * flick).toFixed(3)})`);
+    glow.addColorStop(0.4, `rgba(255,110,40,${(0.14 * flick).toFixed(3)})`);
+    glow.addColorStop(1, "rgba(255,110,40,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    // The lamp's warm pool on the floor, and a halo round its shade.
+    if (Lg.lamp) {
+      ctx.globalCompositeOperation = "lighter";
+      const fy = Lg.floorY + (H - Lg.floorY) * 0.22;
+      const pool = ctx.createRadialGradient(Lg.lamp.x, fy, 2, Lg.lamp.x, fy, H * 0.28);
+      pool.addColorStop(0, "rgba(120,70,20,.38)");
+      pool.addColorStop(1, "rgba(120,70,20,0)");
+      ctx.fillStyle = pool;
+      ctx.fillRect(Lg.lamp.x - H * 0.3, Lg.floorY - H * 0.3, H * 0.6, H * 0.6);
+      const halo = ctx.createRadialGradient(Lg.lamp.x, Lg.lamp.y - 3, 1, Lg.lamp.x, Lg.lamp.y - 3, H * 0.16);
+      halo.addColorStop(0, "rgba(140,90,30,.45)");
+      halo.addColorStop(1, "rgba(140,90,30,0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(Lg.lamp.x - H * 0.17, Lg.lamp.y - H * 0.17, H * 0.34, H * 0.34);
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    // The fire itself: columns of flame that lick up and down.
+    const cols = ["#7a1a08", "#c43a10", "#ff7a2f", "#ffb347", "#ffe08a"];
+    for (let x = 0; x < F.w; x++) {
+      const k = 1 - Math.abs(x - F.w / 2) / (F.w / 2);
+      const n = reduced ? 0.6 : 0.5 + 0.5 * Math.sin(s * (6 + (x % 5)) + x * 1.7) * Math.sin(s * 2.3 + x);
+      const h = Math.max(1, Math.round(F.h * (0.25 + 0.75 * k) * (0.55 + 0.45 * n)));
+      for (let y = 0; y < h; y++) {
+        const ci = Math.min(4, Math.floor(((h - y) / h) * 4 + k * 1.2));
+        ctx.fillStyle = cols[ci];
+        ctx.fillRect(F.x + x, F.y + F.h - y, 1, 1);
+      }
+    }
+    // Candle flames.
+    Lg.candles.forEach((c) => {
+      const up = reduced ? 0 : Math.sin(s * 8 + c.ph) > 0.5 ? 1 : 0;
+      ctx.fillStyle = "#ffb347"; ctx.fillRect(c.x, c.y - up, 2, 2);
+      ctx.fillStyle = "#fff3b0"; ctx.fillRect(c.x, c.y - 1 - up, 1, 1);
+      ctx.fillStyle = "rgba(255,200,120,.18)"; ctx.fillRect(c.x - 2, c.y - 4, 6, 6);
+    });
+
+    // String lights: each bulb glows and dims at its own pace.
+    Lg.bulbs.forEach((b) => {
+      const v = reduced ? 0.8 : 0.55 + 0.45 * Math.sin(s * b.sp + b.ph);
+      ctx.globalAlpha = 0.25 * v;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(b.x - 2, b.y - 1, 5, 4);
+      ctx.globalAlpha = 0.6 + 0.4 * v;
+      ctx.fillRect(b.x, b.y, 1, 2);
+    });
+    ctx.globalAlpha = 1;
+
+    // The city through the window, and rain running down the glass.
+    const Wn = Lg.win;
+    Lg.cityLights.forEach((w) => {
+      ctx.fillStyle = w.col;
+      ctx.globalAlpha = Math.sin(s * w.sp + w.ph) > -0.6 ? 0.8 : 0.2;
+      ctx.fillRect(w.x, w.y, 1, 1);
+    });
+    ctx.globalAlpha = 1;
+    if (!reduced) {
+      while (Lg.drops.length < Wn.w / 2) Lg.drops.push({ x: Wn.x + rnd() * Wn.w, y: Wn.y + rnd() * Wn.h, v: 10 + rnd() * 30, len: 2 + Math.round(rnd() * 3) });
+      ctx.fillStyle = "rgba(190,220,255,.35)";
+      Lg.drops.forEach((d) => {
+        d.y += d.v * dt;
+        if (d.y > Wn.y + Wn.h) { d.y = Wn.y - d.len; d.x = Wn.x + rnd() * Wn.w; }
+        const y0 = Math.max(Wn.y, Math.round(d.y)), y1 = Math.min(Wn.y + Wn.h, Math.round(d.y) + d.len);
+        if (y1 > y0) ctx.fillRect(Math.round(d.x), y0, 1, y1 - y0);
+      });
+    }
+
+    // Embers and warm dust drifting in the air.
+    const want = reduced ? 0 : Math.round(W / 16);
+    while (Lg.motes.length < want) {
+      const fromFire = rnd() < 0.4;
+      Lg.motes.push({
+        x: fromFire ? F.cx + (rnd() - 0.5) * F.w : rnd() * W, y: fromFire ? F.y + F.h * 0.4 : H * (0.2 + rnd() * 0.7),
+        vy: fromFire ? -(6 + rnd() * 10) : -(1 + rnd() * 3), amp: 1 + rnd() * 4, ph: rnd() * 6.3,
+        life: 0, max: fromFire ? 2 + rnd() * 3 : 6 + rnd() * 8, col: fromFire ? (rnd() < 0.5 ? "#ffb347" : "#ff7a2f") : "#ffe6c0",
+      });
+    }
+    for (let i = Lg.motes.length - 1; i >= 0; i--) {
+      const m = Lg.motes[i];
+      m.life += dt;
+      m.y += m.vy * dt;
+      const k = m.life / m.max;
+      if (k >= 1) { Lg.motes.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, k * 4, (1 - k) * 3) * 0.8;
+      ctx.fillStyle = m.col;
+      ctx.fillRect(Math.round(m.x + Math.sin(s + m.ph) * m.amp), Math.round(m.y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function ring(s, a, b) {
     const fh = H - L.floor;
     const cx = W / 2, cy = L.floor + fh * 0.5;
@@ -410,7 +777,7 @@
   }
 
   function flash() {
-    if (!ctx || reduced) return;
+    if (!ctx || reduced || noFlash) return;
     flashLevel = 1;
     const pts = [];
     let x = W * (0.1 + rnd() * 0.8), y = 0;
@@ -470,5 +837,20 @@
       if (reduced && ctx) draw(performance.now());
     },
     flash,
+    // Calm: the backdrop holds still (one frame, redrawn on changes).
+    setCalm(on) {
+      reduced = mqReduced || !!on;
+      if (!cv) return;
+      if (reduced && running) { running = false; draw(performance.now()); }
+      else if (!reduced && !running) { running = true; requestAnimationFrame(loop); }
+    },
+    setFlash(on) { noFlash = !on; },
+    place(name) {
+      const next = name === "lounge" ? "lounge" : "arena";
+      if (next === place) return;
+      place = next;
+      dirty = true;
+      if (ctx) draw(performance.now());
+    },
   };
 })();

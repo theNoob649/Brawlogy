@@ -24,7 +24,7 @@ from collections import deque
 from flask import Blueprint, Response, current_app, jsonify, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from . import content, judge, rarity, rooms as R
+from . import content, daily, judge, rarity, rooms as R
 
 log = logging.getLogger("brawlogy")
 HERE = os.path.dirname(__file__)
@@ -140,8 +140,10 @@ def client_config(room=None, action=None):
         "base": c["prefix"], "embed": c["embed"], "joinPath": c["join_path"], "version": c["version"],
         "room": room, "action": action, "tiers": rarity.TIERS, "avatars": R.AVATARS,
         "packs": [p.public() for p in content.PACKS.values()],
-        "rounds": list(R.ROUND_CHOICES), "timers": list(R.TIMER_CHOICES), "maxPlayers": R.MAX_PLAYERS,
-        "councilMin": R.COUNCIL_MIN, "combatSpells": R.COMBAT_SPELLS, "combatHp": R.COMBAT_HP,
+        "rounds": list(R.ROUND_CHOICES), "timers": list(R.TIMER_CHOICES), "maxPlayers": R.MAX_PLAYERS, "maxBots": R.MAX_BOTS,
+        "looks": {slot: [{"key": k, "name": n, "color": col, "ach": a} for k, n, col, a in items] for slot, items in R.LOOKS.items()},
+        "councilMin": R.COUNCIL_MIN, "covensMin": R.COVENS_MIN, "combatSpells": R.COMBAT_SPELLS, "combatHp": R.COMBAT_HP,
+        "emotes": R.EMOTES, "judge": judge.enabled(),
     }
 
 
@@ -185,6 +187,7 @@ def solo_round():
     exclude = b.get("exclude") if isinstance(b.get("exclude"), list) else []
     decks = b.get("decks") if isinstance(b.get("decks"), dict) else {}
     decks = {k: v for k, v in decks.items() if k in content.PACKS or k == content.RANDOM_DECK}
+    _note_solo()
     prompt = content.deal(b.get("pack"), decks, exclude[-300:])
     pack = content.PACKS[prompt.pack]
     token = _signer().dumps({"p": prompt.id, "n": secrets.token_hex(4)})
@@ -215,6 +218,7 @@ def solo_check():
         return err("This round has expired.", 410)
     if limited("solo-check", 240, 60):
         return err("Slow down a little.", 429)
+    _note_solo()
     text = str(b.get("text") or "")[:48]
     a, corrected = prompt.match(text)
     if not a and judge.would_ask(prompt, text) and limited("solo-judge", 80, 600):
@@ -279,6 +283,81 @@ def solo_finish():
 
 
 # ------------------------------------------------------------------
+# Daily Spell: the same three prompts for everyone, once a day
+# ------------------------------------------------------------------
+def _daily_info(day):
+    out = []
+    for p in daily.prompts_for(day):
+        pack = content.PACKS[p.pack]
+        out.append({"text": p.text, "pack": pack.name, "color": pack.color})
+    return out
+
+
+@bp.get("/api/daily")
+def daily_get():
+    day = daily.today()
+    score, n, pct = daily.standing(day, _client_id())
+    return ok(date=day.isoformat(), n=daily.number(day), prompts=_daily_info(day),
+              played=score is not None, score=score, pct=pct, players=n)
+
+
+@bp.post("/api/daily/round")
+def daily_round():
+    b = body()
+    if limited("daily-round", 30, 600):
+        return err("Too many rounds at once. Take a breather.", 429)
+    day = daily.today()
+    if b.get("date") and b.get("date") != day.isoformat():
+        return err("A new Daily Spell has started. Head back to the menu for today's.", 410, stale=True)
+    ps = daily.prompts_for(day)
+    try:
+        i = int(b.get("i", 0))
+    except (TypeError, ValueError):
+        i = 0
+    if not 0 <= i < len(ps):
+        return err("No such round.")
+    _note_solo()
+    prompt = ps[i]
+    pack = content.PACKS[prompt.pack]
+    token = _signer().dumps({"p": prompt.id, "n": secrets.token_hex(4), "d": day.isoformat(), "i": i})
+    return ok(token=token, prompt=prompt.public(), pack=pack.public(), date=day.isoformat())
+
+
+@bp.post("/api/daily/finish")
+def daily_finish():
+    b = body()
+    cid = _client_id()
+    if limited("daily-finish", 10, 600):
+        return err("Slow down a little.", 429)
+    day = daily.today()
+    if b.get("date") != day.isoformat() or not cid:
+        return ok(counted=False, **_daily_standing(day, cid))
+    # Every round's token must be one of today's Daily rounds.
+    tokens = b.get("tokens") if isinstance(b.get("tokens"), list) else []
+    seen = set()
+    for tok in tokens[:daily.PROMPTS_PER_DAY]:
+        try:
+            data = _signer().loads(tok or "", max_age=6 * 3600)
+        except (BadSignature, AttributeError):
+            continue
+        if isinstance(data, dict) and data.get("d") == day.isoformat():
+            seen.add(data.get("i"))
+    if len(seen) < daily.PROMPTS_PER_DAY:
+        return ok(counted=False, **_daily_standing(day, cid))
+    try:
+        score = int(b.get("score", 0))
+    except (TypeError, ValueError):
+        score = 0
+    counted = daily.submit(day, cid, score)
+    return ok(counted=counted, **_daily_standing(day, cid))
+
+
+def _daily_standing(day, cid):
+    score, n, pct = daily.standing(day, cid)
+    return {"score": score, "pct": pct, "players": n, "n": daily.number(day), "date": day.isoformat()}
+
+
+# ------------------------------------------------------------------
 # Multiplayer rooms
 # ------------------------------------------------------------------
 def _avatar(b):
@@ -296,7 +375,7 @@ def room_create():
     name, problem = R.check_name(b.get("name"))
     if problem:
         return err(problem, field="name")
-    room, p, problem = R.rooms.create(name, _avatar(b), _client_id())
+    room, p, problem = R.rooms.create(name, _avatar(b), _client_id(), b.get("look"))
     if problem:
         return err(problem, 503)
     return ok(code=room.code, pid=p.id, token=p.token, name=p.name)
@@ -316,15 +395,45 @@ def room_public():
         room = R.rooms.find_public(cid)
         if not room:
             break
-        p, problem = room.add(name, _avatar(b), cid)
+        p, problem = room.add(name, _avatar(b), cid, b.get("look"))
         if p:
             return ok(code=room.code, pid=p.id, token=p.token, name=p.name, created=False)
     if limited("room-create", 12, 600):
         return err("No public rooms are open right now. Try again in a minute.", 429)
-    room, p, problem = R.rooms.create_public(name, _avatar(b), cid)
+    room, p, problem = R.rooms.create_public(name, _avatar(b), cid, b.get("look"))
     if problem:
         return err(problem, 503)
     return ok(code=room.code, pid=p.id, token=p.token, name=p.name, created=True)
+
+
+_solo_seen = {}  # browser (or IP) -> when it last played solo, for the "playing now" count
+_solo_lock = threading.Lock()
+SOLO_ACTIVE_SECS = 90
+
+
+def _note_solo():
+    who = _client_id() or ("ip:" + (request.remote_addr or "?"))
+    t = time.time()
+    with _solo_lock:
+        _solo_seen[who] = t
+        if len(_solo_seen) > 5000:
+            for k in [k for k, v in _solo_seen.items() if t - v > SOLO_ACTIVE_SECS]:
+                del _solo_seen[k]
+
+
+def playing_now():
+    t = time.time()
+    with _solo_lock:
+        solo = sum(1 for v in _solo_seen.values() if t - v <= SOLO_ACTIVE_SECS)
+    return solo + R.rooms.playing()
+
+
+@bp.get("/api/public")
+def public_rooms():
+    """The public room list and how many mages are playing right now."""
+    if limited("public-list", 90, 60):
+        return err("Slow down a little.", 429)
+    return ok(rooms=R.rooms.list_public(_client_id()), playing=playing_now())
 
 
 @bp.get("/api/rooms/<code>")
@@ -350,7 +459,7 @@ def room_join(code):
     name, problem = R.check_name(b.get("name"))
     if problem:
         return err(problem, field="name")
-    p, problem = room.add(name, _avatar(b), _client_id())
+    p, problem = room.add(name, _avatar(b), _client_id(), b.get("look"))
     if problem:
         return err(problem, 409)
     return ok(code=room.code, pid=p.id, token=p.token, name=p.name)

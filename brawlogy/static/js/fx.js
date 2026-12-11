@@ -5,7 +5,10 @@
 
   const cv = document.getElementById("fx");
   const ctx = cv.getContext("2d");
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Calm mode (a player setting) works like the system's reduced motion; the
+  // flash setting turns off screen shakes on its own.
+  const mqReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let reduced = mqReduced, noFlash = false;
   let W = 0, H = 0, dpr = 1;
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -193,7 +196,7 @@
     add({ kind: "bolt", pts, color: color || "#8fe9ff", age: 0, life: 0.25 });
   }
   function shake() {
-    if (reduced) return;
+    if (reduced || noFlash) return;
     document.body.classList.remove("quake");
     void document.body.offsetWidth;
     document.body.classList.add("quake");
@@ -205,5 +208,10 @@
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
-  window.FX = { burst, ring, text, confetti, smoke, projectile, bolt, shake, center, spark, reduced };
+  window.FX = {
+    burst, ring, text, confetti, smoke, projectile, bolt, shake, center, spark,
+    get reduced() { return reduced; },
+    setCalm(on) { reduced = mqReduced || !!on; },
+    setFlash(on) { noFlash = !on; },
+  };
 })();

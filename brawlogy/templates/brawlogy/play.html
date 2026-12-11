@@ -23,6 +23,7 @@
       <button class="btn small ghost leave-btn" type="button" id="btn-leave" hidden title="Leave">&#10096; LEAVE</button>
       <button class="ico" type="button" id="btn-ach" aria-label="Achievements" title="Achievements">&#9733;</button>
       <button class="ico" type="button" id="btn-help" aria-label="How to play" title="How to play">?</button>
+      <button class="ico" type="button" id="btn-settings" aria-label="Settings" title="Settings">&#9881;</button>
       <button class="ico" type="button" id="btn-music" aria-label="Music" aria-pressed="true" title="Music">&#9835;</button>
       {% if not c.embed %}<button class="ico" type="button" id="btn-mute" aria-label="Sound" aria-pressed="false" title="Sound">&#128266;</button>{% endif %}
     </div>
@@ -48,6 +49,14 @@
       <button class="btn small primary" type="button" data-go="resume">RESUME</button>
       <button class="btn small ghost" type="button" data-go="discard">DISCARD</button>
     </div>
+    <div class="daily" id="daily" hidden>
+      <canvas class="dl-sigil" data-sigil="5" width="18" height="18" aria-hidden="true"></canvas>
+      <div class="dl-main"><b class="dl-title">DAILY SPELL <span id="dl-n"></span></b><small id="dl-sub">3 prompts. Same for everyone. One try.</small></div>
+      <span class="dl-streak" id="dl-streak" hidden></span>
+      <button class="btn small primary glow" type="button" id="dl-play" data-go="daily">PLAY</button>
+      <button class="btn small" type="button" id="dl-share" hidden>SHARE</button>
+    </div>
+    <p class="live-pill" id="menu-live" hidden><i aria-hidden="true"></i><span></span></p>
     <div class="menu-buttons">
       <button class="tablet" type="button" data-go="solo"><canvas data-icon="book" data-color="#B23CFF" width="28" height="28" aria-hidden="true"></canvas><span class="tt">SOLO</span><small>7 rounds. Cast or Recast.</small></button>
       <button class="tablet hot" type="button" data-go="create"><canvas data-icon="wands" data-color="#FF3EB5" width="28" height="28" aria-hidden="true"></canvas><span class="tt">CREATE ROOM</span><small>Play friends. Same spell? BRAWL.</small></button>
@@ -132,10 +141,15 @@
     <div class="panel sum-box narrow">
       <div class="end-score"><span id="end-score">0</span><small id="end-best"></small></div>
       <div class="end-stats" id="end-stats"></div>
+      <div class="end-daily" id="end-daily" hidden>
+        <div class="dl-grid" id="end-grid" aria-label="Your Daily Spell pages"></div>
+        <p class="dl-rank" id="end-rank"></p>
+      </div>
       <div class="end-rounds" id="end-rounds"></div>
       <div class="center row">
-        <button class="btn primary glow" type="button" data-go="solo-again">PLAY AGAIN</button>
-        <button class="btn" type="button" data-go="solo">NEW PACK</button>
+        <button class="btn primary glow" type="button" id="end-share" hidden>SHARE</button>
+        <button class="btn primary glow" type="button" data-go="solo-again" id="end-again">PLAY AGAIN</button>
+        <button class="btn" type="button" data-go="solo" id="end-pack">NEW PACK</button>
         <button class="btn ghost" type="button" data-go="menu">MENU</button>
       </div>
     </div>
@@ -150,7 +164,12 @@
       <label class="field"><span class="lbl">YOUR MAGE NAME</span>
         <input class="text-input" id="f-name" maxlength="12" autocomplete="nickname" spellcheck="false" placeholder="3-12 letters"></label>
       <div class="field"><span class="lbl" id="av-lbl">PICK YOUR MAGE</span>
-        <div class="avatars" id="f-avatars" role="radiogroup" aria-labelledby="av-lbl"></div></div>
+        <div class="avatars" id="f-avatars" role="radiogroup" aria-labelledby="av-lbl"></div>
+        <button class="btn small wardrobe-btn" type="button" id="f-wardrobe">&#10022; WARDROBE <span id="f-wardrobe-n"></span></button></div>
+      <div class="field room-list-wrap" id="f-rooms-wrap" hidden>
+        <span class="lbl room-list-head"><span>OPEN PUBLIC ROOMS</span><span id="f-rooms-n"></span></span>
+        <ul class="room-list" id="f-rooms" aria-live="polite"></ul>
+      </div>
       <p class="form-err" id="f-err" role="alert" hidden></p>
       <div class="center row">
         <button class="btn ghost" type="button" data-go="menu">BACK</button>
@@ -166,17 +185,19 @@
       <div class="code-card panel hot neon">
         <div class="code-k">ROOM CODE</div>
         <div class="code-big" id="lb-code">----</div>
-        <div class="code-sub" id="lb-url"></div>
+        <div class="code-sub"><span id="lb-url"></span> <button class="btn tiny peek" type="button" id="lb-peek" hidden>SHOW</button></div>
         <img class="qr" id="lb-qr" alt="QR code to join this room" width="140" height="140" hidden>
       </div>
       <div class="deck panel dim neon" id="lb-settings">
         <div class="deck-head"><span>MATCH SETTINGS</span><span class="set-lock" id="set-lock" hidden>🔒 HOST ONLY</span></div>
         <div class="deck-grid">
-          <div class="set wide"><span class="lbl">MODE</span><div class="seg" id="set-mode"><button type="button" data-v="classic">CLASSIC</button><button type="button" data-v="council">COUNCIL</button><button type="button" data-v="combat">COMBAT</button></div></div>
+          <div class="set wide"><span class="lbl">MODE</span><div class="seg" id="set-mode"><button type="button" data-v="classic">CLASSIC</button><button type="button" data-v="council">COUNCIL</button><button type="button" data-v="combat">COMBAT</button><button type="button" data-v="covens">COVENS</button></div></div>
           <div class="set"><span class="lbl">ROUNDS</span><div class="seg" id="set-rounds"></div></div>
           <div class="set"><span class="lbl">TIMER</span><div class="seg" id="set-timer"></div></div>
           <div class="set"><span class="lbl">ROOM</span><div class="seg" id="set-public"><button type="button" data-v="0">🔒 PRIVATE</button><button type="button" data-v="1">🌐 PUBLIC</button></div></div>
           <label class="set" id="set-brawl-row"><span class="lbl">BRAWLS</span><span class="switch"><input type="checkbox" id="set-brawl" checked><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
+          <div class="set wide" id="set-custom-row"><span class="lbl">CUSTOM PROMPTS</span><div class="custom-line"><span id="set-custom-n">Off: prompts come from the theme pack.</span><button class="btn small" type="button" id="set-custom">&#9998; WRITE YOUR OWN</button></div></div>
+          <label class="set" id="set-hexes-row" title="Lose a Brawl and your next round is cursed: mirrored typing, a foggy prompt, a hidden timer..."><span class="lbl">HEXES</span><span class="switch"><input type="checkbox" id="set-hexes"><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
         </div>
         <div class="deck-notes"><p class="mode-note" id="mode-note"></p><p class="mode-note" id="public-note"></p></div>
       </div>
@@ -190,6 +211,7 @@
         <ul class="mages" id="lb-players"></ul>
         <div class="lobby-actions">
           <button class="btn primary big-ish glow" type="button" id="lb-start" hidden>START GAME</button>
+          <button class="btn small" type="button" id="lb-addbot" hidden>+ ADD A BOT</button>
           <div class="waiting" id="lb-wait" hidden><canvas id="lb-mascot" width="96" height="96" aria-hidden="true"></canvas><p>Waiting for the host to start</p></div>
           <p class="hint" id="lb-hint"></p>
           <button class="btn ghost small" type="button" id="lb-leave">LEAVE ROOM</button>
@@ -208,19 +230,22 @@
     <div class="arena mp">
       <aside class="sidebar panel dim" aria-label="Mages"><div class="side-head"><span>MAGES</span><span>SPELLS</span></div><ul class="mages compact" id="mp-players"></ul></aside>
       <div class="circle-wrap mp-center">
+        <div class="teams-bar mini" id="mp-teams" hidden></div>
         <canvas class="grimoire" id="mp-grimoire" width="128" height="96" aria-hidden="true"></canvas>
         <form class="circle" id="mp-form" autocomplete="off">
           <div class="runes" aria-hidden="true"></div>
           <input class="cast-input" id="mp-input" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a spell, press Enter" aria-label="Your answer">
         </form>
         <div class="cast-msg" id="mp-msg" aria-live="polite"></div>
+        <div class="done-row"><button class="btn small done-btn" type="button" id="mp-done" aria-pressed="false">I'M DONE</button><span class="done-n" id="mp-done-n"></span></div>
       </div>
       <div class="spellbook panel dim">
         <div class="sb-head"><span>YOUR SPELLS</span><b id="mp-count">0</b></div>
         <div class="sb-body"><div class="cards" id="mp-cards" aria-label="Your spells"></div><p class="sb-empty">Your spells stay sealed until time runs out.</p></div>
       </div>
     </div>
-    <div class="overlay" id="mp-ready" hidden><div class="ready-box"><div class="ready-k" id="mp-ready-k">ROUND 1</div><div class="ready-p" id="mp-ready-p"></div><div class="ready-n" id="mp-ready-n">3</div></div></div>
+    <div class="overlay" id="mp-ready" hidden><div class="ready-box"><div class="ready-k" id="mp-ready-k">ROUND 1</div><div class="ready-p" id="mp-ready-p"></div><div class="ready-hex" id="mp-ready-hex" hidden></div><div class="ready-n" id="mp-ready-n">3</div></div></div>
+    <div class="hex-tag" id="mp-hex" hidden></div>
   </section>
 
   <!-- ============ COUNCIL (one mage casts, the rest vote) ============ -->
@@ -292,6 +317,7 @@
   <!-- ============ REVEAL ============ -->
   <section class="screen" id="s-reveal" hidden aria-labelledby="rv-title">
     <div class="rv-head"><h2 class="ribbon" id="rv-title">THE SPELLS</h2><p class="sum-prompt" id="rv-prompt"></p></div>
+    <div class="rv-top" id="rv-top" hidden><h3 class="rv-top-h">SPELLS OF THE ROUND</h3><div class="rv-top-row" id="rv-top-row"></div></div>
     <div class="rv-grid" id="rv-grid"></div>
     <div class="rv-foot plaque"><span id="rv-note"></span><button class="btn small" type="button" id="rv-skip" hidden>NEXT &#9654;</button></div>
   </section>
@@ -321,6 +347,7 @@
   <!-- ============ ROUND SCORES ============ -->
   <section class="screen" id="s-scores" hidden aria-labelledby="sc-title">
     <h2 class="ribbon" id="sc-title">ROUND SCORES</h2>
+    <div class="teams-bar" id="sc-teams" hidden></div>
     <div class="mvp" id="sc-mvp" hidden></div>
     <div class="panel board-panel"><ol class="board" id="sc-board"></ol></div>
     <div class="center"><button class="btn small primary" type="button" id="sc-skip" hidden>NEXT &#9654;</button></div>
@@ -329,7 +356,9 @@
   <!-- ============ FINAL ============ -->
   <section class="screen" id="s-final" hidden aria-labelledby="fn-title">
     <h2 class="ribbon gold" id="fn-title">THE ARCHMAGE IS CROWNED</h2>
+    <div class="teams-bar big" id="fn-teams" hidden></div>
     <div class="podium" id="fn-podium"></div>
+    <div class="awards" id="fn-awards" hidden></div>
     <div class="panel board-panel"><ol class="board" id="fn-board"></ol></div>
     <div class="center row">
       <button class="btn primary glow" type="button" id="fn-again" hidden>PLAY AGAIN</button>
@@ -356,10 +385,36 @@
           <li><b>Brawls:</b> if you and another mage cast the SAME spell, you duel for 15 seconds on a narrower prompt. The winner steals all the points.</li>
           <li><b>Council mode</b> (3+ mages): mages take turns casting one spell, and everyone else votes on whether they've heard of it. The fewer who know it, the rarer it is. Nobody knows it? One in a Brawlogy.</li>
           <li><b>Combat mode</b> (2+ mages): everyone starts with 100 health. Each right answer charges a spell, and you can cast any spell at or below its rarity: Cantrip is a staff smack, Minor Hex heals you, Enchantment is an arcane bolt, Ritual a dark ritual, Archmagic a meteor that splashes everyone. One in a Brawlogy takes half their health. Tap a mage to aim at them. Last mage standing wins.</li>
-          <li><b>Public rooms:</b> PUBLIC ROOM drops you into a random open room. Hosts can switch their room between public and private in the lobby.</li>
+          <li><b>Covens mode</b> (4+ mages): two teams, the Sun and the Moon. A spell only your own coven cast is split between you; cast the same spell as the other coven and you Brawl. The coven with the most points wins.</li>
+          <li><b>Spells of the round:</b> after each round, the rarest spells nobody else cast go on a podium. The very rarest earns its mage +500.</li>
+          <li><b>Hexes</b> (a host switch): lose a Brawl and your next round is cursed. Mirrored typing, a foggy prompt, a hidden timer, a shaky circle or tiny runes.</li>
+          <li><b>Custom prompts:</b> the host can write up to 20 of their own. A spell only you thought of is a Ritual; a shared one is a Cantrip.</li>
+          <li><b>Daily Spell:</b> three prompts a day, the same for everyone, one try. Keep a streak going and share your card.</li>
+          <li><b>Public rooms:</b> PUBLIC ROOM shows the open rooms or drops you into one. Hosts can switch their room between public and private, and add bots. A mage alone in a public room gets two bots after a few seconds.</li>
+          <li><b>Wardrobe:</b> achievements unlock hats, robe trims, orbs and auras for your mage.</li>
         </ul>
       </details>
       <div class="center"><button class="btn primary" type="button" data-close>GOT IT</button></div>
+    </div>
+  </div>
+  <div class="modal" id="m-settings" hidden role="dialog" aria-modal="true" aria-labelledby="opt-title">
+    <div class="modal-box panel opt-box">
+      <h2 id="opt-title">SETTINGS</h2>
+      <div class="opts">
+        <label class="opt"><span class="opt-t"><b>MUSIC</b><small>The lobby theme.</small></span>
+          <span class="vol"><input type="range" id="opt-music" min="0" max="100" step="5" aria-label="Music volume"><output id="opt-music-v">100%</output></span></label>
+        <label class="opt"><span class="opt-t"><b>EFFECTS</b><small>Casts, brawls and every other sound.</small></span>
+          <span class="vol"><input type="range" id="opt-sfx" min="0" max="100" step="5" aria-label="Effects volume"><output id="opt-sfx-v">100%</output></span></label>
+        <label class="opt"><span class="opt-t"><b>SCREEN FLASHES</b><small>Flash and shake for Brawls and the biggest spells.</small></span>
+          <span class="switch"><input type="checkbox" id="opt-flash"><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
+        <label class="opt"><span class="opt-t"><b>CALM MODE</b><small>The arena and menus hold still. Fewer sparks.</small></span>
+          <span class="switch"><input type="checkbox" id="opt-calm"><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
+        <label class="opt"><span class="opt-t"><b>HIDE ROOM CODES</b><small>For streams and projectors. Tap SHOW in the lobby to peek.</small></span>
+          <span class="switch"><input type="checkbox" id="opt-hide"><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
+        <label class="opt"><span class="opt-t"><b>QUICK CHAT</b><small>See other mages' emotes and quick phrases.</small></span>
+          <span class="switch"><input type="checkbox" id="opt-chat"><span class="knob" aria-hidden="true"></span><span class="sw-on">ON</span><span class="sw-off">OFF</span></span></label>
+      </div>
+      <div class="center"><button class="btn primary" type="button" data-close>DONE</button></div>
     </div>
   </div>
   <div class="modal" id="m-leave" hidden role="dialog" aria-modal="true" aria-labelledby="leave-title">
@@ -372,14 +427,44 @@
       </div>
     </div>
   </div>
+  <div class="modal" id="m-custom" hidden role="dialog" aria-modal="true" aria-labelledby="cu-title">
+    <div class="modal-box panel">
+      <h2 id="cu-title">CUSTOM PROMPTS</h2>
+      <p class="hint">One prompt per line, like <b>Name a teacher at our school</b> or <b>Name something in this classroom</b>. They're played first, in a random order; any rounds left over come from the theme pack. Up to 20.</p>
+      <textarea class="text-input cu-text" id="cu-text" rows="8" maxlength="2000" spellcheck="true" placeholder="Name a teacher at our school&#10;Name a snack from the vending machine"></textarea>
+      <p class="hint" id="cu-note"></p>
+      <p class="form-err" id="cu-err" hidden></p>
+      <div class="center row">
+        <button class="btn primary" type="button" id="cu-save">SAVE PROMPTS</button>
+        <button class="btn" type="button" id="cu-clear">CLEAR</button>
+        <button class="btn ghost" type="button" data-close>CANCEL</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="m-wardrobe" hidden role="dialog" aria-modal="true" aria-labelledby="wd-title">
+    <div class="modal-box panel wide">
+      <h2 id="wd-title">WARDROBE</h2>
+      <div class="wd-wrap">
+        <div class="wd-preview"><canvas id="wd-mage" width="160" height="160" aria-hidden="true"></canvas><span id="wd-name"></span></div>
+        <div class="wd-slots" id="wd-slots"></div>
+      </div>
+      <p class="hint center">Earn new pieces by unlocking achievements. Everyone in your room sees your look.</p>
+      <div class="center"><button class="btn primary" type="button" data-close>DONE</button></div>
+    </div>
+  </div>
   <div class="modal" id="m-ach" hidden role="dialog" aria-modal="true" aria-labelledby="ach-title">
     <div class="modal-box panel wide">
       <h2 id="ach-title">ACHIEVEMENTS</h2>
       <ul class="ach-list" id="ach-list"></ul>
-      <div class="center"><button class="btn primary" type="button" data-close>CLOSE</button></div>
+      <div class="center row"><button class="btn" type="button" id="ach-wardrobe">&#10022; WARDROBE</button><button class="btn primary" type="button" data-close>CLOSE</button></div>
     </div>
   </div>
 </div>
+<div class="qc" id="qc" hidden>
+  <div class="qc-tray panel thin" id="qc-tray" hidden role="group" aria-label="Quick chat"></div>
+  <button class="qc-btn" type="button" id="qc-btn" aria-expanded="false" aria-label="Quick chat" title="Quick chat"><span aria-hidden="true">&#128172;</span></button>
+</div>
+<div class="qc-feed" id="qc-feed" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script id="bl-config" type="application/json">{{ config|tojson }}</script>
